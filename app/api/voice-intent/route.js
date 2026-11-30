@@ -1,5 +1,17 @@
+import { rateLimit, tooMany } from '../../../lib/rateLimit'
+
+export const dynamic = 'force-dynamic'
+
 export async function POST(req) {
-  const { type, text, articleContext } = await req.json();
+  // Rate limit first — both branches call a paid Claude endpoint.
+  const rl = rateLimit(req, { limit: 40, windowMs: 60_000, key: 'voice' })
+  if (!rl.ok) return tooMany(rl.retryAfter)
+
+  const body = await req.json().catch(() => ({}))
+  const type = body.type
+  const text = typeof body.text === 'string' ? body.text.trim().slice(0, 1000) : ''
+  const articleContext = typeof body.articleContext === 'string' ? body.articleContext : ''
+  if (!text) return Response.json({ intent: 'unknown', query: '' })
 
   if (type === "question") {
     if (!process.env.ANTHROPIC_API_KEY) {

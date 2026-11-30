@@ -1,5 +1,23 @@
+import { rateLimit, tooMany } from '../../../lib/rateLimit'
+
+export const dynamic = 'force-dynamic'
+
 export async function POST(req) {
-  const { ticker, name, exchange } = await req.json()
+  // Rate limit FIRST — this route runs Claude Sonnet + web search (expensive),
+  // so cap it hard per IP before doing any paid work.
+  const rl = rateLimit(req, { limit: 6, windowMs: 60_000, key: 'portfolio' })
+  if (!rl.ok) return tooMany(rl.retryAfter)
+
+  const body = await req.json().catch(() => ({}))
+  const clean = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
+  const ticker = clean(body.ticker, 20)
+  const name = clean(body.name, 60)
+  const exchange = clean(body.exchange, 12)
+
+  // Validate the ticker — it goes into the prompt, so reject anything odd.
+  if (!ticker || !/^[A-Za-z0-9.&\- ]+$/.test(ticker)) {
+    return Response.json({ error: 'Invalid ticker.' }, { status: 400 })
+  }
 
   if (!process.env.ANTHROPIC_API_KEY) {
     return Response.json({ error: 'API key missing. Please add ANTHROPIC_API_KEY to your environment variables.' })
