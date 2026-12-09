@@ -936,8 +936,18 @@ function importanceScore(a) {
   const priceMove = PRICE_MOVE.test(title) || RECORD_MOVE.test(title)
   const huge = mag >= 5 || (fame >= 3 && mag >= 3)
   if (priceMove && !huge) s -= 8
+  // Coverage — how many distinct outlets covered this event (pipeline-stored
+  // count, falling back to render-time cluster size). The strongest "widely
+  // discussed" signal; capped at +13 so it augments financial significance
+  // rather than replacing it (mirrors COVERAGE_WEIGHT/CAP in process_articles.py).
+  const cov = Math.max(a.coverage_count || 0, a._reports || 0)
+  if (cov > 1) s += Math.min(cov - 1, 10) * 1.3
   return s
 }
+
+// Distinct outlets covering an event: the pipeline's stored count (authoritative,
+// captured at ingest) or the render-time cluster size — whichever is larger. 1 = single source.
+const coverageN = (a) => Math.max(a?.coverage_count || 1, a?._reports || 1)
 
 // Collapse multiple articles about the SAME event into one entry, so the
 // week/month review stops showing near-duplicate stories (e.g. 3 takes on one
@@ -1011,7 +1021,7 @@ function Fd2Story({ a, i, onOpen }) {
         <Fd2Chips a={a} />
         <h3>{decodeEntities(a.headline || a.title)}</h3>
         {blurb && <p className="why">{blurb}</p>}
-        <div className="meta"><span>{fd2Src(a)}</span><span>·</span><span>{fd2Date(a)}</span><span>·</span><span>{fd2Time(a)}</span>{a._reports > 1 && <><span>·</span><span>{a._reports} reports</span></>}</div>
+        <div className="meta"><span>{fd2Src(a)}</span><span>·</span><span>{fd2Date(a)}</span><span>·</span><span>{fd2Time(a)}</span>{coverageN(a) > 1 && <><span>·</span><span>{coverageN(a)} outlets</span></>}</div>
       </div>
     </button>
   )
@@ -1115,10 +1125,10 @@ function TodayView({ articles, dark, isMobile, loading, prediction, handlePredic
       <div style={{ fontFamily: mono, fontSize: '10px', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: top ? '14px' : '0' }}>Today · {dateEyebrow}</div>
       {top ? (
         <button onClick={() => setSel(top)} style={{ display: 'block', width: '100%', textAlign: 'left', background: 'none', border: 'none', padding: 0, cursor: 'pointer', marginBottom: '30px' }}>
-          <div style={{ fontFamily: mono, fontSize: '10.5px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--accent)', marginBottom: '10px' }}>Top story · {MB_CAT[top.category] || 'Markets'}</div>
+          <div style={{ fontFamily: mono, fontSize: '10.5px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--accent)', marginBottom: '10px' }}>Top story · {MB_CAT[top.category] || 'Markets'}{coverageN(top) >= 5 ? ' · Widely covered' : ''}</div>
           <h1 style={{ fontFamily: display, fontWeight: 700, fontSize: isMobile ? '27px' : '35px', lineHeight: 1.1, letterSpacing: '-0.01em', margin: '0 0 12px', color: 'var(--head-ink)' }}>{decodeEntities(top.headline || top.title)}</h1>
           <p style={{ fontFamily: 'var(--font-ui)', fontSize: isMobile ? '15px' : '16.5px', lineHeight: 1.5, color: 'var(--text-secondary)', margin: '0 0 12px' }}>{hiliteDek(mbSummary(top, 180))}</p>
-          <div style={{ fontFamily: mono, fontSize: '11px', letterSpacing: '0.02em', color: 'var(--text-muted)' }}>◷ {readMin(top)} min read · {fd2Src(top)}</div>
+          <div style={{ fontFamily: mono, fontSize: '11px', letterSpacing: '0.02em', color: 'var(--text-muted)' }}>◷ {readMin(top)} min read · {fd2Src(top)}{coverageN(top) > 1 ? ` · ${coverageN(top)} outlets` : ''}</div>
         </button>
       ) : (
         <p style={{ color: 'var(--text-muted)', fontSize: '13px', padding: '8px 2px', marginBottom: '24px' }}>{loading ? 'Loading today’s stories…' : 'Today’s stories publish by 8:30 AM IST.'}</p>
@@ -1132,7 +1142,7 @@ function TodayView({ articles, dark, isMobile, loading, prediction, handlePredic
               <div style={{ fontFamily: mono, fontSize: '10px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--accent)', marginBottom: '8px' }}>{MB_CAT[a.category] || 'Markets'}</div>
               <h3 style={{ fontFamily: display, fontWeight: 600, fontSize: '18px', lineHeight: 1.24, letterSpacing: '-0.005em', margin: '0 0 7px', color: 'var(--head-ink)' }}>{decodeEntities(a.headline || a.title)}</h3>
               <p style={{ fontFamily: 'var(--font-ui)', fontSize: '13.5px', lineHeight: 1.5, color: 'var(--text-secondary)', margin: '0 0 9px' }}>{hiliteDek(mbSummary(a, 110))}</p>
-              <div style={{ fontFamily: mono, fontSize: '10px', letterSpacing: '0.02em', color: 'var(--text-muted)' }}>◷ {readMin(a)} min · {fd2Src(a)}</div>
+              <div style={{ fontFamily: mono, fontSize: '10px', letterSpacing: '0.02em', color: 'var(--text-muted)' }}>◷ {readMin(a)} min · {fd2Src(a)}{coverageN(a) > 1 ? ` · ${coverageN(a)} outlets` : ''}</div>
             </button>
           ))}
         </div>
@@ -1264,7 +1274,7 @@ function ReviewView({ mode, setMode, dark, isMobile }) {
       </h2>
       <p style={{ color: 'var(--text-secondary)', fontSize: '13.5px', margin: '0 0 14px', lineHeight: 1.5 }}>
         {rows && rows.length
-          ? `${rows.length} distinct stories, de-duplicated from ${rows.reduce((s, a) => s + (a._reports || 1), 0)} reports · last ${mode === 'month' ? '30' : '7'} days, ranked by market impact and brand value.`
+          ? `${rows.length} distinct stories, de-duplicated from ${rows.reduce((s, a) => s + coverageN(a), 0)} reports · last ${mode === 'month' ? '30' : '7'} days, ranked by coverage, market impact and brand value.`
           : `The biggest stories of the last ${mode === 'month' ? '30' : '7'} days, ranked by market impact and brand value.`}
       </p>
       <div style={{ display: 'inline-flex', gap: '2px', padding: '3px', background: 'var(--bg-gist)', border: '1px solid var(--border-main)', borderRadius: '10px', marginBottom: '16px' }}>

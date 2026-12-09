@@ -139,6 +139,19 @@ def story_importance(title, content=""):
     s += round(_magnitude(text) * 1.6)
     return s
 
+# ── COVERAGE BOOST ──────────────────────────────────────────────────
+# How many distinct outlets covered the same event is the strongest "widely
+# discussed / what everyone's talking about" signal — and it costs $0 (it's the
+# merge count from dedup, see the processing loop). Capped so popularity AUGMENTS
+# financial significance rather than replacing it (a viral-but-trivial story,
+# with low base importance, still can't outrank a major economic development).
+COVERAGE_WEIGHT = 1.3
+COVERAGE_CAP    = 10     # outlets beyond this add nothing more
+
+def coverage_boost(coverage_count):
+    n = (coverage_count or 1)
+    return round(min(max(n - 1, 0), COVERAGE_CAP) * COVERAGE_WEIGHT)
+
 # Haiku 4.5 real pricing (per token)
 _IN_RATE      = 0.80 / 1_000_000
 _OUT_RATE     = 4.00 / 1_000_000
@@ -173,8 +186,17 @@ OPTIONAL_COLS = [
     "detailed_article", "market_impact", "what_this_means", "background",
     "sentiment", "difficulty", "stat", "stat_label", "headline", "concepts", "key_numbers",
     "how_it_works", "impact_bars",
+    "coverage_count", "sources",
 ]
 AVAILABLE_OPT_COLS = set(OPTIONAL_COLS)   # narrowed at startup by detect_optional_columns()
+
+# Columns that are NOT plain `text` (used when printing the enable-SQL).
+# coverage_count = how many distinct outlets covered the event; sources = their
+# {name, link} list — the "widely covered / what everyone's talking about" signal.
+COL_TYPES = {
+    "coverage_count": "int default 1",
+    "sources":        "jsonb default '[]'::jsonb",
+}
 
 
 def detect_optional_columns():
@@ -194,7 +216,7 @@ def detect_optional_columns():
         print("⚠️  Articles still save & upload (without those fields — no money wasted).")
         print("⚠️  To enable the full detail page, run this once in Supabase → SQL Editor:")
         for col in missing:
-            print(f"⚠️     alter table processed_articles add column if not exists {col} text;")
+            print(f"⚠️     alter table processed_articles add column if not exists {col} {COL_TYPES.get(col, 'text')};")
         print("⚠️ " * 12)
 
 
@@ -730,23 +752,25 @@ def enforce_per_category_limit():
     ist_midnight = (datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)).replace(hour=0, minute=0, second=0, microsecond=0)
     cutoff = (ist_midnight - timedelta(hours=5, minutes=30)).isoformat()
     print("\n🔢 Enforcing per-category limits (today only)...")
+    sel = "id, title, created_at" + (", coverage_count" if "coverage_count" in AVAILABLE_OPT_COLS else "")
     for category in CATEGORIES:
         limit = CATEGORY_LIMITS[category]
         try:
             articles = _sb_retry(lambda: (
                 supabase.table("processed_articles")
-                .select("id, title, created_at")
+                .select(sel)
                 .eq("category", category)
                 .gte("created_at", cutoff)
                 .order("created_at", desc=True)
                 .execute()
             ), what=f"[{category}] fetch")
             if len(articles.data) > limit:
-                # Keep the most IMPORTANT `limit` stories (newest breaks ties),
-                # so a major story is never trimmed in favour of a routine one.
+                # Keep the most IMPORTANT `limit` stories (newest breaks ties), so
+                # a major OR widely-covered story is never trimmed for a routine one.
                 rows = sorted(
                     articles.data,
-                    key=lambda r: (story_importance(r.get("title", "")), r.get("created_at", "")),
+                    key=lambda r: (story_importance(r.get("title", "")) + coverage_boost(r.get("coverage_count")),
+                                   r.get("created_at", "")),
                     reverse=True,
                 )
                 ids_to_delete = [r["id"] for r in rows[limit:]]
@@ -779,30 +803,76 @@ def get_existing_titles():
     # day or two, which this window still catches.
     cutoff = (datetime.now(timezone.utc) - timedelta(hours=48)).isoformat()
     result = (supabase.table("processed_articles")
-              .select("title")
+              .select("id, title")
               .gte("created_at", cutoff)
               .execute())
-    titles = [r["title"] for r in result.data if r.get("title")]
-    return [(t, get_title_fingerprint(t)) for t in titles]
+    # 3-tuple: (title, fingerprint, processed_id). The id lets a later duplicate
+    # of the same event be CREDITED to the story it matches (coverage count),
+    # instead of just being dropped. Older 2-tuple callers still work —
+    # find_duplicate_match treats the id as optional.
+    return [(r["title"], get_title_fingerprint(r["title"]), r["id"])
+            for r in result.data if r.get("title")]
 
 
-def is_duplicate_story(title, existing_titles_data):
+# Generic capitalised/acronym tokens that must NOT anchor a cluster on their own
+# (else every "India…"/"Sensex…"/"Government…" story would wrongly merge).
+_GENERIC_TOK = {
+    "india", "indian", "sensex", "nifty", "bse", "nse", "market", "markets",
+    "stock", "stocks", "shares", "share", "rupee", "crore", "lakh", "today",
+    "report", "reports", "update", "news", "economy", "business", "government",
+    "centre", "ministry", "first", "biggest", "major", "mega", "huge", "new",
+    "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
+}
+
+def _strong_tokens(title):
+    """Distinctive names in a headline: proper-noun brands (Infosys, Bisleri) and
+    acronyms (RBI, GST, IPO, TCS), minus generic words. Two headlines sharing
+    these name the same players — the basis for clustering people/deal/policy
+    events that carry no shared number."""
+    t = title or ""
+    brands = {w.lower() for w in re.findall(r'\b[A-Z][a-z]{2,}\b', t)}
+    acro   = {w.lower() for w in re.findall(r'\b[A-Z]{2,5}\b', t)}
+    return (brands | acro) - _GENERIC_TOK
+
+
+def find_duplicate_match(title, existing_titles_data):
+    """Return the existing entry this title duplicates (same underlying event),
+    or None. Entries may be (title, fingerprint) or (title, fingerprint, id);
+    the id, when present, identifies the processed story to credit coverage to."""
     n1, c1, e1 = get_title_fingerprint(title)
+    st1        = _strong_tokens(title)
 
     def kw(t):
         t = re.sub(r'\b(the|a|an|in|on|at|to|of|for|by|as|its|with|after|amid|says|report|reports|per|cent|yoy|qoq|quarter|results|earnings|beats|misses)\b', ' ', t.lower())
         return set(w for w in re.findall(r'\b[a-z]{4,}\b', t))
 
     kw1 = kw(title)
-    for existing_title, (n2, c2, e2) in existing_titles_data:
+    for entry in existing_titles_data:
+        existing_title = entry[0]
+        n2, c2, e2     = entry[1]
         if (c1 & c2) and (n1 & n2):
-            return True
+            return entry
         if (e1 & e2) and (n1 & n2):
-            return True
+            return entry
         kw2 = kw(existing_title)
-        if kw1 and kw2 and len(kw1 & kw2) / len(kw1 | kw2) >= 0.55:
-            return True
-    return False
+        jac = (len(kw1 & kw2) / len(kw1 | kw2)) if (kw1 and kw2) else 0
+        if jac >= 0.55:
+            return entry
+        # Name-anchored clustering (no number needed): two shared distinctive
+        # names ⇒ same event (CEO exit, deal, policy); one shared name plus real
+        # wording overlap ⇒ same event. Guards conglomerates — "Reliance Jio" vs
+        # "Reliance Retail" share only ONE name and little overlap, so they don't
+        # merge.
+        shared = st1 & _strong_tokens(existing_title)
+        if len(shared) >= 2:
+            return entry
+        if len(shared) >= 1 and jac >= 0.3:
+            return entry
+    return None
+
+
+def is_duplicate_story(title, existing_titles_data):
+    return find_duplicate_match(title, existing_titles_data) is not None
 
 
 def get_unprocessed_articles():
@@ -1034,6 +1104,12 @@ def save_processed_article(raw_article, processed_data):
         "key_numbers":      processed_data["key_numbers"] if isinstance(processed_data.get("key_numbers"), list) else [],
         "how_it_works":     processed_data["how_it_works"] if isinstance(processed_data.get("how_it_works"), list) else [],
         "impact_bars":      processed_data["impact_bars"] if isinstance(processed_data.get("impact_bars"), list) else [],
+        # Coverage starts at 1 (this outlet). The processing loop bumps it and
+        # appends more {name, link} entries as other outlets' same-event articles
+        # are merged in, then flushes the totals at end of run.
+        "coverage_count":   1,
+        "sources":          ([{"name": raw_article.get("source"), "link": raw_article.get("link")}]
+                             if raw_article.get("source") else []),
     }
     for col in OPTIONAL_COLS:
         if col in AVAILABLE_OPT_COLS:
@@ -1101,6 +1177,20 @@ def run():
 
     accepted = rejected = skipped_full = skipped_dup = skipped_inv = 0
 
+    # ── Coverage tally (the "widely discussed" signal, $0) ──────────────
+    # processed_id -> {distinct source names}, and the link for each source.
+    # A duplicate of an already-processed event isn't noise — it's another
+    # outlet covering the same story. Instead of silently dropping it, we credit
+    # the story it matches. Flushed to coverage_count/sources at end of run.
+    coverage       = {}   # pid -> set(source names)
+    coverage_links = {}   # pid -> {source name: link}
+
+    def credit(pid, src, link):
+        if not pid or not src:
+            return
+        coverage.setdefault(pid, set()).add(src)
+        coverage_links.setdefault(pid, {}).setdefault(src, link)
+
     for article in articles:
         # Pass 1 stops at 85% — reserves 15% for top-up Pass 2. Uses REAL spend.
         if RUN_COST["spent"] + COST_PER_ARTICLE > DAILY_BUDGET * 0.85:
@@ -1115,8 +1205,11 @@ def run():
         headroom = 4 if imp >= 11 else 2 if imp >= 8 else 0
 
         try:
-            if is_duplicate_story(title, existing_titles_data):
+            dup = find_duplicate_match(title, existing_titles_data)
+            if dup is not None:
                 skipped_dup += 1
+                if len(dup) > 2:        # matched a processed story → count the coverage
+                    credit(dup[2], article.get("source"), article.get("link"))
                 continue
 
             feed_category = article.get("category", "global-economy")
@@ -1143,8 +1236,10 @@ def run():
                 skipped_full += 1
                 continue
 
-            save_processed_article(article, processed)
-            existing_titles_data.append((title, get_title_fingerprint(title)))
+            res    = save_processed_article(article, processed)
+            new_id = res.data[0]["id"] if getattr(res, "data", None) else None
+            existing_titles_data.append((title, get_title_fingerprint(title), new_id))
+            credit(new_id, article.get("source"), article.get("link"))
             category_counts[category] = category_counts.get(category, 0) + 1
 
             gap    = category_counts[category] - CATEGORY_MINIMUMS.get(category, 3)
@@ -1190,7 +1285,10 @@ def run():
 
             if feed_cat not in under_filled:
                 continue
-            if is_duplicate_story(title, existing_titles_data):
+            dup = find_duplicate_match(title, existing_titles_data)
+            if dup is not None:
+                if len(dup) > 2:
+                    credit(dup[2], article.get("source"), article.get("link"))
                 continue
 
             try:
@@ -1215,8 +1313,10 @@ def run():
                 if category_counts.get(category, 0) >= cat_limit:
                     continue
 
-                save_processed_article(article, processed)
-                existing_titles_data.append((title, get_title_fingerprint(title)))
+                res    = save_processed_article(article, processed)
+                new_id = res.data[0]["id"] if getattr(res, "data", None) else None
+                existing_titles_data.append((title, get_title_fingerprint(title), new_id))
+                credit(new_id, article.get("source"), article.get("link"))
                 category_counts[category] = category_counts.get(category, 0) + 1
                 topup_accepted += 1
 
@@ -1233,6 +1333,32 @@ def run():
                 print(f"  ❌ {e}")
 
         print(f"\nTop-up: +{topup_accepted} articles | 💰 ${running_cost:.3f} total")
+
+    # ════ Flush coverage — the "widely covered" signal ════
+    # One UPDATE per event that MORE THAN ONE outlet covered. Single-source
+    # stories keep the save-time default (coverage_count=1), so no write needed.
+    if "coverage_count" in AVAILABLE_OPT_COLS and coverage:
+        flushed = 0
+        for pid, names in coverage.items():
+            if not pid or len(names) <= 1:
+                continue
+            links   = coverage_links.get(pid, {})
+            payload = {"coverage_count": len(names)}
+            if "sources" in AVAILABLE_OPT_COLS:
+                payload["sources"] = [{"name": n, "link": links.get(n)} for n in sorted(names)]
+            try:
+                _sb_retry(
+                    lambda pid=pid, payload=payload:
+                        supabase.table("processed_articles").update(payload).eq("id", pid).execute(),
+                    what="coverage update",
+                )
+                flushed += 1
+            except Exception as e:
+                print(f"  ⚠️  coverage update failed for {pid}: {e}")
+        if flushed:
+            widest = max((len(n) for n in coverage.values()), default=1)
+            print(f"\n📊 Coverage: credited {flushed} multi-outlet stories; "
+                  f"widest event covered by {widest} outlets.")
 
     # ════ Final report ════
     final   = get_category_counts()
