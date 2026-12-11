@@ -139,6 +139,29 @@ def story_importance(title, content=""):
     s += round(_magnitude(text) * 1.6)
     return s
 
+# ── COVERAGE BOOST ──────────────────────────────────────────────────
+# How many distinct outlets covered the same event is the strongest "widely
+# discussed / what everyone's talking about" signal — and it costs $0 (it's the
+# merge count from dedup, see the processing loop). Capped so popularity AUGMENTS
+# financial significance rather than replacing it (a viral-but-trivial story,
+# with low base importance, still can't outrank a major economic development).
+COVERAGE_WEIGHT = 1.3
+COVERAGE_CAP    = 10     # outlets beyond this add nothing more
+
+def coverage_boost(coverage_count):
+    n = (coverage_count or 1)
+    return round(min(max(n - 1, 0), COVERAGE_CAP) * COVERAGE_WEIGHT)
+
+# ── Stage 1b: the deep (Analytical + viz) tier ───────────────────────────────
+# Coverage isn't known at generation time, so the deep set is chosen by raw
+# importance: the top DEEP_LIMIT stories that clear a small floor get the full
+# analytical+viz layer. This bounds the number of heavy calls (cost) and spends
+# the extra depth on the stories that most deserve it. A real major (e.g. an RBI
+# first-cut-in-two-years) scores ~6, so the floor is deliberately low; the top-N
+# cap does the real selecting.
+DEEP_MIN   = 4
+DEEP_LIMIT = 12
+
 # Haiku 4.5 real pricing (per token)
 _IN_RATE      = 0.80 / 1_000_000
 _OUT_RATE     = 4.00 / 1_000_000
@@ -173,8 +196,23 @@ OPTIONAL_COLS = [
     "detailed_article", "market_impact", "what_this_means", "background",
     "sentiment", "difficulty", "stat", "stat_label", "headline", "concepts", "key_numbers",
     "how_it_works", "impact_bars",
+    "coverage_count", "sources",
+    # Two-Mode reader (Simple + Analytical) — Stage 1
+    "simple", "analytical", "viz", "story_type",
 ]
 AVAILABLE_OPT_COLS = set(OPTIONAL_COLS)   # narrowed at startup by detect_optional_columns()
+
+# Columns that are NOT plain `text` (used when printing the enable-SQL).
+# coverage_count = outlets covering the event; sources = their {name, link} list.
+# simple/analytical/viz = the Two-Mode reader content; story_type drives visuals.
+COL_TYPES = {
+    "coverage_count": "int default 1",
+    "sources":        "jsonb default '[]'::jsonb",
+    "simple":         "jsonb",
+    "analytical":     "jsonb",
+    "viz":            "jsonb",
+    "story_type":     "text",
+}
 
 
 def detect_optional_columns():
@@ -194,7 +232,7 @@ def detect_optional_columns():
         print("⚠️  Articles still save & upload (without those fields — no money wasted).")
         print("⚠️  To enable the full detail page, run this once in Supabase → SQL Editor:")
         for col in missing:
-            print(f"⚠️     alter table processed_articles add column if not exists {col} text;")
+            print(f"⚠️     alter table processed_articles add column if not exists {col} {COL_TYPES.get(col, 'text')};")
         print("⚠️ " * 12)
 
 
@@ -730,23 +768,25 @@ def enforce_per_category_limit():
     ist_midnight = (datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)).replace(hour=0, minute=0, second=0, microsecond=0)
     cutoff = (ist_midnight - timedelta(hours=5, minutes=30)).isoformat()
     print("\n🔢 Enforcing per-category limits (today only)...")
+    sel = "id, title, created_at" + (", coverage_count" if "coverage_count" in AVAILABLE_OPT_COLS else "")
     for category in CATEGORIES:
         limit = CATEGORY_LIMITS[category]
         try:
             articles = _sb_retry(lambda: (
                 supabase.table("processed_articles")
-                .select("id, title, created_at")
+                .select(sel)
                 .eq("category", category)
                 .gte("created_at", cutoff)
                 .order("created_at", desc=True)
                 .execute()
             ), what=f"[{category}] fetch")
             if len(articles.data) > limit:
-                # Keep the most IMPORTANT `limit` stories (newest breaks ties),
-                # so a major story is never trimmed in favour of a routine one.
+                # Keep the most IMPORTANT `limit` stories (newest breaks ties), so
+                # a major OR widely-covered story is never trimmed for a routine one.
                 rows = sorted(
                     articles.data,
-                    key=lambda r: (story_importance(r.get("title", "")), r.get("created_at", "")),
+                    key=lambda r: (story_importance(r.get("title", "")) + coverage_boost(r.get("coverage_count")),
+                                   r.get("created_at", "")),
                     reverse=True,
                 )
                 ids_to_delete = [r["id"] for r in rows[limit:]]
@@ -779,30 +819,76 @@ def get_existing_titles():
     # day or two, which this window still catches.
     cutoff = (datetime.now(timezone.utc) - timedelta(hours=48)).isoformat()
     result = (supabase.table("processed_articles")
-              .select("title")
+              .select("id, title")
               .gte("created_at", cutoff)
               .execute())
-    titles = [r["title"] for r in result.data if r.get("title")]
-    return [(t, get_title_fingerprint(t)) for t in titles]
+    # 3-tuple: (title, fingerprint, processed_id). The id lets a later duplicate
+    # of the same event be CREDITED to the story it matches (coverage count),
+    # instead of just being dropped. Older 2-tuple callers still work —
+    # find_duplicate_match treats the id as optional.
+    return [(r["title"], get_title_fingerprint(r["title"]), r["id"])
+            for r in result.data if r.get("title")]
 
 
-def is_duplicate_story(title, existing_titles_data):
+# Generic capitalised/acronym tokens that must NOT anchor a cluster on their own
+# (else every "India…"/"Sensex…"/"Government…" story would wrongly merge).
+_GENERIC_TOK = {
+    "india", "indian", "sensex", "nifty", "bse", "nse", "market", "markets",
+    "stock", "stocks", "shares", "share", "rupee", "crore", "lakh", "today",
+    "report", "reports", "update", "news", "economy", "business", "government",
+    "centre", "ministry", "first", "biggest", "major", "mega", "huge", "new",
+    "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
+}
+
+def _strong_tokens(title):
+    """Distinctive names in a headline: proper-noun brands (Infosys, Bisleri) and
+    acronyms (RBI, GST, IPO, TCS), minus generic words. Two headlines sharing
+    these name the same players — the basis for clustering people/deal/policy
+    events that carry no shared number."""
+    t = title or ""
+    brands = {w.lower() for w in re.findall(r'\b[A-Z][a-z]{2,}\b', t)}
+    acro   = {w.lower() for w in re.findall(r'\b[A-Z]{2,5}\b', t)}
+    return (brands | acro) - _GENERIC_TOK
+
+
+def find_duplicate_match(title, existing_titles_data):
+    """Return the existing entry this title duplicates (same underlying event),
+    or None. Entries may be (title, fingerprint) or (title, fingerprint, id);
+    the id, when present, identifies the processed story to credit coverage to."""
     n1, c1, e1 = get_title_fingerprint(title)
+    st1        = _strong_tokens(title)
 
     def kw(t):
         t = re.sub(r'\b(the|a|an|in|on|at|to|of|for|by|as|its|with|after|amid|says|report|reports|per|cent|yoy|qoq|quarter|results|earnings|beats|misses)\b', ' ', t.lower())
         return set(w for w in re.findall(r'\b[a-z]{4,}\b', t))
 
     kw1 = kw(title)
-    for existing_title, (n2, c2, e2) in existing_titles_data:
+    for entry in existing_titles_data:
+        existing_title = entry[0]
+        n2, c2, e2     = entry[1]
         if (c1 & c2) and (n1 & n2):
-            return True
+            return entry
         if (e1 & e2) and (n1 & n2):
-            return True
+            return entry
         kw2 = kw(existing_title)
-        if kw1 and kw2 and len(kw1 & kw2) / len(kw1 | kw2) >= 0.55:
-            return True
-    return False
+        jac = (len(kw1 & kw2) / len(kw1 | kw2)) if (kw1 and kw2) else 0
+        if jac >= 0.55:
+            return entry
+        # Name-anchored clustering (no number needed): two shared distinctive
+        # names ⇒ same event (CEO exit, deal, policy); one shared name plus real
+        # wording overlap ⇒ same event. Guards conglomerates — "Reliance Jio" vs
+        # "Reliance Retail" share only ONE name and little overlap, so they don't
+        # merge.
+        shared = st1 & _strong_tokens(existing_title)
+        if len(shared) >= 2:
+            return entry
+        if len(shared) >= 1 and jac >= 0.3:
+            return entry
+    return None
+
+
+def is_duplicate_story(title, existing_titles_data):
+    return find_duplicate_match(title, existing_titles_data) is not None
 
 
 def get_unprocessed_articles():
@@ -868,7 +954,72 @@ def extract_json(raw):
         return None
 
 
-def process_strict(title, content, feed_category):
+# ── Stage 1b: the Analytical layer, generated only for MAJOR stories ──────────
+# Appended to the strict prompt when deep=True. Keeps the same plain-language
+# rules; strict "only real data, never fabricate" guard on every viz spec.
+DEEP_BLOCK = """
+
+━━━ MAJOR STORY — ALSO PRODUCE THE ANALYTICAL LAYER ━━━
+This is a major story, so ALSO add two keys to the ACCEPT JSON: "analytical" and "viz".
+Keep the SAME plain-language rules (short sentences, define terms, detailed-but-easy). Use ONLY facts in the content — NEVER invent numbers, dates, quotes or events.
+
+"analytical": {
+  "full_story": "the complete story in plain words as 2-4 short paragraphs — what happened, in depth, with every relevant figure and name actually in the source",
+  "background": "2-3 sentences of prior context that led up to this (well-known background only; \\"\\" if self-contained)",
+  "breakdown": ["3-6 short plain-sentence steps of the cause-and-effect / how-it-works chain; define a term inline the first time it appears"],
+  "stakeholders": [{"group":"who, e.g. Home-loan borrowers","effect":"positive|negative|mixed","note":"one plain sentence on how it affects them and why"}],
+  "implications": ["area: a plain-language effect and the reasoning — NO invented figures; 2-4 items"],
+  "perspectives": {"cautious":"one balanced cautious/bearish read","supportive":"one balanced supportive/bullish read"},
+  "whats_next": [{"when":"a real timeframe or event from the source, e.g. 'Next quarter' / 'Feb 2027'","what":"what to watch"}],
+  "bigger_picture": "1-2 sentences zooming out to the broader trend",
+  "final_assessment": "a balanced closing read — information, NOT a buy/sell verdict"
+}
+
+"viz": an array of 1-3 visual specs, each included ONLY when its data is actually present in the content. NEVER fabricate data points; if the source lacks the data for a chart, leave it out. Allowed shapes:
+  {"type":"before_after","title":"...","a_label":"Old","a_value":"6.50%","b_label":"New","b_value":"6.25%","note":"what changed","source":"who reported it"} — one headline metric that moved from a clear old to a new value.
+  {"type":"trend","title":"...","unit":"%","points":[{"x":"label","y":<number>}],"source":"...","note":"illustrative if approximate"} — ONLY if the source gives the historical series; else omit.
+  {"type":"timeline","title":"How it unfolded","events":[{"when":"date/label from source","what":"..."}]} — only for developing stories with real dated events.
+  {"type":"bars","title":"...","unit":"...","series":[{"label":"...","value":<number>}],"source":"..."} — e.g. quarterly revenue/profit or funding per round, real figures only.
+  {"type":"deal","acquirer":"...","target":"...","value":"₹...","stake":"...","note":"..."} — for M&A, from the stated terms.
+Order by usefulness. If no viz has real data, use [].
+
+Because you are filling "analytical", leave "detailed_article", "market_impact" and "what_this_means" as "" (do NOT write them) — the analytical layer replaces them, and repeating the content wastes space. Still fill "background" normally.
+"""
+
+
+def _derive_legacy_from_analytical(p):
+    """Majors emit the structured `analytical` layer instead of the loose legacy
+    prose (saves tokens). Populate the legacy columns the current site reads from
+    that layer so nothing regresses while the new reader is wired up (Stage 2)."""
+    a = p.get("analytical") or {}
+    simple = p.get("simple") or {}
+    def blank(v):
+        return not v or (isinstance(v, str) and not v.strip())
+
+    if blank(p.get("detailed_article")):
+        parts = []
+        if (a.get("full_story") or "").strip():
+            parts.append(a["full_story"].strip())
+        if (a.get("bigger_picture") or "").strip():
+            parts.append("**The bigger picture.** " + a["bigger_picture"].strip())
+        if (a.get("final_assessment") or "").strip():
+            parts.append("**Final assessment.** " + a["final_assessment"].strip())
+        if parts:
+            p["detailed_article"] = "\n\n".join(parts)
+
+    if blank(p.get("market_impact")):
+        imps = a.get("implications")
+        if isinstance(imps, list) and imps:
+            p["market_impact"] = "\n\n".join(str(x).strip() for x in imps if str(x).strip())
+
+    if blank(p.get("what_this_means")) and (simple.get("what_it_means") or "").strip():
+        p["what_this_means"] = simple["what_it_means"].strip()
+
+    if blank(p.get("background")) and (a.get("background") or "").strip():
+        p["background"] = a["background"].strip()
+
+
+def process_strict(title, content, feed_category, deep=False):
     category_hint = f"""
 The RSS feed that supplied this article was tagged as: "{feed_category}".
 Treat this ONLY as a weak hint — decide the category from the article's ACTUAL
@@ -882,6 +1033,9 @@ Category keyword reference:
 """
 
     prompt = f"""You are a financial news editor for an India-based financial news platform. Your reader has ZERO finance knowledge — assume they've never heard terms like OEM, repo rate, FII, EBITDA, margin or yield. Your job: filter weak articles, then explain the good ones so this reader FULLY understands what happened and how it works. Two rules in EVERY section: (1) the first time a technical or industry term appears, define it in plain everyday words right there (e.g. "OEM — a company that makes products another brand sells under its own name"); (2) always explain HOW and WHY something happened — the cause-and-effect chain (A led to B because…) — never just state the fact.
+
+━━━ PLAIN LANGUAGE (applies to EVERY field you write) ━━━
+Write for a smart 16-year-old with zero finance background. Short sentences — aim under 18 words. Everyday words, active voice, warm but not casual. Define any unavoidable term in plain words the first time it appears. NEVER use jargon without a plain gloss, and NEVER sound like a press release or a textbook. "Detailed" must still be EASY to read — depth comes from clear explanation, not big words or long sentences.
 
 ━━━ STEP 1: FILTER ━━━
 REJECT if: celebrity gossip, sports money, product ads, opinion columns, tick-by-tick intraday updates, property listings, personal lifestyle articles.
@@ -910,8 +1064,22 @@ PART 2: 4 sentences, max 110 words. Before/What/Effect/Watch.
 PART 3 (MANDATORY): 2 sentences, max 40 words. Explain the likely implication for investors and why, in neutral analytical language (avoid "good/bad" verdicts). One thing to watch.
 GLOSSARY: 2-3 unfamiliar terms, max 20 words each.
 CONCEPTS: 1-3 finance/economics CONCEPTS this story touches. For each, write TWO things: (1) "explanation" — what the concept is, in 2-3 plain-English sentences a total beginner can follow (deeper than the glossary's short definitions); (2) "in_news" — 1-2 sentences on how this exact concept plays out in THIS specific story (name the companies/numbers/events from the article, e.g. "The Fed's 0.25% cut is what makes car loans cheaper — the first domino behind Sona's new order"). Only include concepts genuinely relevant to the story; if none, use []. Format each as {{"name":"...","explanation":"...","in_news":"..."}}.
-KEY NUMBERS (a visual stat display): pull 2-4 of the most important figures FROM THIS STORY. Each tile = {{"label":"2-3 word label","value":"the figure exactly as stated, with ₹/%/units","change":"the move if any, e.g. '+0.4%' / '+15 bps' / '₹1,200 cr' / 'Unchanged' — else ''","dir":"up|down|flat"}}. Use ONLY real figures in the content; NEVER invent. Order by importance. If the story has no meaningful numbers, use [].
+KEY NUMBERS (a visual stat display): pull 2-4 of the most important figures FROM THIS STORY. Each tile = {{"label":"2-3 word label","value":"the figure exactly as stated, with ₹/%/units","change":"the move if any, e.g. '+0.4%' / '+15 bps' / '₹1,200 cr' / 'Unchanged' — else ''","dir":"up|down|flat","why":"ONE short plain-language sentence — what this figure means or why it matters (powers a tap-to-explore card); '' if truly self-explanatory"}}. Use ONLY real figures in the content; NEVER invent. Order by importance. If the story has no meaningful numbers, use [].
 HOW IT WORKS: 3-6 short steps that walk a reader with ZERO finance knowledge through the cause-and-effect chain of this story — how one thing led to the next (A → B → C). The FIRST time a technical or industry term appears (OEM, repo rate, FII, yield, EBITDA, margin, etc.), define it in plain everyday words right inside that step. Each step is one plain sentence; each should follow logically from the last, ending with the outcome in the story. Use ONLY facts in the content; never invent. If the story is too simple to have a chain, use []. Format as a JSON array of strings: ["step 1 ...","step 2 ...",...].
+
+━━━ STEP 4B: SIMPLE MODE (MANDATORY — the 30-second read for every reader) ━━━
+Fill "simple" with four tiny parts, in the plainest possible words:
+  what_happened: 2-3 short sentences — the main development, understandable with ZERO background.
+  why_important: 2-3 short sentences — why it matters (to people, businesses, markets or the economy).
+  what_it_means: 1-3 sentences — the real-life, practical consequence. Mention ONLY consequences that actually apply; do not force all of them.
+  key_takeaway: ONE strong sentence — the single thing to remember.
+Do NOT repeat the headline verbatim. The four parts together must be readable in under a minute.
+
+━━━ STEP 4C: STORY TYPE ━━━
+Set "story_type" to the ONE that best fits (it decides which visuals the app shows):
+  "rbi-rates" | "budget-tax" | "corporate-results" | "m&a" | "startup-funding" |
+  "markets" | "oil-commodity" | "global-trade" | "tech-ai" | "fraud-investigation" |
+  "company-general" | "economy-data" | "other"
 
 ━━━ STEP 5: THE FULL PICTURE (deep dive for the "Read in full" view) ━━━
 Write a detailed, structured explainer in the SAME simple 16-year-old-friendly voice, as several short paragraphs, each beginning with its own bold label. Use the labels that fit the story — for example:
@@ -935,21 +1103,28 @@ stat_label: a 2-4 word label for that number (e.g. "repo rate held"). "" if no s
 
 Return ONLY valid JSON:
 REJECT: {{"verdict":"reject"}}
-ACCEPT: {{"verdict":"accept","category":"<str>","is_headline":false,"headline":"<short punchy plain-English headline>","simplified_article":"PART1\\n\\nPART2","investor_take":"PART3","glossary":[{{"word":"","meaning":""}}],"concepts":[{{"name":"","explanation":"","in_news":""}}],"key_numbers":[{{"label":"","value":"","change":"","dir":"up|down|flat"}}],"impact_bars":[{{"name":"<stock, sector or index this news most affects, e.g. Reliance, Nifty IT, Bank Nifty>","dir":"up|down","mag":"<integer 1-5: how strongly the news pushes it, judged from the news — do NOT invent a percentage>"}}],"how_it_works":["step 1","step 2"],"detailed_article":"**What happened.** ...\\n\\n**The bigger picture.** ...\\n\\n**The outlook.** ...","market_impact":"PARA1\\n\\nPARA2","what_this_means":"...","background":"<2-3 plain-English sentences of prior context a first-time reader needs to understand this story — what led up to it, who the players are, why it matters now; use ONLY well-known background, never invent facts; empty string \\"\\" if the story is fully self-contained>","sentiment":"bullish|bearish|neutral","difficulty":"Easy|Medium|Hard","stat":"","stat_label":""}}
+ACCEPT: {{"verdict":"accept","category":"<str>","is_headline":false,"story_type":"<one from STEP 4C>","simple":{{"what_happened":"","why_important":"","what_it_means":"","key_takeaway":""}},"headline":"<short punchy plain-English headline>","simplified_article":"PART1\\n\\nPART2","investor_take":"PART3","glossary":[{{"word":"","meaning":""}}],"concepts":[{{"name":"","explanation":"","in_news":""}}],"key_numbers":[{{"label":"","value":"","change":"","dir":"up|down|flat","why":""}}],"impact_bars":[{{"name":"<stock, sector or index this news most affects, e.g. Reliance, Nifty IT, Bank Nifty>","dir":"up|down","mag":"<integer 1-5: how strongly the news pushes it, judged from the news — do NOT invent a percentage>"}}],"how_it_works":["step 1","step 2"],"detailed_article":"**What happened.** ...\\n\\n**The bigger picture.** ...\\n\\n**The outlook.** ...","market_impact":"PARA1\\n\\nPARA2","what_this_means":"...","background":"<2-3 plain-English sentences of prior context a first-time reader needs to understand this story — what led up to it, who the players are, why it matters now; use ONLY well-known background, never invent facts; empty string \\"\\" if the story is fully self-contained>","sentiment":"bullish|bearish|neutral","difficulty":"Easy|Medium|Hard","stat":"","stat_label":""}}
 
-Title: {title}
-Content: {content[:3500]}"""
+"""
+
+    if deep:
+        prompt += DEEP_BLOCK
+    prompt += f"\n\nTitle: {title}\nContent: {content[:3500]}"
 
     message = client.messages.create(
         model="claude-haiku-4-5-20251001",
-        max_tokens=4096,
+        max_tokens=5500 if deep else 4096,
         messages=[{"role": "user", "content": prompt}]
     )
     add_cost(message)
     parsed = extract_json(message.content[0].text)
     if parsed is None:
         return None
-    return None if parsed.get("verdict") == "reject" else parsed
+    if parsed.get("verdict") == "reject":
+        return None
+    if deep and isinstance(parsed.get("analytical"), dict):
+        _derive_legacy_from_analytical(parsed)
+    return parsed
 
 
 def process_relaxed(title, content, hint_category):
@@ -963,14 +1138,16 @@ CATEGORY — classify by the article's ACTUAL content; never force a category to
   "telecom-media"  | "banking-finance" | "macro-policy" | "crypto"
 Rules: "banking-finance" = bank/NBFC news, deposit & lending rates, insurance, AND investment-banking deals (IPO/QIP/block deal/OFS/PE/VC/M&A). "real-estate" = ONLY property, housing, REITs, home loans — never personal-finance or deposits. "renewables" = ONLY solar/wind/green-hydrogen/clean energy — EV and car news is "auto-ev". "fmcg-consumer" = consumer goods (HUL, ITC, Nestle) — pharma is "pharma-health". "crypto" = Bitcoin/Ethereum/cryptocurrencies, blockchain, Web3/DeFi, stablecoins, crypto exchanges and crypto regulation/tax.
 
-WRITE:
+WRITE — PLAIN WORDS: short sentences (aim under 18 words), everyday language, define any term the first time it appears; "detailed" must still be easy to read.
+SIMPLE MODE (MANDATORY — the 30-second read): fill "simple" = {{"what_happened":"2-3 short sentences, zero background needed","why_important":"2-3 sentences, why it matters","what_it_means":"1-3 sentences, only the consequences that actually apply","key_takeaway":"ONE strong sentence to remember"}}. Do not repeat the headline.
+STORY TYPE: set "story_type" to ONE of "rbi-rates"|"budget-tax"|"corporate-results"|"m&a"|"startup-funding"|"markets"|"oil-commodity"|"global-trade"|"tech-ai"|"fraud-investigation"|"company-general"|"economy-data"|"other".
 HEADLINE: a short, punchy, plain-English headline — 4 to 9 words, under ~55 chars. Curiosity-hooking everyday language (like a smart explainer newsletter), accurate, NO source names/jargon/ALL-CAPS/clickbait.
 PART 1: 1 sentence, max 25 words. WHO+WHAT+number+impact.
 PART 2: 4 sentences, max 110 words. Before/What/Effect/Watch.
 PART 3 (MANDATORY): 2 sentences, max 40 words. Explain the likely implication for investors and why, in neutral analytical language (avoid "good/bad" verdicts). One thing to watch.
 GLOSSARY: 1-2 terms max.
 CONCEPTS: 1-3 finance/economics concepts the story touches. For each: "explanation" (what it is, 2-3 plain sentences, deeper than the glossary) AND "in_news" (1-2 sentences on how this concept plays out in THIS story, naming its companies/numbers/events). If none are relevant, use []. Format {{"name":"...","explanation":"...","in_news":"..."}}.
-KEY NUMBERS: 2-4 of the most important figures FROM THIS STORY as tiles {{"label":"2-3 words","value":"figure with ₹/%/units","change":"the move e.g. '+0.4%'/'₹1,200 cr'/'Unchanged' or ''","dir":"up|down|flat"}}. ONLY real figures in the content; never invent. If none, use [].
+KEY NUMBERS: 2-4 of the most important figures FROM THIS STORY as tiles {{"label":"2-3 words","value":"figure with ₹/%/units","change":"the move e.g. '+0.4%'/'₹1,200 cr'/'Unchanged' or ''","dir":"up|down|flat","why":"one short plain sentence on what it means; '' if obvious"}}. ONLY real figures in the content; never invent. If none, use [].
 HOW IT WORKS: 3-6 short steps walking a ZERO-knowledge reader through this story's cause-and-effect chain (A → B → C). Define any technical/industry term (OEM, repo rate, FII, yield…) in plain words the first time it appears. One plain sentence per step, each following from the last, ending at the story's outcome. ONLY facts in the content; never invent. If too simple for a chain, use []. Format as a JSON array of strings.
 THE FULL PICTURE (deep dive): several short paragraphs, each with a bold label ("**What happened.** ...", "**The bigger picture.** ...", "**The outlook.** ..."). Do NOT write a "**Why it happened.**" paragraph — the cause is already covered by HOW IT WORKS; don't repeat it. Do NOT write a "**The numbers.**" paragraph — figures show as KEY NUMBERS tiles. Go as deep as the source supports; use ONLY facts in the content; never pad or invent — a short true deep dive beats a padded one.
 MARKET IMPACT (in words): 2 short paragraphs on what could happen to markets/sectors and WHY, as reasoning — NO specific figures unless in the content, never fabricated.
@@ -979,7 +1156,7 @@ CARD METADATA: sentiment ("bullish"|"bearish"|"neutral"), difficulty ("Easy"|"Me
 
 Return ONLY valid JSON:
 REJECT: {{"verdict":"reject"}}
-ACCEPT: {{"verdict":"accept","category":"<one of the categories listed above>","is_headline":false,"headline":"<short punchy plain-English headline>","simplified_article":"PART1\\n\\nPART2","investor_take":"PART3","glossary":[{{"word":"","meaning":""}}],"concepts":[{{"name":"","explanation":"","in_news":""}}],"key_numbers":[{{"label":"","value":"","change":"","dir":"up|down|flat"}}],"impact_bars":[{{"name":"<stock, sector or index this news most affects, e.g. Reliance, Nifty IT, Bank Nifty>","dir":"up|down","mag":"<integer 1-5: how strongly the news pushes it, judged from the news — do NOT invent a percentage>"}}],"how_it_works":["step 1","step 2"],"detailed_article":"**What happened.** ...\\n\\n**The bigger picture.** ...\\n\\n**The outlook.** ...","market_impact":"PARA1\\n\\nPARA2","what_this_means":"...","background":"<2-3 plain-English sentences of prior context a first-time reader needs to understand this story — what led up to it, who the players are, why it matters now; use ONLY well-known background, never invent facts; empty string \\"\\" if the story is fully self-contained>","sentiment":"bullish|bearish|neutral","difficulty":"Easy|Medium|Hard","stat":"","stat_label":""}}
+ACCEPT: {{"verdict":"accept","category":"<one of the categories listed above>","is_headline":false,"story_type":"<see STORY TYPE>","simple":{{"what_happened":"","why_important":"","what_it_means":"","key_takeaway":""}},"headline":"<short punchy plain-English headline>","simplified_article":"PART1\\n\\nPART2","investor_take":"PART3","glossary":[{{"word":"","meaning":""}}],"concepts":[{{"name":"","explanation":"","in_news":""}}],"key_numbers":[{{"label":"","value":"","change":"","dir":"up|down|flat","why":""}}],"impact_bars":[{{"name":"<stock, sector or index this news most affects, e.g. Reliance, Nifty IT, Bank Nifty>","dir":"up|down","mag":"<integer 1-5: how strongly the news pushes it, judged from the news — do NOT invent a percentage>"}}],"how_it_works":["step 1","step 2"],"detailed_article":"**What happened.** ...\\n\\n**The bigger picture.** ...\\n\\n**The outlook.** ...","market_impact":"PARA1\\n\\nPARA2","what_this_means":"...","background":"<2-3 plain-English sentences of prior context a first-time reader needs to understand this story — what led up to it, who the players are, why it matters now; use ONLY well-known background, never invent facts; empty string \\"\\" if the story is fully self-contained>","sentiment":"bullish|bearish|neutral","difficulty":"Easy|Medium|Hard","stat":"","stat_label":""}}
 
 Title: {title}
 Content: {content[:3500]}"""
@@ -1034,6 +1211,17 @@ def save_processed_article(raw_article, processed_data):
         "key_numbers":      processed_data["key_numbers"] if isinstance(processed_data.get("key_numbers"), list) else [],
         "how_it_works":     processed_data["how_it_works"] if isinstance(processed_data.get("how_it_works"), list) else [],
         "impact_bars":      processed_data["impact_bars"] if isinstance(processed_data.get("impact_bars"), list) else [],
+        # Coverage starts at 1 (this outlet). The processing loop bumps it and
+        # appends more {name, link} entries as other outlets' same-event articles
+        # are merged in, then flushes the totals at end of run.
+        "coverage_count":   1,
+        "sources":          ([{"name": raw_article.get("source"), "link": raw_article.get("link")}]
+                             if raw_article.get("source") else []),
+        # Two-Mode reader: Simple (every story) + Analytical/viz (majors, Stage 1b).
+        "simple":           processed_data["simple"] if isinstance(processed_data.get("simple"), dict) else {},
+        "analytical":       processed_data["analytical"] if isinstance(processed_data.get("analytical"), dict) else {},
+        "viz":              processed_data["viz"] if isinstance(processed_data.get("viz"), list) else [],
+        "story_type":       (processed_data.get("story_type") or "").strip(),
     }
     for col in OPTIONAL_COLS:
         if col in AVAILABLE_OPT_COLS:
@@ -1082,24 +1270,49 @@ def run():
     print(f"Found {len(articles)} unprocessed articles")
     print(f"Dedup index: {len(existing_titles_data)} existing titles")
 
-    # MAJOR news first (by importance), then fill the rest by category quota.
+    # Importance once per article (reused for the deep set and the sort).
+    imp_by_id = {id(ar): story_importance(ar.get("title", ""), ar.get("content", ""))
+                 for ar in articles}
+
+    # Deep (Analytical) tier: top DEEP_LIMIT stories by importance, above the floor.
+    deep_ids = set()
+    for ar in sorted(articles, key=lambda a: imp_by_id[id(a)], reverse=True):
+        if imp_by_id[id(ar)] < DEEP_MIN or len(deep_ids) >= DEEP_LIMIT:
+            break
+        deep_ids.add(id(ar))
+    print(f"Deep (Analytical) tier: {len(deep_ids)} stories")
+
+    # Deep stories first (most important first), then fill the rest by category quota.
     def sort_priority(article):
         cat   = article.get("category", "global-economy")
         count = category_counts.get(cat, 0)
         minim = CATEGORY_MINIMUMS.get(cat, 3)
         limit = CATEGORY_LIMITS.get(cat, 5)
         tier  = 0 if count < minim else 1 if count < limit else 2
-        imp   = story_importance(article.get("title", ""), article.get("content", ""))
-        major = imp >= 8
-        # Majors: processed first, most important first. Rest: fill minimums first,
-        # then by importance. (lower tuple sorts earlier)
-        if major:
+        imp   = imp_by_id[id(article)]
+        # Deep tier processed first (budget priority), most important first. Rest:
+        # fill minimums first, then by importance. (lower tuple sorts earlier)
+        if id(article) in deep_ids:
             return (0, -imp, tier)
         return (1, tier, -imp)
 
     articles.sort(key=sort_priority)
 
     accepted = rejected = skipped_full = skipped_dup = skipped_inv = 0
+
+    # ── Coverage tally (the "widely discussed" signal, $0) ──────────────
+    # processed_id -> {distinct source names}, and the link for each source.
+    # A duplicate of an already-processed event isn't noise — it's another
+    # outlet covering the same story. Instead of silently dropping it, we credit
+    # the story it matches. Flushed to coverage_count/sources at end of run.
+    coverage       = {}   # pid -> set(source names)
+    coverage_links = {}   # pid -> {source name: link}
+
+    def credit(pid, src, link):
+        if not pid or not src:
+            return
+        coverage.setdefault(pid, set()).add(src)
+        coverage_links.setdefault(pid, {}).setdefault(src, link)
 
     for article in articles:
         # Pass 1 stops at 85% — reserves 15% for top-up Pass 2. Uses REAL spend.
@@ -1115,8 +1328,11 @@ def run():
         headroom = 4 if imp >= 11 else 2 if imp >= 8 else 0
 
         try:
-            if is_duplicate_story(title, existing_titles_data):
+            dup = find_duplicate_match(title, existing_titles_data)
+            if dup is not None:
                 skipped_dup += 1
+                if len(dup) > 2:        # matched a processed story → count the coverage
+                    credit(dup[2], article.get("source"), article.get("link"))
                 continue
 
             feed_category = article.get("category", "global-economy")
@@ -1125,7 +1341,7 @@ def run():
                 skipped_full += 1
                 continue
 
-            processed = process_strict(title, content, feed_category)
+            processed = process_strict(title, content, feed_category, deep=(id(article) in deep_ids))
             running_cost = RUN_COST["spent"]
 
             if processed is None:
@@ -1143,8 +1359,10 @@ def run():
                 skipped_full += 1
                 continue
 
-            save_processed_article(article, processed)
-            existing_titles_data.append((title, get_title_fingerprint(title)))
+            res    = save_processed_article(article, processed)
+            new_id = res.data[0]["id"] if getattr(res, "data", None) else None
+            existing_titles_data.append((title, get_title_fingerprint(title), new_id))
+            credit(new_id, article.get("source"), article.get("link"))
             category_counts[category] = category_counts.get(category, 0) + 1
 
             gap    = category_counts[category] - CATEGORY_MINIMUMS.get(category, 3)
@@ -1190,7 +1408,10 @@ def run():
 
             if feed_cat not in under_filled:
                 continue
-            if is_duplicate_story(title, existing_titles_data):
+            dup = find_duplicate_match(title, existing_titles_data)
+            if dup is not None:
+                if len(dup) > 2:
+                    credit(dup[2], article.get("source"), article.get("link"))
                 continue
 
             try:
@@ -1215,8 +1436,10 @@ def run():
                 if category_counts.get(category, 0) >= cat_limit:
                     continue
 
-                save_processed_article(article, processed)
-                existing_titles_data.append((title, get_title_fingerprint(title)))
+                res    = save_processed_article(article, processed)
+                new_id = res.data[0]["id"] if getattr(res, "data", None) else None
+                existing_titles_data.append((title, get_title_fingerprint(title), new_id))
+                credit(new_id, article.get("source"), article.get("link"))
                 category_counts[category] = category_counts.get(category, 0) + 1
                 topup_accepted += 1
 
@@ -1233,6 +1456,32 @@ def run():
                 print(f"  ❌ {e}")
 
         print(f"\nTop-up: +{topup_accepted} articles | 💰 ${running_cost:.3f} total")
+
+    # ════ Flush coverage — the "widely covered" signal ════
+    # One UPDATE per event that MORE THAN ONE outlet covered. Single-source
+    # stories keep the save-time default (coverage_count=1), so no write needed.
+    if "coverage_count" in AVAILABLE_OPT_COLS and coverage:
+        flushed = 0
+        for pid, names in coverage.items():
+            if not pid or len(names) <= 1:
+                continue
+            links   = coverage_links.get(pid, {})
+            payload = {"coverage_count": len(names)}
+            if "sources" in AVAILABLE_OPT_COLS:
+                payload["sources"] = [{"name": n, "link": links.get(n)} for n in sorted(names)]
+            try:
+                _sb_retry(
+                    lambda pid=pid, payload=payload:
+                        supabase.table("processed_articles").update(payload).eq("id", pid).execute(),
+                    what="coverage update",
+                )
+                flushed += 1
+            except Exception as e:
+                print(f"  ⚠️  coverage update failed for {pid}: {e}")
+        if flushed:
+            widest = max((len(n) for n in coverage.values()), default=1)
+            print(f"\n📊 Coverage: credited {flushed} multi-outlet stories; "
+                  f"widest event covered by {widest} outlets.")
 
     # ════ Final report ════
     final   = get_category_counts()

@@ -16,6 +16,43 @@ const GoldFxStrip = dynamic(() => import('../components/GoldFxStrip'), { ssr: fa
 const IX_KEY = { 'Sensex': 'sensex', 'Nifty 50': 'nifty', 'Bank Nifty': 'banknifty', 'S&P 500': 'sp500', 'Nasdaq': 'nasdaq', 'Dow Jones': 'dow' }
 const IX_TAG = { 'Sensex': 'BSE · 30 large-caps', 'Nifty 50': 'NSE · 50 large-caps', 'Bank Nifty': 'NSE · 12 banks', 'S&P 500': 'US · 500 large-caps', 'Nasdaq': 'US · tech-heavy', 'Dow Jones': 'US · 30 blue-chips' }
 
+// Live index quotes — same Yahoo source as the tap-to-open chart, so the strip
+// never shows a stale AI-pipeline snapshot. Polls /api/quotes every 30 s while
+// mounted and refreshes when the tab regains focus. Keyed by friendly key.
+function useLiveQuotes(keys = ['nifty', 'sensex', 'banknifty', 'nasdaq', 'sp500']) {
+  const [quotes, setQuotes] = useState(null)
+  const [liveAt, setLiveAt] = useState(null)
+  useEffect(() => {
+    let ok = true
+    const k = keys.join(',')
+    const load = () => fetch(`/api/quotes?k=${k}`, { cache: 'no-store' })
+      .then(r => r.json())
+      .then(d => { if (ok && d && d.ok && d.quotes) { setQuotes(d.quotes); setLiveAt(Date.now()) } })
+      .catch(() => {})
+    load()
+    const id = setInterval(load, 30000)
+    const onVis = () => { if (document.visibilityState === 'visible') load() }
+    document.addEventListener('visibilitychange', onVis)
+    return () => { ok = false; clearInterval(id); document.removeEventListener('visibilitychange', onVis) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  return { quotes, liveAt }
+}
+
+// Overlay a live quote (price + pct from /api/quotes) onto an index object that
+// came from the AI snapshot, so value/pct/up reflect the real market. Falls back
+// to the snapshot fields when a live quote isn't available for that label.
+function liveIx(ix, quotes) {
+  const q = quotes && quotes[IX_KEY[ix.label]]
+  if (!q) return ix
+  return {
+    ...ix,
+    value: Math.round(q.price).toLocaleString('en-IN'),
+    pct: (q.pct >= 0 ? '+' : '') + q.pct.toFixed(2) + '%',
+    up: q.pct >= 0,
+  }
+}
+
 // Portfolio only renders on its own tab — load it on demand so the homepage
 // doesn't ship its weight to every visitor (matters for memory-limited
 // in-app browsers like Instagram's).
@@ -663,6 +700,7 @@ function MarketSummaryCard({ market, dark, isMobile }) {
   const [summaryData, setSummaryData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [chartItem, setChartItem] = useState(null)   // tapped index → live chart
+  const { quotes: liveQ } = useLiveQuotes(isIndia ? ['nifty', 'sensex', 'banknifty'] : ['sp500', 'nasdaq', 'dow'])
 
   useEffect(() => {
     async function fetchSummary() {
@@ -693,7 +731,7 @@ function MarketSummaryCard({ market, dark, isMobile }) {
     sectors: [], tiles: [], lead: 'Market summary updates after the next close.', watch: '',
   }
   const d = summaryData || {}
-  const indices   = (d.indices && d.indices.length) ? d.indices : FB.indices
+  const indices   = ((d.indices && d.indices.length) ? d.indices : FB.indices).map(ix => liveIx(ix, liveQ))
   const sectors   = (d.sectors && d.sectors.length) ? d.sectors : FB.sectors
   const tiles     = d.tiles || FB.tiles
   const lead      = d.lead || d.headline || FB.lead
@@ -898,8 +936,18 @@ function importanceScore(a) {
   const priceMove = PRICE_MOVE.test(title) || RECORD_MOVE.test(title)
   const huge = mag >= 5 || (fame >= 3 && mag >= 3)
   if (priceMove && !huge) s -= 8
+  // Coverage — how many distinct outlets covered this event (pipeline-stored
+  // count, falling back to render-time cluster size). The strongest "widely
+  // discussed" signal; capped at +13 so it augments financial significance
+  // rather than replacing it (mirrors COVERAGE_WEIGHT/CAP in process_articles.py).
+  const cov = Math.max(a.coverage_count || 0, a._reports || 0)
+  if (cov > 1) s += Math.min(cov - 1, 10) * 1.3
   return s
 }
+
+// Distinct outlets covering an event: the pipeline's stored count (authoritative,
+// captured at ingest) or the render-time cluster size — whichever is larger. 1 = single source.
+const coverageN = (a) => Math.max(a?.coverage_count || 1, a?._reports || 1)
 
 // Collapse multiple articles about the SAME event into one entry, so the
 // week/month review stops showing near-duplicate stories (e.g. 3 takes on one
@@ -973,7 +1021,7 @@ function Fd2Story({ a, i, onOpen }) {
         <Fd2Chips a={a} />
         <h3>{decodeEntities(a.headline || a.title)}</h3>
         {blurb && <p className="why">{blurb}</p>}
-        <div className="meta"><span>{fd2Src(a)}</span><span>·</span><span>{fd2Date(a)}</span><span>·</span><span>{fd2Time(a)}</span>{a._reports > 1 && <><span>·</span><span>{a._reports} reports</span></>}</div>
+        <div className="meta"><span>{fd2Src(a)}</span><span>·</span><span>{fd2Date(a)}</span><span>·</span><span>{fd2Time(a)}</span>{coverageN(a) > 1 && <><span>·</span><span>{coverageN(a)} outlets</span></>}</div>
       </div>
     </button>
   )
@@ -1015,6 +1063,7 @@ function TodayView({ articles, dark, isMobile, loading, prediction, handlePredic
   const [sel, setSel] = useState(null)
   const [j, setJ] = useState(null)
   const [chartItem, setChartItem] = useState(null)   // tapped index → live chart
+  const { quotes: liveQ, liveAt } = useLiveQuotes()   // live index prices (Yahoo)
   useEffect(() => {
     let ok = true
     fetchMarketData().then(d => { if (ok && d) setJ(d) }).catch(() => {})
@@ -1027,7 +1076,7 @@ function TodayView({ articles, dark, isMobile, loading, prediction, handlePredic
   const allIx = [...(indian.indices || []), ...(us.indices || [])]
   const order = ['Nifty 50', 'Sensex', 'Bank Nifty', 'Nasdaq', 'S&P 500']
   const stripOrdered = order.map(l => allIx.find(x => x.label === l)).filter(Boolean)
-  const indexStrip = stripOrdered.length ? stripOrdered : allIx
+  const indexStrip = (stripOrdered.length ? stripOrdered : allIx).map(ix => liveIx(ix, liveQ))
   const sectors = (indian.sectors || [])
   const movers = indian.movers || { gainers: [], losers: [] }
   const updatedAt = indian.updated_at
@@ -1063,7 +1112,11 @@ function TodayView({ articles, dark, isMobile, loading, prediction, handlePredic
         </div>
       )}
       {chartItem && <IndexChartModal item={chartItem} reason={chartItem.reason} onClose={() => setChartItem(null)} />}
-      {updatedAt && <div style={{ fontFamily: mono, fontSize: '9.5px', letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-muted)', margin: '0 0 22px' }}>Prices as of {updatedAt} · AI-assisted</div>}
+      <div style={{ fontFamily: mono, fontSize: '9.5px', letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-muted)', margin: '0 0 22px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+        {liveAt
+          ? <><span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--up)', display: 'inline-block', boxShadow: '0 0 0 3px var(--up-bg)' }} />Live prices · {new Date(liveAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' })} IST · Yahoo Finance</>
+          : (updatedAt ? <>Prices as of {updatedAt} · AI-assisted</> : null)}
+      </div>
 
       {/* Desktop: 2-column (main stories | sidebar heat+movers). Mobile: stacked. */}
       <div style={{ display: isMobile ? 'block' : 'grid', gridTemplateColumns: isMobile ? undefined : 'minmax(0,1.62fr) minmax(0,1fr)', gap: isMobile ? undefined : '44px', alignItems: 'start' }}>
@@ -1072,10 +1125,10 @@ function TodayView({ articles, dark, isMobile, loading, prediction, handlePredic
       <div style={{ fontFamily: mono, fontSize: '10px', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: top ? '14px' : '0' }}>Today · {dateEyebrow}</div>
       {top ? (
         <button onClick={() => setSel(top)} style={{ display: 'block', width: '100%', textAlign: 'left', background: 'none', border: 'none', padding: 0, cursor: 'pointer', marginBottom: '30px' }}>
-          <div style={{ fontFamily: mono, fontSize: '10.5px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--accent)', marginBottom: '10px' }}>Top story · {MB_CAT[top.category] || 'Markets'}</div>
+          <div style={{ fontFamily: mono, fontSize: '10.5px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--accent)', marginBottom: '10px' }}>Top story · {MB_CAT[top.category] || 'Markets'}{coverageN(top) >= 5 ? ' · Widely covered' : ''}</div>
           <h1 style={{ fontFamily: display, fontWeight: 700, fontSize: isMobile ? '27px' : '35px', lineHeight: 1.1, letterSpacing: '-0.01em', margin: '0 0 12px', color: 'var(--head-ink)' }}>{decodeEntities(top.headline || top.title)}</h1>
           <p style={{ fontFamily: 'var(--font-ui)', fontSize: isMobile ? '15px' : '16.5px', lineHeight: 1.5, color: 'var(--text-secondary)', margin: '0 0 12px' }}>{hiliteDek(mbSummary(top, 180))}</p>
-          <div style={{ fontFamily: mono, fontSize: '11px', letterSpacing: '0.02em', color: 'var(--text-muted)' }}>◷ {readMin(top)} min read · {fd2Src(top)}</div>
+          <div style={{ fontFamily: mono, fontSize: '11px', letterSpacing: '0.02em', color: 'var(--text-muted)' }}>◷ {readMin(top)} min read · {fd2Src(top)}{coverageN(top) > 1 ? ` · ${coverageN(top)} outlets` : ''}</div>
         </button>
       ) : (
         <p style={{ color: 'var(--text-muted)', fontSize: '13px', padding: '8px 2px', marginBottom: '24px' }}>{loading ? 'Loading today’s stories…' : 'Today’s stories publish by 8:30 AM IST.'}</p>
@@ -1089,7 +1142,7 @@ function TodayView({ articles, dark, isMobile, loading, prediction, handlePredic
               <div style={{ fontFamily: mono, fontSize: '10px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--accent)', marginBottom: '8px' }}>{MB_CAT[a.category] || 'Markets'}</div>
               <h3 style={{ fontFamily: display, fontWeight: 600, fontSize: '18px', lineHeight: 1.24, letterSpacing: '-0.005em', margin: '0 0 7px', color: 'var(--head-ink)' }}>{decodeEntities(a.headline || a.title)}</h3>
               <p style={{ fontFamily: 'var(--font-ui)', fontSize: '13.5px', lineHeight: 1.5, color: 'var(--text-secondary)', margin: '0 0 9px' }}>{hiliteDek(mbSummary(a, 110))}</p>
-              <div style={{ fontFamily: mono, fontSize: '10px', letterSpacing: '0.02em', color: 'var(--text-muted)' }}>◷ {readMin(a)} min · {fd2Src(a)}</div>
+              <div style={{ fontFamily: mono, fontSize: '10px', letterSpacing: '0.02em', color: 'var(--text-muted)' }}>◷ {readMin(a)} min · {fd2Src(a)}{coverageN(a) > 1 ? ` · ${coverageN(a)} outlets` : ''}</div>
             </button>
           ))}
         </div>
@@ -1221,7 +1274,7 @@ function ReviewView({ mode, setMode, dark, isMobile }) {
       </h2>
       <p style={{ color: 'var(--text-secondary)', fontSize: '13.5px', margin: '0 0 14px', lineHeight: 1.5 }}>
         {rows && rows.length
-          ? `${rows.length} distinct stories, de-duplicated from ${rows.reduce((s, a) => s + (a._reports || 1), 0)} reports · last ${mode === 'month' ? '30' : '7'} days, ranked by market impact and brand value.`
+          ? `${rows.length} distinct stories, de-duplicated from ${rows.reduce((s, a) => s + coverageN(a), 0)} reports · last ${mode === 'month' ? '30' : '7'} days, ranked by coverage, market impact and brand value.`
           : `The biggest stories of the last ${mode === 'month' ? '30' : '7'} days, ranked by market impact and brand value.`}
       </p>
       <div style={{ display: 'inline-flex', gap: '2px', padding: '3px', background: 'var(--bg-gist)', border: '1px solid var(--border-main)', borderRadius: '10px', marginBottom: '16px' }}>
@@ -1392,6 +1445,7 @@ function SentimentDonut({ score, label }) {
 function MarketsView({ isMobile }) {
   const [j, setJ] = useState(null)
   const [chartItem, setChartItem] = useState(null)   // the index/gold/FX whose live chart is open
+  const { quotes: liveQ } = useLiveQuotes()          // live index prices (Yahoo)
   useEffect(() => {
     let ok = true
     fetchMarketData().then(d => { if (ok && d) setJ(d) }).catch(() => {})
@@ -1399,8 +1453,8 @@ function MarketsView({ isMobile }) {
   }, [])
   const ind = (j && j.indian) || {}
   const us = (j && j.us) || {}
-  const indices = [...((ind.indices) || []), ...((us.indices) || [])]
-  const cards = (ind.indices || []).slice(0, 3)   // Nifty / Sensex / Bank Nifty, with intraday charts
+  const indices = [...((ind.indices) || []), ...((us.indices) || [])].map(ix => liveIx(ix, liveQ))
+  const cards = (ind.indices || []).slice(0, 3).map(ix => liveIx(ix, liveQ))   // Nifty / Sensex / Bank Nifty, with intraday charts
   const sectors = (ind.sectors) || []
   const verdict = ind.verdict || 'mixed'
   const V = verdict === 'up' ? { c: 'up', a: '▲', l: 'Up day' }
