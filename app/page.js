@@ -1452,8 +1452,27 @@ function MarketsView({ isMobile }) {
     : verdict === 'down' ? { c: 'dn', a: '▼', l: 'Down day' }
     : { c: 'mixed', a: '◑', l: 'Mixed day' }
   const lead = ind.lead || ind.headline || ''
-  const brief = ind.brief || ''
   const watch = ind.watch || ''
+  const why = Array.isArray(ind.why) ? ind.why : []
+
+  // Every index figure in the write-up is rebuilt from the LIVE feed, so the
+  // summary can never restate a stale snapshot number (the pipeline had a bad
+  // Sensex). moveWord: "+0.04%" -> "up 0.04%", "-0.30%" -> "down 0.30%".
+  const moveWord = (p) => !Number.isFinite(p) ? '' : Math.abs(p) < 0.005 ? 'flat' : p > 0 ? `up ${p.toFixed(2)}%` : `down ${Math.abs(p).toFixed(2)}%`
+  const liveParts = cards.filter(c => c.has).map(c => `${c.label} ${moveWord(parseFloat(c.pct))}`)
+  const liveBrief = liveParts.length
+    ? liveParts.slice(0, -1).join(', ') + (liveParts.length > 1 ? ' and ' : '') + liveParts[liveParts.length - 1] + '.'
+    : ''
+  const vPhrase = (indiaOpen ? ['are mixed', 'are higher', 'are lower'] : ['closed mixed', 'ended higher', 'ended lower'])[verdict === 'up' ? 1 : verdict === 'down' ? 2 : 0]
+  // Keep the pipeline's narrative colour, but drop its opening index sentence
+  // (which hard-codes the stale figure) and lead with the live numbers instead.
+  const narrativeLive = (() => {
+    const n = (ind.narrative || '').trim()
+    if (!n || !liveBrief) return n
+    const i = n.search(/\.\s+/)
+    const body = (i > 0 && /sensex|nifty/i.test(n.slice(0, i))) ? n.slice(i + 1).trim() : n
+    return `Indian indices ${vPhrase} — ${liveBrief} ${body}`
+  })()
 
   // Sector heatmap + sentiment (kept) — from the pipeline snapshot.
   const sectors = (ind.sectors) || []
@@ -1522,11 +1541,36 @@ function MarketsView({ isMobile }) {
       <div className="fd2-verdict">
         <span className={'fd2-vtag ' + V.c}>{V.a} {V.l}</span>
         <h2>{lead}</h2>
-        {brief && <p>{brief}</p>}
+        {liveBrief && <p>{liveBrief}</p>}
         {watch && <div className="watch"><span className="w">Watch</span> {watch}</div>}
       </div>
 
-      <div className="fd2-disc">Index levels — Yahoo Finance (real latest close, or live intraday while the market is open). Sector moves &amp; sentiment — NSE data via the pipeline.</div>
+      {why.length > 0 && (
+        <>
+          <div className="fd2-eyebrow">Why it moved <span className="ln" /></div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '11px' }}>
+            {why.map((r, i) => (
+              <div key={i} style={{ display: 'flex', gap: '11px', alignItems: 'flex-start' }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', fontWeight: 600, color: 'var(--accent)', flexShrink: 0, marginTop: '3px' }}>{i + 1}</span>
+                <p style={{ margin: 0, fontSize: '14.5px', lineHeight: 1.55, color: 'var(--text-primary)' }} dangerouslySetInnerHTML={{ __html: highlight(r) }} />
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      {narrativeLive && (
+        <>
+          <div className="fd2-eyebrow">The day in full <span className="ln" /></div>
+          <div>
+            {narrativeLive.split(/\n\n+/).filter(Boolean).map((p, i) => (
+              <p key={i} style={{ fontSize: '14px', lineHeight: 1.65, color: 'var(--text-secondary)', margin: '0 0 10px' }} dangerouslySetInnerHTML={{ __html: highlight(p) }} />
+            ))}
+          </div>
+        </>
+      )}
+
+      <div className="fd2-disc">Index levels &amp; every figure in the summary — Yahoo Finance (real latest close, or live intraday while the market is open). Sector moves, sentiment &amp; the written context — NSE data via the pipeline.</div>
     </div>
   )
 }
