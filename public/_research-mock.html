@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinanceDigest — Company Research (mock)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fcfbf7;--surface:#fff;--ink:#17150f;--sec:#55503f;--mut:#8c8674;--line:#e9e4d6;--gist:#f4f1e8;
+  --accent:#1b5e3f;--accent2:#c2410c;--up:#2a8a5c;--up-bg:#e6f3ec;--dn:#d4552e;--dn-bg:#fbe9e2;
+  --amber:#b8791a;--amber-bg:#f6ecd8;--blue:#1e50a8;--blue-bg:#e7eef9;
+  --dark:#17150f;
+  --fd:'Fraunces',serif;--fu:'Hanken Grotesk',sans-serif;--fm:'IBM Plex Mono',monospace;
+}
+[data-theme="dark"]{--paper:#13120d;--surface:#1c1a13;--ink:#f3efe4;--sec:#b8b2a0;--mut:#8c8674;--line:#2a2819;--gist:#211f16;--accent:#5fcf93;--accent2:#fb9b6f;--up:#5fcf93;--up-bg:rgba(95,207,147,.13);--dn:#fb9b6f;--dn-bg:rgba(251,155,111,.13);--amber:#e0b057;--amber-bg:rgba(184,121,26,.17);--blue:#86b2f2;--blue-bg:rgba(60,110,190,.16);--dark:#0e0d09;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:#2b2922;font-family:var(--fu);-webkit-font-smoothing:antialiased;color:var(--ink);}
+button{font-family:inherit;cursor:pointer;}
+svg{display:block;}
+
+.ctl{position:sticky;top:0;z-index:300;background:rgba(20,19,14,.94);backdrop-filter:blur(12px);border-bottom:1px solid #35332a;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.ctl .cb{font-family:var(--fd);font-weight:700;color:#fff;font-size:15px;}.ctl .cb i{color:#5fcf93;font-style:normal;}
+.seg{display:flex;gap:3px;background:#262319;border:1px solid #39362b;border-radius:10px;padding:3px;}
+.seg button{font-family:var(--fm);font-size:11px;color:#b8b2a0;background:none;border:none;padding:6px 11px;border-radius:7px;white-space:nowrap;}
+.seg button.on{background:#5fcf93;color:#14130d;font-weight:600;}
+.seg.mode button.on{background:#c2410c;color:#fff;}
+.ctl .right{margin-left:auto;display:flex;gap:8px;}
+.ctl .lbl{font-family:var(--fm);font-size:9px;color:#6f6a5a;text-transform:uppercase;letter-spacing:.08em;align-self:center;}
+
+.banner{max-width:1180px;margin:14px auto 0;background:#2a2d1f;border:1px solid #444b2f;border-radius:10px;padding:9px 14px;font-family:var(--fm);font-size:10.5px;color:#cdd3b0;line-height:1.5;}
+.banner b{color:#e9eecb;}
+.canvas{container-type:inline-size;max-width:1180px;margin:14px auto 70px;background:var(--paper);border-radius:16px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.5);transition:max-width .35s;}
+.canvas.mobile{max-width:412px;}
+
+.crumb{padding:12px 24px;border-bottom:1px solid var(--line);background:var(--surface);font-family:var(--fd);font-weight:700;font-size:16px;}
+.crumb i{color:var(--accent);font-style:normal;}.crumb b{font-family:var(--fm);font-weight:500;color:var(--mut);font-size:11px;letter-spacing:.07em;text-transform:uppercase;margin-left:7px;}
+
+/* sticky company header */
+.rhdr{position:sticky;top:0;z-index:50;background:var(--paper);border-bottom:1px solid var(--line);padding:16px 24px 0;}
+.rhtop{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;}
+.rlg{width:52px;height:52px;border-radius:13px;background:var(--accent);display:grid;place-items:center;font-family:var(--fd);font-weight:700;font-size:24px;color:#fff;flex-shrink:0;}
+[data-theme="dark"] .rlg{color:#14130d;}
+.rnm{font-family:var(--fd);font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1;}
+.rtk{font-family:var(--fm);font-size:10px;color:var(--mut);margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;}
+.rtk span{display:inline-flex;gap:4px;}
+.rpx{margin-left:4px;}
+.rpx .p{font-family:var(--fd);font-size:24px;font-weight:700;}
+.rpx .c{font-family:var(--fm);font-size:12px;color:var(--dn);}
+.grade{margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.gpill{text-align:center;background:var(--up-bg);border:1px solid color-mix(in srgb,var(--up) 30%,transparent);border-radius:13px;padding:8px 16px;}
+.gpill .g{font-family:var(--fd);font-size:26px;font-weight:700;color:var(--up);line-height:1;}
+.gpill .l{font-family:var(--fm);font-size:8.5px;color:var(--up);text-transform:uppercase;letter-spacing:.05em;margin-top:3px;}
+.rbtns{display:flex;flex-direction:column;gap:7px;}
+.rbtns button{font-weight:600;font-size:12.5px;border-radius:9px;padding:8px 16px;white-space:nowrap;}
+.b-pri{background:var(--accent);color:#fff;border:none;}[data-theme="dark"] .b-pri{color:#14130d;}
+.b-sec{background:var(--surface);color:var(--sec);border:1px solid var(--line);}
+
+.rtabs{display:flex;gap:2px;margin-top:14px;overflow-x:auto;}
+.rtabs button{font-size:13px;font-weight:600;color:var(--sec);background:none;border:none;padding:12px 13px;border-bottom:2px solid transparent;white-space:nowrap;}
+.rtabs button.on{color:var(--accent);border-bottom-color:var(--accent);}
+.rtab{display:none;padding:22px 24px;}.rtab.show{display:block;}
+
+/* plain-language explainer (shows prominently in Simple mode) */
+.plain{background:var(--blue-bg);border:1px solid color-mix(in srgb,var(--blue) 28%,transparent);border-left:3px solid var(--blue);border-radius:9px;padding:11px 14px;font-size:13.5px;color:var(--ink);line-height:1.5;margin-bottom:16px;}
+.plain b{color:var(--blue);}
+.plain .pt{font-family:var(--fm);font-size:8.5px;color:var(--blue);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px;font-weight:600;}
+.canvas.mode-analytical .a-hide{display:none;}
+.canvas.mode-simple .a-only{display:none !important;}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;}
+.ph{font-family:var(--fm);font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;}
+.prov{font-family:var(--fm);font-size:8px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;padding:2px 6px;border-radius:4px;display:inline-flex;gap:4px;align-items:center;white-space:nowrap;}
+.prov.rep{background:var(--up-bg);color:var(--up);}
+.prov.der{background:var(--amber-bg);color:var(--amber);}
+.prov.ill{background:var(--gist);color:var(--mut);}
+
+.bento{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;}
+.bento-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+
+/* scorecard */
+.verdict{background:linear-gradient(135deg,var(--accent),#124a30);border-radius:14px;padding:18px;color:#fff;margin-bottom:16px;}
+[data-theme="dark"] .verdict{background:linear-gradient(135deg,#1b5e3f,#0f3d28);}
+.verdict .vt{font-family:var(--fm);font-size:9px;text-transform:uppercase;letter-spacing:.1em;opacity:.7;margin-bottom:7px;}
+.verdict .vm{font-family:var(--fd);font-size:19px;font-weight:600;line-height:1.3;}
+.verdict .vtag{display:inline-flex;gap:6px;margin-top:12px;flex-wrap:wrap;}
+.verdict .vtag span{font-family:var(--fm);font-size:9.5px;background:rgba(255,255,255,.16);padding:4px 9px;border-radius:12px;}
+
+.pills{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+.pill{background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:12px;}
+.pill .pl{font-family:var(--fm);font-size:9px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;display:flex;justify-content:space-between;align-items:center;}
+.pill .pg{font-family:var(--fd);font-weight:700;font-size:13px;}
+.pill .track{height:5px;background:var(--line);border-radius:3px;margin:8px 0 7px;overflow:hidden;}
+.pill .fill{height:100%;border-radius:3px;}
+.pill .pd{font-size:11px;color:var(--sec);line-height:1.4;}
+.gA{color:var(--up);}.bA{background:var(--up);}
+.gB{color:var(--amber);}.bB{background:var(--amber);}
+.gC{color:var(--dn);}.bC{background:var(--dn);}
+
+/* ratio grid */
+.rgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.rg{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;}
+.rg .l{font-family:var(--fm);font-size:8.5px;color:var(--mut);text-transform:uppercase;}
+.rg .v{font-family:var(--fd);font-size:18px;font-weight:700;margin-top:2px;}
+.rg .s{font-family:var(--fm);font-size:9px;margin-top:1px;}
+
+/* reasoned pros/cons & flags */
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.pcol .pch{font-family:var(--fm);font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:9px;font-weight:600;}
+.item{border-radius:10px;padding:11px 13px;margin-bottom:9px;border:1px solid var(--line);}
+.item .it{font-weight:600;font-size:13px;display:flex;gap:7px;align-items:baseline;}
+.item .iw{font-size:11.5px;color:var(--sec);line-height:1.45;margin-top:4px;}
+.item .ck{font-family:var(--fm);font-size:9.5px;color:var(--accent);margin-top:6px;}
+.item.good{background:var(--up-bg);border-color:color-mix(in srgb,var(--up) 25%,transparent);}
+.item.risk{background:var(--amber-bg);border-color:color-mix(in srgb,var(--amber) 28%,transparent);}
+.sev{font-family:var(--fm);font-size:8px;font-weight:700;padding:2px 6px;border-radius:4px;text-transform:uppercase;}
+.sev.lo{background:var(--up-bg);color:var(--up);}.sev.me{background:var(--amber-bg);color:var(--amber);}.sev.hi{background:var(--dn-bg);color:var(--dn);}
+
+/* bar chart (css) */
+.chart{display:flex;align-items:flex-end;gap:10px;height:170px;padding-top:26px;}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;min-width:0;}
+.chart .bwrap{width:100%;max-width:42px;display:flex;flex-direction:column;align-items:center;position:relative;flex:1;justify-content:flex-end;}
+.chart .bar{width:100%;background:var(--accent);border-radius:5px 5px 0 0;position:relative;}
+.chart .bar .vt{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-family:var(--fm);font-size:8.5px;font-weight:600;white-space:nowrap;color:var(--sec);}
+.chart .opm{position:absolute;left:50%;transform:translateX(-50%);font-family:var(--fm);font-size:8px;font-weight:700;color:var(--accent2);background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:1px 4px;white-space:nowrap;}
+.chart .xl{font-family:var(--fm);font-size:8.5px;color:var(--mut);}
+.legend{display:flex;gap:14px;font-family:var(--fm);font-size:9.5px;color:var(--sec);margin-top:10px;flex-wrap:wrap;}
+.legend i{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:4px;vertical-align:middle;}
+
+/* growth chips */
+.growth{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.gchip{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:11px;text-align:center;}
+.gchip .gl{font-family:var(--fm);font-size:8px;color:var(--mut);text-transform:uppercase;}
+.gchip .gv{font-family:var(--fd);font-size:20px;font-weight:700;margin-top:3px;}
+.gchip .gs{font-family:var(--fm);font-size:8px;color:var(--mut);margin-top:1px;}
+
+/* data table */
+.dt{width:100%;border-collapse:collapse;font-family:var(--fm);font-size:11px;}
+.dt th,.dt td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;}
+.dt th:first-child,.dt td:first-child{text-align:left;position:sticky;left:0;background:var(--surface);font-family:var(--fu);}
+.dt thead th{font-size:8.5px;text-transform:uppercase;color:var(--mut);letter-spacing:.03em;}
+.dt tr.hl td{background:var(--up-bg);font-weight:600;}
+.dt tbody td:first-child{padding-left:20px;}
+.dt tr.sec td{background:var(--gist);font-family:var(--fu);font-weight:700;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);text-align:left;}
+.dt tr.sec td:first-child{background:var(--gist);padding-left:8px;}
+.dt tr.sub td:first-child{font-weight:600;color:var(--sec);padding-left:10px;}
+.dt tr.tot td{font-weight:700;border-top:1px solid var(--mut);}
+.dt tr.tot td:first-child{padding-left:10px;}
+.dt tr.gt td{font-weight:700;background:var(--up-bg);border-top:2px solid var(--accent);}
+.dt tr.gt td:first-child{background:var(--up-bg);padding-left:10px;}
+.scrollx{overflow-x:auto;}
+
+/* peers */
+.peerrow{display:grid;grid-template-columns:120px 1fr 54px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);}
+.peerrow:last-child{border:none;}
+.peerrow .pn{font-weight:600;font-size:13px;}
+.peerrow.self .pn{color:var(--accent);}
+.peerrow .ptrack{height:18px;background:var(--gist);border-radius:5px;overflow:hidden;}
+.peerrow .pf{height:100%;background:var(--accent);border-radius:5px;}
+.peerrow.self .pf{background:var(--accent2);}
+.peerrow .pv{font-family:var(--fm);font-size:12px;font-weight:600;text-align:right;}
+
+/* shareholding stacked */
+.stackbar{display:flex;height:26px;border-radius:6px;overflow:hidden;margin-bottom:7px;font-family:var(--fm);font-size:8.5px;font-weight:600;color:#fff;}
+.stackbar div{display:grid;place-items:center;min-width:0;}
+.sh-yr{font-family:var(--fm);font-size:9px;color:var(--mut);width:46px;display:inline-block;}
+
+/* news linkage */
+.nlink{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:flex-start;}
+.nlink:last-child{border:none;}
+.nlink .nd{font-family:var(--fm);font-size:9px;color:var(--mut);width:48px;flex-shrink:0;padding-top:3px;}
+.nlink .nt{font-family:var(--fd);font-size:14px;font-weight:600;line-height:1.25;}
+.nlink .meta{display:flex;gap:7px;margin-top:5px;flex-wrap:wrap;align-items:center;}
+.mtag{font-family:var(--fm);font-size:8.5px;font-weight:600;background:var(--accent2);color:#fff;padding:2px 7px;border-radius:10px;}
+.mtag.dn{background:var(--dn);}.mtag.up{background:var(--up);}
+.nsrc{font-family:var(--fm);font-size:9px;color:var(--mut);}
+
+.aicard{background:var(--gist);border:1px dashed color-mix(in srgb,var(--accent2) 40%,var(--line));border-radius:12px;padding:15px;}
+.aicard .at{font-family:var(--fm);font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent2);font-weight:600;margin-bottom:8px;display:flex;gap:6px;align-items:center;}
+.aicard p{font-size:13.5px;line-height:1.55;color:var(--sec);}
+.aicard p b{color:var(--ink);}
+
+.note{font-family:var(--fm);font-size:9px;color:var(--mut);margin-top:10px;line-height:1.5;}
+.foot{padding:20px 24px;text-align:center;border-top:1px solid var(--line);font-family:var(--fm);font-size:10px;color:var(--mut);line-height:1.7;}
+.sub{font-family:var(--fd);font-size:16px;font-weight:600;margin:4px 0 12px;}
+.insight{font-size:12.5px;color:var(--sec);line-height:1.55;margin-bottom:13px;}
+.insight b{color:var(--ink);}
+
+@container (max-width:820px){
+  .bento,.bento-row,.pc{grid-template-columns:1fr;}
+  .rgrid,.pills,.growth{grid-template-columns:1fr 1fr;}
+  .grade{margin-left:0;width:100%;}.rbtns{flex-direction:row;}
+}
+@container (max-width:460px){
+  .rgrid,.pills,.growth{grid-template-columns:1fr 1fr;}
+  .rtab,.rhdr,.crumb{padding-left:15px;padding-right:15px;}
+  .rnm{font-size:20px;}.peerrow{grid-template-columns:90px 1fr 46px;}
+}
+</style>
+</head>
+<body>
+
+<div class="ctl">
+  <div class="cb">Finance<i>Digest</i></div>
+  <div class="right">
+    <div class="seg" id="wseg"><button class="on" data-w="desktop">🖥</button><button data-w="mobile">📱</button></div>
+    <div class="seg" id="tseg"><button class="on" data-t="light">☀</button><button data-t="dark">🌙</button></div>
+  </div>
+</div>
+<div class="banner">⚠ <b>Design mock.</b> Financials shown are real public Infosys figures (from exchange filings, as a realistic sample); forward KPIs &amp; some splits are <b>illustrative</b> and badged accordingly. The live build computes these from Yahoo + filings, each number carrying a Reported ● / Derived ◐ source badge. <b>Information &amp; education — not investment advice.</b></div>
+
+<div class="canvas mode-analytical" id="canvas">
+  <div class="crumb">Finance<i>Digest</i><b>Intelligence · Research</b></div>
+
+  <!-- sticky company header -->
+  <div class="rhdr">
+    <div class="rhtop">
+      <div class="rlg">I</div>
+      <div>
+        <div class="rnm">Infosys Ltd</div>
+        <div class="rtk"><span>NSE: INFY</span><span>BSE: 500209</span><span>IT · Software</span><span>Large-cap</span></div>
+      </div>
+      <div class="rpx">
+        <div class="p">₹1,204</div>
+        <div class="c">▼ 1.95% · 11 Dec</div>
+      </div>
+      <div class="grade">
+        <div class="gpill"><div class="g">A−</div><div class="l">Quality</div></div>
+        <div class="rbtns"><button class="b-pri">+ Track</button><button class="b-sec">↗ Export</button></div>
+      </div>
+    </div>
+    <div class="rtabs" id="rtabs">
+      <button class="on" data-r="snap">Snapshot</button>
+      <button data-r="fin">Financials</button>
+      <button data-r="qual">Quality &amp; Risks</button>
+      <button data-r="peer">Peers</button>
+      <button data-r="own">Ownership</button>
+      <button data-r="ind">IT Metrics</button>
+      <button data-r="news">News ↔ Numbers</button>
+    </div>
+  </div>
+
+  <!-- ░░ SNAPSHOT ░░ -->
+  <div class="rtab show" id="r-snap">
+    <div class="plain">
+      <div class="pt">In plain words</div>
+      <b>Infosys is a top-quality, debt-free IT company</b> that earns excellent returns and pays a healthy dividend. The catch: its growth has slowed to about 6% a year. The upside: the stock is <b>cheaper than it usually trades</b>, so you're paying less than normal for a very strong business.
+    </div>
+
+    <div class="verdict">
+      <div class="vt">Finance Digest verdict</div>
+      <div class="vm">Elite, debt-free IT leader generating strong cash and returns. Growth has cooled to ~6%, but the stock trades well below its own historical valuation.</div>
+      <div class="vtag"><span>● Debt-free</span><span>● ROCE 46%</span><span>▼ Growth slowing</span><span>● Cheap vs history</span></div>
+    </div>
+
+    <div class="panel">
+      <div class="ph"><span>Health scorecard · 6 pillars</span><span class="prov der">◐ Derived from filings</span></div>
+      <div class="pills">
+        <div class="pill"><div class="pl">Growth <span class="pg gB">B−</span></div><div class="track"><div class="fill bB" style="width:52%"></div></div><div class="pd">Sales +11%/yr long-term but only <b>6%</b> over 3 yrs — decelerating.</div></div>
+        <div class="pill"><div class="pl">Profitability <span class="pg gA">A+</span></div><div class="track"><div class="fill bA" style="width:95%"></div></div><div class="pd">Elite: ROCE <b>46%</b>, ROE <b>36%</b>, OPM 24% — steady for a decade.</div></div>
+        <div class="pill"><div class="pl">Balance sheet <span class="pg gA">A+</span></div><div class="track"><div class="fill bA" style="width:97%"></div></div><div class="pd">Almost <b>debt-free</b> — negligible borrowings vs ₹85k cr reserves.</div></div>
+        <div class="pill"><div class="pl">Cash &amp; payout <span class="pg gA">A</span></div><div class="track"><div class="fill bA" style="width:88%"></div></div><div class="pd">Div yield <b>3.99%</b>, payout 69% — shareholder-friendly.</div></div>
+        <div class="pill"><div class="pl">Efficiency <span class="pg gA">A−</span></div><div class="track"><div class="fill bA" style="width:82%"></div></div><div class="pd">Asset-light services model; low working-capital needs.</div></div>
+        <div class="pill"><div class="pl">Valuation <span class="pg gA">A−</span></div><div class="track"><div class="fill bA" style="width:78%"></div></div><div class="pd">P/E <b>15.6</b> vs 5-yr median ~24 — below its own range.</div></div>
+      </div>
+    </div>
+
+    <div class="bento">
+      <div class="panel" style="margin:0">
+        <div class="ph"><span>Key ratios</span><span class="prov rep">● Reported</span></div>
+        <div class="rgrid">
+          <div class="rg"><div class="l">Market Cap</div><div class="v">₹4.89L cr</div></div>
+          <div class="rg"><div class="l">Stock P/E</div><div class="v">15.6</div><div class="s" style="color:var(--up)">vs 24 median</div></div>
+          <div class="rg"><div class="l">ROCE</div><div class="v">45.6%</div></div>
+          <div class="rg"><div class="l">ROE</div><div class="v">35.7%</div></div>
+          <div class="rg"><div class="l">Book Value</div><div class="v">₹213</div></div>
+          <div class="rg"><div class="l">Div Yield</div><div class="v">3.99%</div></div>
+          <div class="rg"><div class="l">Debt / Eq</div><div class="v">~0.04</div><div class="s" style="color:var(--up)">debt-free</div></div>
+          <div class="rg"><div class="l">OPM</div><div class="v">24%</div></div>
+        </div>
+      </div>
+      <div class="panel" style="margin:0">
+        <div class="ph"><span>Valuation in context</span><span class="prov der">◐ Derived</span></div>
+        <div style="font-family:var(--fd);font-size:34px;font-weight:700;line-height:1">15.6<span style="font-size:15px;color:var(--mut);font-family:var(--fm)"> P/E</span></div>
+        <div style="height:8px;background:linear-gradient(90deg,var(--up),var(--amber),var(--dn));border-radius:5px;margin:14px 0 6px;position:relative">
+          <div style="position:absolute;left:28%;top:-4px;width:3px;height:16px;background:var(--ink);border-radius:2px"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-family:var(--fm);font-size:8.5px;color:var(--mut)"><span>10 (cheap)</span><span>5-yr median 24</span><span>40 (dear)</span></div>
+        <div style="font-size:12.5px;color:var(--sec);line-height:1.5;margin-top:12px"><b style="color:var(--up)">Below its own 5-year range.</b> You're paying ~35% less than the typical price for Infosys's earnings — Screener shows the number; we show whether it's cheap.</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="ph"><span>Strengths &amp; risks — with the <i>why</i></span><span class="prov der">◐ Reasoned</span></div>
+      <div class="pc">
+        <div class="pcol">
+          <div class="pch" style="color:var(--up)">▲ STRENGTHS</div>
+          <div class="item good"><div class="it">Virtually debt-free <span class="sev lo">Low risk</span></div><div class="iw">Borrowings are negligible against ₹85,000 cr reserves — no refinancing or interest-rate risk, full flexibility to invest or return cash.</div></div>
+          <div class="item good"><div class="it">Elite, durable returns</div><div class="iw">ROCE 46% and ROE 36%, held for 10 years. The business reinvests at very high rates of return — the hallmark of a quality compounder.</div></div>
+          <div class="item good"><div class="it">Shareholder-friendly</div><div class="iw">3.99% dividend yield with a 69% payout — returns cash reliably rather than hoarding it.</div></div>
+        </div>
+        <div class="pcol">
+          <div class="pch" style="color:var(--amber)">▼ RISKS — what to check</div>
+          <div class="item risk"><div class="it">Growth decelerating <span class="sev me">Watch</span></div><div class="iw">Sales grew 12%/yr over 5 yrs but only <b>6%</b> over 3 yrs — IT-services demand is softening.</div><div class="ck">→ Check: deal TCV, discretionary-spend commentary in the concall.</div></div>
+          <div class="item risk"><div class="it">Low promoter holding (13.9%) <span class="sev lo">Context</span></div><div class="iw">Founders hold little — normal for a professionally-run IT major, but means no promoter "skin in the game".</div><div class="ck">→ Check: institutional ownership stability quarter-on-quarter.</div></div>
+          <div class="item risk"><div class="it">Other-income reliance <span class="sev me">Quality watch</span></div><div class="iw">Some quarters' pre-tax profit is lifted by large non-operating other income (e.g. ₹3,483 cr one quarter) — flatters the headline.</div><div class="ck">→ Check: operating profit trend, stripping other income.</div></div>
+        </div>
+      </div>
+      <div class="note">Screener gives a flat "machine-generated" pros/cons list. We add <b>severity</b>, the <b>reason it matters</b>, and <b>what to investigate next</b>.</div>
+    </div>
+  </div>
+
+  <!-- ░░ FINANCIALS ░░ -->
+  <div class="rtab" id="r-fin">
+    <div class="plain"><div class="pt">In plain words</div>Infosys has <b>roughly tripled revenue in a decade</b> (₹47k cr → ₹1.49L cr) while keeping profit margins steady around a quarter of sales. The one soft spot: the pace of growth has eased recently.</div>
+
+    <div class="panel">
+      <div class="ph"><span>Revenue &amp; operating margin · FY19–FY26</span><span class="prov rep">● Reported · ₹ cr</span></div>
+      <div class="chart">
+        <div class="col"><div class="bwrap"><div class="bar" style="height:49%"><span class="vt">73,107</span><span class="opm" style="bottom:102%">26%</span></div></div><div class="xl">FY19</div></div>
+        <div class="col"><div class="bwrap"><div class="bar" style="height:53%"><span class="vt">79,047</span></div></div><div class="xl">FY20</div></div>
+        <div class="col"><div class="bwrap"><div class="bar" style="height:57%"><span class="vt">85,912</span></div></div><div class="xl">FY21</div></div>
+        <div class="col"><div class="bwrap"><div class="bar" style="height:69%"><span class="vt">103,940</span></div></div><div class="xl">FY22</div></div>
+        <div class="col"><div class="bwrap"><div class="bar" style="height:83%"><span class="vt">124,014</span></div></div><div class="xl">FY23</div></div>
+        <div class="col"><div class="bwrap"><div class="bar" style="height:86%"><span class="vt">128,933</span></div></div><div class="xl">FY24</div></div>
+        <div class="col"><div class="bwrap"><div class="bar" style="height:91%"><span class="vt">136,592</span></div></div><div class="xl">FY25</div></div>
+        <div class="col"><div class="bwrap"><div class="bar" style="height:99%;background:var(--accent2)"><span class="vt">148,819</span><span class="opm" style="bottom:102%">24%</span></div></div><div class="xl">FY26</div></div>
+      </div>
+      <div class="legend"><span><i style="background:var(--accent)"></i>Revenue (₹ cr)</span><span><i style="background:var(--accent2)"></i>Latest year</span><span>OPM held ~24–26% throughout — margins stable while scaling</span></div>
+    </div>
+
+    <div class="panel">
+      <div class="ph"><span>Compounded growth</span><span class="prov rep">● Reported</span></div>
+      <div class="sub">Sales growth</div>
+      <div class="growth">
+        <div class="gchip"><div class="gl">10 yr</div><div class="gv gA">11%</div></div>
+        <div class="gchip"><div class="gl">5 yr</div><div class="gv gA">12%</div></div>
+        <div class="gchip"><div class="gl">3 yr</div><div class="gv gB">6%</div><div class="gs">slowing</div></div>
+        <div class="gchip"><div class="gl">TTM</div><div class="gv gA">11%</div></div>
+      </div>
+      <div class="sub">Profit growth</div>
+      <div class="growth">
+        <div class="gchip"><div class="gl">10 yr</div><div class="gv gA">9%</div></div>
+        <div class="gchip"><div class="gl">5 yr</div><div class="gv gA">11%</div></div>
+        <div class="gchip"><div class="gl">3 yr</div><div class="gv gA">9%</div></div>
+        <div class="gchip"><div class="gl">TTM</div><div class="gv gA">17%</div></div>
+      </div>
+      <div class="sub">Return on equity</div>
+      <div class="growth">
+        <div class="gchip"><div class="gl">10 yr</div><div class="gv gA">29%</div></div>
+        <div class="gchip"><div class="gl">5 yr</div><div class="gv gA">33%</div></div>
+        <div class="gchip"><div class="gl">3 yr</div><div class="gv gA">34%</div></div>
+        <div class="gchip"><div class="gl">Last yr</div><div class="gv gA">36%</div></div>
+      </div>
+    </div>
+
+    <div class="panel a-only">
+      <div class="ph"><span>Profit &amp; Loss · standalone (₹ cr)</span><span class="prov rep">● Reported</span></div>
+      <div class="scrollx">
+        <table class="dt">
+          <thead><tr><th>Year</th><th>FY21</th><th>FY22</th><th>FY23</th><th>FY24</th><th>FY25</th><th>FY26</th><th>TTM</th></tr></thead>
+          <tbody>
+            <tr><td>Sales</td><td>85,912</td><td>103,940</td><td>124,014</td><td>128,933</td><td>136,592</td><td>148,819</td><td>157,313</td></tr>
+            <tr><td>Operating Profit</td><td>24,457</td><td>27,828</td><td>30,694</td><td>31,757</td><td>33,499</td><td>36,013</td><td>38,602</td></tr>
+            <tr class="hl"><td>OPM %</td><td>28%</td><td>27%</td><td>25%</td><td>25%</td><td>25%</td><td>24%</td><td>25%</td></tr>
+            <tr><td>Net Profit</td><td>18,048</td><td>21,235</td><td>23,268</td><td>27,234</td><td>25,568</td><td>29,211</td><td>30,480</td></tr>
+            <tr><td>EPS (₹)</td><td>42.4</td><td>50.5</td><td>56.1</td><td>65.6</td><td>61.6</td><td>72.0</td><td>75.1</td></tr>
+            <tr><td>Div Payout %</td><td>64%</td><td>61%</td><td>61%</td><td>70%</td><td>70%</td><td>67%</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">Full 12-year history available in the live build. Shown abbreviated here.</div>
+    </div>
+
+    <!-- balance sheet -->
+    <div class="panel">
+      <div class="ph"><span>Balance sheet · Standalone · ₹ crore</span><span class="prov rep">● Reported · Infosys audited FY26</span></div>
+      <div class="scrollx">
+        <table class="dt">
+          <thead><tr><th>As at 31 March</th><th>2026</th><th>2025</th></tr></thead>
+          <tbody>
+            <tr class="sec"><td colspan="3">Assets</td></tr>
+            <tr class="sub"><td colspan="3">Non-current assets</td></tr>
+            <tr><td>Property, plant &amp; equipment</td><td>10,774</td><td>10,070</td></tr>
+            <tr><td>Right-of-use assets</td><td>2,851</td><td>3,078</td></tr>
+            <tr><td>Capital work-in-progress</td><td>512</td><td>778</td></tr>
+            <tr><td>Goodwill</td><td>211</td><td>211</td></tr>
+            <tr><td>Investments</td><td>26,036</td><td>27,371</td></tr>
+            <tr><td>Loans &amp; other financial assets</td><td>1,840</td><td>2,376</td></tr>
+            <tr><td>Deferred tax assets (net)</td><td>1,347</td><td>497</td></tr>
+            <tr><td>Income tax assets (net)</td><td>99</td><td>1,164</td></tr>
+            <tr><td>Other non-current assets</td><td>2,590</td><td>2,223</td></tr>
+            <tr class="tot"><td>Total non-current assets</td><td>46,260</td><td>47,768</td></tr>
+            <tr class="sub"><td colspan="3">Current assets</td></tr>
+            <tr><td>Investments</td><td>12,039</td><td>11,147</td></tr>
+            <tr><td>Trade receivables</td><td>30,337</td><td>26,413</td></tr>
+            <tr><td>Cash &amp; cash equivalents</td><td>8,727</td><td>14,265</td></tr>
+            <tr><td>Loans &amp; other financial assets</td><td>14,959</td><td>12,776</td></tr>
+            <tr><td>Income tax assets (net)</td><td>1,745</td><td>2,949</td></tr>
+            <tr><td>Other current assets</td><td>12,624</td><td>9,618</td></tr>
+            <tr class="tot"><td>Total current assets</td><td>80,431</td><td>77,168</td></tr>
+            <tr class="gt"><td>Total assets</td><td>126,691</td><td>124,936</td></tr>
+            <tr class="sec"><td colspan="3">Equity and liabilities</td></tr>
+            <tr class="sub"><td colspan="3">Equity</td></tr>
+            <tr><td>Equity share capital</td><td>2,027</td><td>2,076</td></tr>
+            <tr><td>Other equity (reserves)</td><td>78,847</td><td>85,256</td></tr>
+            <tr class="tot"><td>Total equity</td><td>80,874</td><td>87,332</td></tr>
+            <tr class="sub"><td colspan="3">Non-current liabilities</td></tr>
+            <tr><td>Lease liabilities</td><td>2,815</td><td>2,694</td></tr>
+            <tr><td>Other financial liabilities</td><td>1,880</td><td>1,991</td></tr>
+            <tr><td>Deferred tax liabilities (net)</td><td>990</td><td>1,062</td></tr>
+            <tr><td>Other non-current liabilities</td><td>495</td><td>95</td></tr>
+            <tr class="tot"><td>Total non-current liabilities</td><td>6,180</td><td>5,842</td></tr>
+            <tr class="sub"><td colspan="3">Current liabilities</td></tr>
+            <tr><td>Lease liabilities</td><td>934</td><td>765</td></tr>
+            <tr><td>Trade payables</td><td>3,539</td><td>2,728</td></tr>
+            <tr><td>Other financial liabilities</td><td>16,812</td><td>14,101</td></tr>
+            <tr><td>Other current liabilities</td><td>12,478</td><td>9,159</td></tr>
+            <tr><td>Provisions</td><td>1,064</td><td>993</td></tr>
+            <tr><td>Income tax liabilities (net)</td><td>4,810</td><td>4,016</td></tr>
+            <tr class="tot"><td>Total current liabilities</td><td>39,637</td><td>31,762</td></tr>
+            <tr class="gt"><td>Total equity and liabilities</td><td>126,691</td><td>124,936</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">Source: Infosys Ltd — audited standalone financial results, year ended 31 March 2026 (infosys.com), prepared under Ind AS. ₹ crore.</div>
+    </div>
+
+    <!-- cash flow -->
+    <div class="panel">
+      <div class="ph"><span>Cash flow statement · Standalone · ₹ crore</span><span class="prov rep">● Reported · Infosys audited FY26</span></div>
+      <div class="scrollx">
+        <table class="dt">
+          <thead><tr><th>Year ended 31 March</th><th>2026</th><th>2025</th></tr></thead>
+          <tbody>
+            <tr class="sec"><td colspan="3">Operating activities</td></tr>
+            <tr><td>Profit for the year</td><td>29,211</td><td>25,568</td></tr>
+            <tr><td>Depreciation &amp; amortisation</td><td>2,394</td><td>2,619</td></tr>
+            <tr><td>Income tax expense</td><td>9,546</td><td>9,873</td></tr>
+            <tr><td>Interest &amp; dividend income</td><td>(4,885)</td><td>(3,699)</td></tr>
+            <tr><td>Other adjustments (net)</td><td>1,816</td><td>820</td></tr>
+            <tr><td>Changes in working capital</td><td>(2,746)</td><td>(1,171)</td></tr>
+            <tr class="tot"><td>Cash generated from operations</td><td>35,336</td><td>34,010</td></tr>
+            <tr><td>Income taxes paid</td><td>(7,172)</td><td>(4,601)</td></tr>
+            <tr class="gt"><td>Net cash from operating activities</td><td>28,164</td><td>29,409</td></tr>
+            <tr class="sec"><td colspan="3">Investing activities</td></tr>
+            <tr><td>Purchase of PP&amp;E &amp; intangibles (net)</td><td>(2,170)</td><td>(1,587)</td></tr>
+            <tr><td>Investment in subsidiaries</td><td>(781)</td><td>(4,361)</td></tr>
+            <tr><td>Dividend received from subsidiaries</td><td>2,676</td><td>1,522</td></tr>
+            <tr><td>Interest &amp; dividend received</td><td>2,269</td><td>1,672</td></tr>
+            <tr><td>Net investments, deposits &amp; other</td><td>2,091</td><td>798</td></tr>
+            <tr class="gt"><td>Net cash from / (used in) investing</td><td>4,085</td><td>(1,956)</td></tr>
+            <tr class="sec"><td colspan="3">Financing activities</td></tr>
+            <tr class="gt"><td>Net cash used in financing <span style="font-weight:400;color:var(--mut);font-family:var(--fu)">· dividends, buyback &amp; leases</span></td><td>(37,787)</td><td>(21,379)</td></tr>
+            <tr class="tot"><td>Net increase / (decrease) in cash</td><td>(5,538)</td><td>6,074</td></tr>
+            <tr><td>Cash &amp; equivalents — start of year</td><td>14,265</td><td>8,191</td></tr>
+            <tr class="gt"><td>Cash &amp; equivalents — end of year</td><td>8,727</td><td>14,265</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">Source: Infosys Ltd — audited standalone financial results, year ended 31 March 2026 (infosys.com), Ind AS. Operating detail and all activity subtotals as reported; some investing lines grouped. Closing cash ties to the balance sheet (₹8,727 cr). ₹ crore.</div>
+    </div>
+
+    <!-- ratios -->
+    <div class="panel">
+      <div class="ph"><span>Operating ratios · standalone</span><span class="prov rep">● Reported</span></div>
+      <div class="insight"><b>A services business, so there's no inventory to manage.</b> Infosys's working capital is essentially money owed by clients. Return on capital employed has climbed from 35% to <b>46%</b> — rising capital efficiency. The one creep to watch: debtor days up from 61 (FY23) to 74 — clients taking a little longer to pay.</div>
+      <div class="rgrid">
+        <div class="rg"><div class="l">ROCE</div><div class="v">46%</div><div class="s" style="color:var(--up)">▲ from 35%</div></div>
+        <div class="rg"><div class="l">Debtor days</div><div class="v">74</div><div class="s" style="color:var(--amber)">▲ from 61 · watch</div></div>
+        <div class="rg"><div class="l">Working-cap days</div><div class="v">49</div><div class="s" style="color:var(--up)">asset-light</div></div>
+        <div class="rg"><div class="l">Cash conv. cycle</div><div class="v">74d</div><div class="s" style="color:var(--mut)">= debtor days</div></div>
+      </div>
+      <div class="scrollx a-only" style="margin-top:16px">
+        <table class="dt">
+          <thead><tr><th>Year</th><th>FY21</th><th>FY22</th><th>FY23</th><th>FY24</th><th>FY25</th><th>FY26</th></tr></thead>
+          <tbody>
+            <tr><td>Debtor Days</td><td>70</td><td>67</td><td>61</td><td>71</td><td>71</td><td>74</td></tr>
+            <tr><td>Inventory Days</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>Days Payable</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>Cash Conversion Cycle</td><td>70</td><td>67</td><td>61</td><td>71</td><td>71</td><td>74</td></tr>
+            <tr><td>Working Capital Days</td><td>47</td><td>34</td><td>40</td><td>69</td><td>53</td><td>49</td></tr>
+            <tr class="hl"><td>ROCE %</td><td>35%</td><td>39%</td><td>44%</td><td>46%</td><td>41%</td><td>46%</td></tr>
+          </tbody>
+        </table>
+        <div class="note">Inventory &amp; payable days are blank because a services firm holds no goods — so we explain the gap instead of showing an empty row with no context.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ░░ QUALITY & RISKS ░░ -->
+  <div class="rtab" id="r-qual">
+    <div class="plain"><div class="pt">In plain words</div>We stress-test whether the profits are <b>real cash</b> and whether anything looks risky. For Infosys: <b>profits are cash-backed and the balance sheet is clean</b> — the only things to watch are slowing growth and occasional reliance on one-off other income.</div>
+
+    <div class="panel">
+      <div class="ph"><span>Earnings quality · reported profit vs cash generated</span><span class="prov ill">◐ Illustrative</span></div>
+      <div class="chart" style="height:150px">
+        <div class="col"><div class="bwrap" style="flex-direction:row;gap:3px;align-items:flex-end"><div class="bar" style="height:62px;width:16px"></div><div class="bar" style="height:66px;width:16px;background:var(--blue)"></div></div><div class="xl">FY23</div></div>
+        <div class="col"><div class="bwrap" style="flex-direction:row;gap:3px;align-items:flex-end"><div class="bar" style="height:74px;width:16px"></div><div class="bar" style="height:78px;width:16px;background:var(--blue)"></div></div><div class="xl">FY24</div></div>
+        <div class="col"><div class="bwrap" style="flex-direction:row;gap:3px;align-items:flex-end"><div class="bar" style="height:70px;width:16px"></div><div class="bar" style="height:72px;width:16px;background:var(--blue)"></div></div><div class="xl">FY25</div></div>
+        <div class="col"><div class="bwrap" style="flex-direction:row;gap:3px;align-items:flex-end"><div class="bar" style="height:80px;width:16px"></div><div class="bar" style="height:85px;width:16px;background:var(--blue)"></div></div><div class="xl">FY26</div></div>
+      </div>
+      <div class="legend"><span><i style="background:var(--accent)"></i>Net Profit</span><span><i style="background:var(--blue)"></i>Operating Cash Flow</span><span style="color:var(--up)">✓ Cash ≥ profit every year — high earnings quality</span></div>
+      <div class="note">Illustrative pattern. The live engine flags companies where cash lags profit (a warning Screener doesn't surface).</div>
+    </div>
+
+    <div class="panel">
+      <div class="ph"><span>Red-flag engine</span><span class="prov der">◐ Rule-based</span></div>
+      <div class="item good"><div class="it">✓ No leverage, pledge or cash-flow flags <span class="sev lo">Clean</span></div><div class="iw">Debt-free, zero promoter pledging, cash-backed profits. The structural risk checks pass.</div></div>
+      <div class="item risk"><div class="it">⚠ Growth deceleration <span class="sev me">Medium</span></div><div class="iw"><b>Why it matters:</b> 3-yr sales growth (6%) is half the 5-yr rate (12%). <b>Likely cause:</b> weak global IT-services demand, delayed client decisions. <b>Investigate:</b> order book / deal TCV, management guidance.</div></div>
+      <div class="item risk"><div class="it">⚠ Other-income dependence <span class="sev me">Medium</span></div><div class="iw"><b>Why it matters:</b> non-operating income inflates some quarters' profit. <b>Investigate:</b> track operating profit alone; confirm core growth isn't masked.</div></div>
+      <div class="note">Each flag ships with <b>why it matters · likely cause · what to check</b> — not just a label.</div>
+    </div>
+  </div>
+
+  <!-- ░░ PEERS ░░ -->
+  <div class="rtab" id="r-peer">
+    <div class="plain"><div class="pt">In plain words</div>Among big Indian IT firms, <b>TCS earns the highest returns</b> and Infosys is a close second — but Infosys is <b>cheaper</b> than most peers right now.</div>
+    <div class="panel">
+      <div class="ph"><span>Return on capital (ROCE %) · IT majors</span><span class="prov rep">● Reported</span></div>
+      <div class="peerrow"><div class="pn">TCS</div><div class="ptrack"><div class="pf" style="width:100%"></div></div><div class="pv">63%</div></div>
+      <div class="peerrow self"><div class="pn">Infosys</div><div class="ptrack"><div class="pf" style="width:73%"></div></div><div class="pv">46%</div></div>
+      <div class="peerrow"><div class="pn">LTIMindtree</div><div class="ptrack"><div class="pf" style="width:48%"></div></div><div class="pv">30%</div></div>
+      <div class="peerrow"><div class="pn">HCL Tech</div><div class="ptrack"><div class="pf" style="width:48%"></div></div><div class="pv">30%</div></div>
+      <div class="peerrow"><div class="pn">Coforge</div><div class="ptrack"><div class="pf" style="width:38%"></div></div><div class="pv">24%</div></div>
+      <div class="peerrow"><div class="pn">Tech Mahindra</div><div class="ptrack"><div class="pf" style="width:37%"></div></div><div class="pv">23%</div></div>
+      <div class="peerrow"><div class="pn">Wipro</div><div class="ptrack"><div class="pf" style="width:29%"></div></div><div class="pv">18%</div></div>
+    </div>
+    <div class="panel a-only">
+      <div class="ph"><span>Full peer comparison</span><span class="prov rep">● Reported</span></div>
+      <div class="scrollx"><table class="dt">
+        <thead><tr><th>Company</th><th>CMP ₹</th><th>P/E</th><th>M-Cap ₹cr</th><th>Div Yld</th><th>ROCE</th></tr></thead>
+        <tbody>
+          <tr><td>TCS</td><td>2,647</td><td>17.5</td><td>9,57,563</td><td>2.42%</td><td>63%</td></tr>
+          <tr class="hl"><td>Infosys</td><td>1,204</td><td>15.6</td><td>4,88,653</td><td>3.99%</td><td>46%</td></tr>
+          <tr><td>HCL Technologies</td><td>1,536</td><td>21.9</td><td>4,16,846</td><td>3.52%</td><td>30%</td></tr>
+          <tr><td>Wipro</td><td>198</td><td>14.9</td><td>1,95,886</td><td>5.56%</td><td>18%</td></tr>
+          <tr><td>Tech Mahindra</td><td>956</td><td>32.8</td><td>1,87,403</td><td>2.67%</td><td>23%</td></tr>
+          <tr><td>LTIMindtree</td><td>4,435</td><td>23.5</td><td>1,31,560</td><td>1.69%</td><td>30%</td></tr>
+          <tr><td>Coforge</td><td>2,269</td><td>46.3</td><td>1,00,542</td><td>0.53%</td><td>24%</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note">Infosys: 2nd-highest ROCE, 2nd-lowest P/E, highest-but-one dividend yield among large peers.</div>
+    </div>
+  </div>
+
+  <!-- ░░ OWNERSHIP ░░ -->
+  <div class="rtab" id="r-own">
+    <div class="plain"><div class="pt">In plain words</div>Infosys is <b>mostly owned by big institutions</b> (Indian and foreign funds), not its founders. There's <b>no pledging</b> — a good sign no one has borrowed against their shares.</div>
+    <div class="panel">
+      <div class="ph"><span>Shareholding pattern · last 4 quarters</span><span class="prov ill">● Promoter real · splits illustrative</span></div>
+      <div style="display:flex;align-items:center;gap:8px"><span class="sh-yr">Dec25</span><div class="stackbar" style="flex:1"><div style="width:13.9%;background:#1b5e3f">14%</div><div style="width:35%;background:#2563eb">FII 35%</div><div style="width:28%;background:#7c3aed">DII 28%</div><div style="width:23.1%;background:#9c8a5a">Public 23%</div></div></div>
+      <div style="display:flex;align-items:center;gap:8px"><span class="sh-yr">Sep25</span><div class="stackbar" style="flex:1"><div style="width:14.2%;background:#1b5e3f">14%</div><div style="width:34%;background:#2563eb">FII 34%</div><div style="width:28%;background:#7c3aed">DII 28%</div><div style="width:23.8%;background:#9c8a5a">Public 24%</div></div></div>
+      <div style="display:flex;align-items:center;gap:8px"><span class="sh-yr">Jun25</span><div class="stackbar" style="flex:1"><div style="width:14.5%;background:#1b5e3f">15%</div><div style="width:33%;background:#2563eb">FII 33%</div><div style="width:29%;background:#7c3aed">DII 29%</div><div style="width:23.5%;background:#9c8a5a">Public 23%</div></div></div>
+      <div class="legend"><span><i style="background:#1b5e3f"></i>Promoter</span><span><i style="background:#2563eb"></i>FII</span><span><i style="background:#7c3aed"></i>DII</span><span><i style="background:#9c8a5a"></i>Public</span></div>
+      <div class="bento-row" style="margin-top:16px">
+        <div class="rg"><div class="l">Promoter holding</div><div class="v">13.9%</div><div class="s" style="color:var(--mut)">stable</div></div>
+        <div class="rg"><div class="l">Promoter pledge</div><div class="v" style="color:var(--up)">0%</div><div class="s" style="color:var(--up)">no red flag</div></div>
+      </div>
+      <div class="note">Promoter % is real; FII/DII/public split is illustrative for layout. Live build reads the exchange shareholding filing each quarter and flags rising pledges or falling promoter stake.</div>
+    </div>
+  </div>
+
+  <!-- ░░ IT METRICS ░░ -->
+  <div class="rtab" id="r-ind">
+    <div class="plain"><div class="pt">In plain words</div>Different industries need different yardsticks. For an <b>IT company</b>, what matters is deal wins, how busy staff are, and how many people quit — not the generic ratios Screener shows for every company.</div>
+    <div class="panel">
+      <div class="ph"><span>IT-services KPI pack</span><span class="prov ill">◐ Illustrative sample</span></div>
+      <div class="rgrid">
+        <div class="rg"><div class="l">Revenue growth (CC)</div><div class="v">2.1%</div><div class="s" style="color:var(--amber)">soft</div></div>
+        <div class="rg"><div class="l">Deal wins (TCV)</div><div class="v">$2.5B</div><div class="s" style="color:var(--up)">▲ healthy</div></div>
+        <div class="rg"><div class="l">Attrition (LTM)</div><div class="v">13%</div><div class="s" style="color:var(--up)">stable</div></div>
+        <div class="rg"><div class="l">Utilization</div><div class="v">82%</div></div>
+        <div class="rg"><div class="l">Headcount</div><div class="v">~3.2L</div></div>
+        <div class="rg"><div class="l">Operating margin</div><div class="v">24%</div></div>
+        <div class="rg"><div class="l">Client additions</div><div class="v">+54</div></div>
+        <div class="rg"><div class="l">$ revenue</div><div class="v">$19.3B</div></div>
+      </div>
+      <div class="note">Illustrative values to show the industry-specific layout. A <b>bank</b> would instead show NIM, GNPA, CASA, credit growth; an <b>FMCG</b> firm volume growth &amp; distribution reach. Routed automatically by sector (lib/sectors.js).</div>
+    </div>
+  </div>
+
+  <!-- ░░ NEWS ↔ NUMBERS ░░ -->
+  <div class="rtab" id="r-news">
+    <div class="plain"><div class="pt">In plain words</div>This is the part no one else does: every news story is <b>connected to the number it moves</b>, so you see <i>why</i> the financials changed — not just that they did.</div>
+    <div class="aicard" style="margin-bottom:16px">
+      <div class="at">✦ AI quarterly read · sourced</div>
+      <p><b>Q2 FY26:</b> Revenue rose 10% YoY to ₹40,719 cr with operating margin steady at ~24%. Net profit of ₹7,893 cr was <b>helped by ₹1,702 cr of other income</b> — core growth was more modest. Management flagged cautious discretionary spending by clients. <span style="color:var(--accent2)">[links: Revenue ·  Other income · OPM]</span></p>
+      <div class="note" style="margin-top:9px">Every claim links to the underlying figure. Reported facts are separated from interpretation. Generated once per result, cached.</div>
+    </div>
+    <div class="panel">
+      <div class="ph"><span>News linked to financials</span><span class="prov ill">◐ Illustrative</span></div>
+      <div class="nlink"><div class="nd">2d</div><div><div class="nt">Infosys wins large multi-year deal with European bank</div><div class="meta"><span class="mtag up">↑ Deal TCV</span><span class="mtag">Order book</span><span class="nsrc">Economic Times · ● source</span></div></div></div>
+      <div class="nlink"><div class="nd">Nov</div><div><div class="nt">Infosys trims FY26 revenue growth guidance</div><div class="meta"><span class="mtag dn">↓ Revenue growth</span><span class="nsrc">Mint · ● source</span></div></div></div>
+      <div class="nlink"><div class="nd">Oct</div><div><div class="nt">Board approves ₹18,000 cr share buyback</div><div class="meta"><span class="mtag up">↑ Payout</span><span class="mtag">Shareholding</span><span class="nsrc">Moneycontrol · ● source</span></div></div></div>
+      <div class="nlink"><div class="nd">Oct</div><div><div class="nt">Q2 net profit rises on strong deal bookings</div><div class="meta"><span class="mtag up">↑ Net profit</span><span class="mtag">Results</span><span class="nsrc">Business Standard · ● source</span></div></div></div>
+    </div>
+  </div>
+
+  <div class="foot">FINANCEDIGEST RESEARCH · financials from exchange filings (real sample) · forward KPIs &amp; splits illustrative · every live figure source-badged · information &amp; education, not investment advice</div>
+</div>
+
+<script>
+  const $=s=>document.querySelector(s), C=$('#canvas');
+  document.querySelectorAll('#rtabs button').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('#rtabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+    document.querySelectorAll('.rtab').forEach(p=>p.classList.remove('show'));$('#r-'+b.dataset.r).classList.add('show');
+    document.querySelector('.rhdr').scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  document.querySelectorAll('#mseg button').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('#mseg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+    C.classList.toggle('mode-simple',b.dataset.m==='simple');C.classList.toggle('mode-analytical',b.dataset.m==='analytical');
+  });
+  document.querySelectorAll('#wseg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#wseg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');C.classList.toggle('mobile',b.dataset.w==='mobile');});
+  document.querySelectorAll('#tseg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tseg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.documentElement.setAttribute('data-theme',b.dataset.t);});
+</script>
+</body>
+</html>

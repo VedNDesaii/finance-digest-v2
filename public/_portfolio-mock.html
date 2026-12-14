@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>FinanceDigest · Portfolio + News mock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{--ink:#14110D;--sec:#443F37;--mut:#6B6458;--bg:#F4F3EF;--card:#FFF;--gist:#F7F6F2;--bd:#E4E2DB;--ac:#1E50E5;--acbg:#E8EEFC;--up:#0B7A4B;--upb:#E7F4EC;--dn:#C0392B;--dnb:#FBE9E7;--tl:#0F7E6B;--am:#B8791A;--amb:#FBEFD8;}
+@media (prefers-color-scheme:dark){:root{--ink:#F6F2EA;--sec:#C9C2B6;--mut:#9B9385;--bg:#17140F;--card:#201C16;--gist:#25201A;--bd:#342F27;--ac:#5B86FF;--acbg:#1B2440;--up:#4ADE98;--upb:#16301F;--dn:#F2796B;--dnb:#3A1A14;--tl:#43C7B0;--am:#E0A43A;--amb:#2E2410;}}
+*{box-sizing:border-box;margin:0;}
+body{background:#2a2824;font-family:'Hanken Grotesk',system-ui,sans-serif;display:flex;justify-content:center;padding:24px 12px;-webkit-font-smoothing:antialiased;}
+@media (prefers-color-scheme:light){body{background:#e9e7e0;}}
+.ph{width:100%;max-width:410px;background:var(--bg);border:1px solid var(--bd);border-radius:26px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.25);}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 11px;background:var(--card);border-bottom:1px solid var(--bd);}
+.logo{font-family:'Fraunces',serif;font-weight:700;font-size:16px;color:var(--ink);}.logo b{color:var(--ac);}
+.seg{display:flex;background:var(--gist);border:1px solid var(--bd);border-radius:8px;padding:3px;cursor:pointer;}
+.seg span{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.03em;padding:5px 8px;border-radius:5px;color:var(--mut);}
+.seg .on{background:var(--ac);color:#fff;font-weight:600;}
+.scr{padding:15px;max-height:640px;overflow-y:auto;}
+.scr::-webkit-scrollbar{width:0;}
+.top{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--ac);margin-bottom:10px;}
+.h{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin-bottom:10px;}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px;}
+.acc{border:1px solid var(--ac);background:var(--acbg);}.acc .h{color:var(--ac);}
+.up{color:var(--up);}.dn{color:var(--dn);}
+.sum{display:flex;justify-content:space-between;align-items:flex-end;}
+.sum .l{font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);}
+.sum .v{font-family:'IBM Plex Mono',monospace;font-size:21px;font-weight:600;color:var(--ink);margin-top:3px;}
+.tilt{font-family:'Fraunces',serif;font-size:18px;font-weight:600;color:var(--ink);margin-bottom:9px;}
+.comp{height:10px;border-radius:5px;overflow:hidden;display:flex;margin-bottom:8px;}.comp i{display:block;height:100%;}
+.key{display:flex;gap:11px;flex-wrap:wrap;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--mut);margin-bottom:11px;}
+.key b{color:var(--ink);}.swt{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle;}
+.narr{font-size:13px;line-height:1.55;color:var(--ink);}.narr b{font-weight:600;}
+.row{display:grid;grid-template-columns:82px 1fr auto;gap:2px 10px;align-items:start;padding:9px 0;border-top:1px solid var(--bd);}
+.row:first-of-type{border-top:none;padding-top:0;}
+.nm{font-weight:600;font-size:13px;color:var(--ink);}
+.ds{font-size:12px;line-height:1.42;color:var(--sec);}
+.pc{font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:600;text-align:right;}
+.chain{padding:9px 0;border-top:1px solid var(--bd);}.chain:first-of-type{border-top:none;padding-top:0;}
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-bottom:6px;}
+.pill{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;padding:4px 8px;border-radius:6px;white-space:nowrap;}
+.drv{background:var(--gist);color:var(--ink);border:1px solid var(--bd);}
+.pu{background:var(--upb);color:var(--up);}.pd{background:var(--dnb);color:var(--dn);}
+.hold{background:var(--acbg);color:var(--ac);border:1px solid var(--ac);}
+.ar{color:var(--mut);font-size:12px;}
+.ex{font-size:12px;line-height:1.45;color:var(--sec);}.ex b{color:var(--ink);}
+.wsec{padding:11px 0;border-top:1px solid var(--bd);}.wsec:first-of-type{border-top:none;padding-top:0;}
+.wh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;}
+.wn{font-family:'Fraunces',serif;font-size:15px;font-weight:600;color:var(--ink);}
+.ww{font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--mut);}
+.it{padding:9px 0;}
+.ih{display:flex;gap:8px;align-items:center;margin-bottom:5px;}
+.tg{font-family:'IBM Plex Mono',monospace;font-size:8px;font-weight:600;letter-spacing:.04em;padding:3px 6px;border-radius:5px;flex:0 0 auto;}
+.tgw{background:var(--acbg);color:var(--ac);}.tgr{background:var(--dnb);color:var(--dn);}.tge{background:var(--amb);color:var(--am);}
+.ttl{font-size:13px;font-weight:600;color:var(--ink);line-height:1.25;}
+.why{font-size:12px;line-height:1.5;color:var(--sec);border-left:2px solid var(--bd);margin-left:3px;padding-left:10px;}
+.why b{color:var(--ink);font-weight:600;}
+.cc{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ac);margin-top:5px;padding-left:12px;}
+.learn{display:flex;align-items:center;gap:9px;background:var(--acbg);border:1px solid var(--ac);border-radius:12px;padding:12px;font-size:12.5px;color:var(--ink);cursor:pointer;margin-bottom:12px;}
+.learn .a{margin-left:auto;color:var(--ac);font-weight:700;}
+.nw{display:flex;gap:9px;align-items:center;padding:8px 0;border-top:1px solid var(--bd);font-size:12.5px;color:var(--sec);line-height:1.4;}
+.nw:first-of-type{border-top:none;padding-top:0;}
+.pin{font-family:'IBM Plex Mono',monospace;font-size:8.5px;padding:3px 6px;border-radius:5px;flex:0 0 auto;}
+.chips{display:flex;gap:7px;margin-bottom:12px;}
+.cp{font-family:'IBM Plex Mono',monospace;font-size:9.5px;border:1px solid var(--bd);background:var(--card);color:var(--mut);border-radius:14px;padding:6px 11px;cursor:pointer;}
+.cp.on{background:var(--ac);color:#fff;border-color:var(--ac);}
+h2{font-family:'Fraunces',serif;font-weight:600;font-size:18px;line-height:1.18;color:var(--ink);margin-bottom:6px;}
+p{font-size:12.5px;line-height:1.5;color:var(--sec);}
+.you{border:1px solid var(--ac);background:var(--acbg);border-radius:12px;padding:12px;margin-top:11px;}
+.hr{display:grid;grid-template-columns:1fr auto;gap:1px 10px;padding:7px 0;border-bottom:1px solid var(--bd);}
+.hr:first-of-type{padding-top:0;}
+.mt{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--mut);}
+.pl{font-family:'IBM Plex Mono',monospace;font-size:13.5px;font-weight:600;text-align:right;}
+.dy{font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-align:right;}
+.take{font-size:12px;line-height:1.5;color:var(--ink);margin-top:10px;}.take b{font-weight:600;}
+.exp{height:7px;border-radius:4px;background:var(--gist);overflow:hidden;margin:8px 0 4px;}.exp i{display:block;height:100%;background:var(--ac);}
+.tag{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:9px;background:var(--gist);color:var(--mut);border-radius:5px;padding:3px 7px;margin-top:8px;}
+.nav{display:flex;border-top:1px solid var(--bd);background:var(--card);}
+.nav button{flex:1;background:none;border:none;padding:11px;font-family:inherit;font-size:11px;font-weight:600;color:var(--mut);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.nav button.on{color:var(--ac);}.nav .ic{font-size:16px;}
+.mocknote{text-align:center;font-family:'IBM Plex Mono',monospace;font-size:10px;color:#9a988f;margin-top:14px;}
+.impbtn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;background:var(--card);border:1px dashed var(--ac);color:var(--ac);border-radius:11px;padding:10px;font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;margin-bottom:12px;}
+.pvbar{display:flex;gap:8px;align-items:flex-start;background:var(--upb);border:1px solid var(--up);color:var(--up);border-radius:10px;padding:9px 11px;font-size:11.5px;margin-bottom:14px;line-height:1.45;}
+.mcard{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:13px;margin-bottom:11px;}
+.mcard .mt2{font-family:'Fraunces',serif;font-size:15px;font-weight:600;color:var(--ink);margin-bottom:3px;}
+.mcard .md{font-size:11.5px;color:var(--mut);line-height:1.45;margin-bottom:10px;}
+.frm{display:flex;gap:7px;flex-wrap:wrap;}
+.frm input{flex:1;min-width:66px;border:1px solid var(--bd);background:var(--bg);border-radius:8px;padding:8px 9px;font-family:inherit;font-size:12.5px;color:var(--ink);outline:none;}
+.frm input:focus{border-color:var(--ac);}
+.btnp{background:var(--ac);color:#fff;border:none;border-radius:8px;font-family:inherit;font-weight:600;font-size:12.5px;padding:0 15px;cursor:pointer;}
+.btng{background:var(--gist);color:var(--ink);border:1px solid var(--bd);border-radius:8px;font-family:inherit;font-weight:600;font-size:12px;padding:8px 13px;cursor:pointer;}
+.ier{color:var(--dn);font-size:11px;margin-top:7px;}
+.htbl{width:100%;border-collapse:collapse;margin-top:4px;}
+.htbl th{font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);text-align:right;padding:6px 3px;border-bottom:1px solid var(--bd);}
+.htbl th:first-child{text-align:left;}
+.htbl td{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink);text-align:right;padding:7px 3px;border-bottom:1px solid var(--bd);}
+.htbl td:first-child{text-align:left;font-family:'Hanken Grotesk';font-weight:600;font-size:12.5px;}
+.htbl .tot td{font-weight:600;border-bottom:none;border-top:1px solid var(--bd);}
+.soon{font-family:'IBM Plex Mono',monospace;font-size:8px;background:var(--gist);color:var(--mut);padding:3px 6px;border-radius:5px;margin-left:6px;vertical-align:middle;}
+</style>
+</head>
+<body>
+<div class="ph">
+  <div class="bar">
+    <span class="logo">Finance<b>Digest</b></span>
+    <span class="seg"><span class="on">Simple</span><span>Analytical</span></span>
+  </div>
+  <div class="scr">
+
+    <div id="inv">
+      <div class="top">My Portfolio · <span id="b-date"></span></div>
+      <button class="impbtn" onclick="go('import')"><span>⬆</span> Import or edit your holdings</button>
+
+      <div id="b-empty" style="display:none;">
+        <div class="card" style="text-align:center;padding:26px 16px;">
+          <div style="font-size:30px;margin-bottom:8px;">💼</div>
+          <h2 style="margin-bottom:6px;">No holdings yet</h2>
+          <p style="margin-bottom:14px;">Import your portfolio to get a briefing tailored to what you actually own.</p>
+          <button class="btnp" style="padding:10px 18px;" onclick="go('import')">Import holdings</button>
+        </div>
+      </div>
+
+      <div id="b-main">
+        <div class="card"><div class="sum">
+          <div><div class="l">Value</div><div class="v" id="b-val">—</div></div>
+          <div style="text-align:right"><div class="l">Paper P&amp;L · live</div><div class="v" id="b-pnl">—</div></div>
+        </div></div>
+
+        <div class="card acc">
+          <div class="h">Your portfolio, explained</div>
+          <div class="tilt" id="b-tilt"></div>
+          <div class="comp" id="b-comp"></div>
+          <div class="key" id="b-key"></div>
+          <div class="narr" id="b-narr"></div>
+        </div>
+
+        <div class="card">
+          <div class="h">Sector pulse · today</div>
+          <div id="b-pulse"></div>
+        </div>
+
+        <div class="card">
+          <div class="h">Ripple effects · how it reaches you</div>
+          <div id="b-ripple"></div>
+        </div>
+
+        <div class="card">
+          <div class="h">Your companies · today</div>
+          <div id="b-cos"></div>
+        </div>
+
+        <div class="card">
+          <div class="h">What to look out for · and why</div>
+          <div id="b-watch"></div>
+        </div>
+
+        <div class="learn" id="b-learn"></div>
+
+        <div class="card">
+          <div class="h">News driving your portfolio</div>
+          <div id="b-news"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="news" style="display:none;">
+      <div class="top">News · 30 Nov 2026</div>
+      <div class="chips"><span class="cp on">All news</span><span class="cp">My holdings</span></div>
+      <div class="card">
+        <div class="h" style="color:var(--ac)">Markets · IT</div>
+        <h2>IT stocks slide as global tech cues weaken</h2>
+        <p>India's IT index fell 1.9% — the sharpest drop among sectors — on a weak overnight US‑tech read.</p>
+        <div class="you" id="news-you"></div>
+      </div>
+      <div class="card">
+        <div class="h" style="color:var(--ac)">Macro · Policy</div>
+        <h2>RBI holds the repo rate at 5.5%</h2>
+        <p>Loan EMIs stay unchanged as the central bank pauses for a third meeting.</p>
+        <span class="tag">Not in your holdings · general impact</span>
+      </div>
+    </div>
+
+    <div id="import" style="display:none;">
+      <button class="btng" style="margin-bottom:12px;" onclick="go('inv')">← Back</button>
+      <div class="top" style="margin-bottom:6px;">Import your portfolio</div>
+      <p style="margin-bottom:12px;">Add your holdings so your news and briefing are tailored to what you actually own.</p>
+      <div class="pvbar"><span>🔒</span><span>Stored only on your device — your holdings never leave your phone. Paper (unrealised) P&amp;L only.</span></div>
+
+      <div class="mcard">
+        <div class="mt2">Upload broker statement</div>
+        <div class="md">Export your holdings as CSV from Zerodha, Groww, Angel One or Upstox and drop it in.</div>
+        <div class="frm"><input type="file" accept=".csv,text/csv" onchange="onCSV(this)" style="flex:1;padding:7px;"/><button class="btnp" onclick="loadSample()">Try sample</button></div>
+        <div id="csv-msg" class="ier" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="mcard">
+        <div class="mt2">Add manually</div>
+        <div class="md">Just the symbol, quantity and your average buy price.</div>
+        <div class="frm">
+          <input id="i-sym" placeholder="Symbol — e.g. TCS" style="flex:1.3;"/>
+          <input id="i-qty" placeholder="Qty" type="number" style="flex:.6;"/>
+          <input id="i-avg" placeholder="Avg buy ₹" type="number" style="flex:1;"/>
+          <button class="btnp" onclick="addHolding()">Add</button>
+        </div>
+        <div id="i-err" class="ier"></div>
+      </div>
+
+      <div class="mcard">
+        <div class="mt2">Connect your broker <span class="soon">Coming soon</span></div>
+        <div class="md">One‑tap read‑only sync via your broker's official login — no passwords ever shared.</div>
+      </div>
+
+      <div class="card" id="hwrap" style="display:none;">
+        <div class="h">Your holdings · <span id="hcount">0</span></div>
+        <table class="htbl">
+          <thead><tr><th>Stock</th><th>Qty</th><th>Avg</th><th>LTP</th><th>Paper P&amp;L</th></tr></thead>
+          <tbody id="hbody"></tbody>
+          <tfoot><tr class="tot"><td>Total</td><td></td><td></td><td id="tval"></td><td id="tpnl"></td></tr></tfoot>
+        </table>
+        <button class="btnp" style="width:100%;padding:11px;margin-top:12px;" onclick="go('inv')">Save &amp; view my briefing →</button>
+      </div>
+    </div>
+
+  </div>
+  <div class="nav">
+    <button id="n-news" onclick="go('news')"><span class="ic">📰</span>News</button>
+    <button id="n-inv" class="on" onclick="go('inv')"><span class="ic">💼</span>Investments</button>
+  </div>
+</div>
+<div class="mocknote">Design mock · _portfolio-mock.html · not wired to live data yet</div>
+<script>
+function go(t){['news','inv','import'].forEach(function(v){document.getElementById(v).style.display=(v===t)?'block':'none';});document.getElementById('n-news').classList.toggle('on',t==='news');document.getElementById('n-inv').classList.toggle('on',t!=='news');document.querySelector('.scr').scrollTop=0;}
+
+/* ---- live price map (mock stand-in for /api/quotes) ---- */
+var PX={TCS:3842,INFY:1784,INFOSYS:1784,HDFCBANK:1642,"HDFC BANK":1642,TATASTEEL:168.4,"TATA STEEL":168.4,RELIANCE:2960,ICICIBANK:1180,SBIN:820,WIPRO:560,HCLTECH:1598,ITC:465,LT:3620,AXISBANK:1105};
+/* ticker -> sector, display name, today's % move (mock) */
+var SECT={TCS:'IT',INFY:'IT',INFOSYS:'IT',WIPRO:'IT',HCLTECH:'IT',HDFCBANK:'Banking',"HDFC BANK":'Banking',ICICIBANK:'Banking',SBIN:'Banking',AXISBANK:'Banking',TATASTEEL:'Metals',"TATA STEEL":'Metals',RELIANCE:'Energy',ITC:'FMCG',LT:'Infra'};
+var NAME={TCS:'TCS',INFY:'Infosys',INFOSYS:'Infosys',WIPRO:'Wipro',HCLTECH:'HCL Tech',HDFCBANK:'HDFC Bank',"HDFC BANK":'HDFC Bank',ICICIBANK:'ICICI Bank',SBIN:'SBI',AXISBANK:'Axis Bank',TATASTEEL:'Tata Steel',"TATA STEEL":'Tata Steel',RELIANCE:'Reliance',ITC:'ITC',LT:'L&T'};
+var DAY={TCS:-2.3,INFY:-2.2,INFOSYS:-2.2,WIPRO:-1.8,HCLTECH:-2.71,HDFCBANK:-0.4,ICICIBANK:-0.6,SBIN:-0.9,AXISBANK:0.42,TATASTEEL:1.2,RELIANCE:-1.2,ITC:0.3,LT:-0.7};
+var SCOL=['var(--ac)','var(--tl)','var(--am)','var(--dn)','var(--up)','var(--mut)'];
+
+/* ---- sector knowledge base (authored once; the editorial engine) ---- */
+var KB={
+ IT:{pulse:{p:-1.9,d:'Weak global tech cues; led the fall.'},learn:'How IT earns &amp; what moves it',
+   ripple:[{f:'Global tech ▼',c:'pd',ex:"Today's main drag for the sector."},{f:'Rupee ▼ (weaker)',c:'pu',ex:'A weaker ₹ lifts IT earnings — a cushion.'}],
+   watch:[{t:'watch',h:'US tech spending &amp; the Nasdaq',w:'Over 60% of IT revenue comes from US clients. When US firms cut tech budgets, order books shrink first.',c:'US budgets ▼ → IT orders ▼ → your stock ▼'},
+          {t:'watch',h:'The rupee vs the dollar',w:'IT earns in dollars but reports in rupees — a weaker rupee directly pads profit margins.',c:'Rupee ▼ → more ₹ per $ → IT margins ▲'},
+          {t:'event',h:'Q3 results · mid‑Jan',w:'Results reveal deal wins (TCV) and guidance — the clearest read on future growth. A beat or miss moves the stock hard.'}]},
+ Banking:{pulse:{p:-0.8,d:'Softer but resilient; rate pause keeps margins steady.'},learn:'How banks make money',
+   ripple:[{f:'Crude ▼',c:'pu',ex:'Cheaper oil → cooler inflation → helps your banks.'}],
+   watch:[{t:'watch',h:'The RBI rate path',w:'Banks make money lending. Rate cuts make loans cheaper → more borrowing → more business.',c:'Rate cut → cheaper loans → lending ▲'},
+          {t:'risk',h:'Bad loans (NPAs) &amp; bond yields',w:"NPAs are loans that won't be repaid — they eat into profit. Rising yields cut the value of banks' bond holdings."}]},
+ Metals:{pulse:{p:1.4,d:"The day's bright spot as global prices firmed."},learn:'What drives metal stocks',
+   ripple:[{f:'China demand ▲',c:'pu',ex:'Stronger China demand firms global steel prices.'}],
+   watch:[{t:'watch',h:'China demand &amp; global steel prices',w:"China makes and uses ~half the world's steel. When China builds, global prices rise and margins expand.",c:'China builds ▲ → steel prices ▲ → margins ▲'}]},
+ Energy:{pulse:{p:-1.2,d:'Softer as crude prices cooled.'},learn:'What moves energy &amp; oil stocks',
+   ripple:[{f:'Crude ▼',c:'pd',ex:'Lower crude squeezes upstream realisations.'}],
+   watch:[{t:'watch',h:'Global crude oil prices',w:'Oil is both revenue (upstream) and cost (refining). Price swings move earnings in opposite ways across the business.',c:'Crude ▲ → upstream ▲ / refining margins ▼'},
+          {t:'risk',h:'Government fuel pricing &amp; subsidies',w:'Retail fuel prices are politically sensitive — caps can stop firms passing on higher crude costs.'}]},
+ FMCG:{pulse:{p:-0.3,d:'Defensive; little moved on a quiet day.'},learn:'What drives consumer‑goods stocks',
+   ripple:[{f:'Monsoon ▲',c:'pu',ex:'A good monsoon lifts rural incomes and demand.'}],
+   watch:[{t:'watch',h:'Rural demand &amp; the monsoon',w:'Nearly half of FMCG sales come from villages. A good monsoon lifts farm incomes and spending.',c:'Good monsoon → rural income ▲ → sales ▲'},
+          {t:'risk',h:'Input costs (palm oil, packaging)',w:'Raw‑material inflation squeezes margins unless the firm can raise prices without losing buyers.'}]},
+ Auto:{pulse:{p:-0.7,d:'Mild profit‑taking after a strong run.'},learn:'What moves auto stocks',
+   ripple:[{f:'Rates ▼',c:'pu',ex:'Cheaper loans make vehicles more affordable.'}],
+   watch:[{t:'watch',h:'Interest rates &amp; financing',w:'Most vehicles are bought on loans. Lower rates cut EMIs and lift demand.',c:'Rate cut → EMI ▼ → demand ▲'}]},
+ Infra:{pulse:{p:-0.5,d:'Tracked the broader market lower.'},learn:'What drives infra &amp; capital‑goods stocks',
+   ripple:[{f:'Govt capex ▲',c:'pu',ex:'Public spending fills the order book.'}],
+   watch:[{t:'watch',h:'Government capex &amp; order inflows',w:'Infra firms live on their order book. Bigger government spending means more projects to bid for.',c:'Govt capex ▲ → order book ▲ → revenue ▲'}]},
+ Other:{pulse:null,learn:null,ripple:[],watch:[{t:'watch',h:'Company‑specific news &amp; results',w:'This holding sits outside your main sectors — its own earnings and announcements drive it most.'}]}
+};
+var SNEWS={IT:{t:'IT stocks slide as global tech cues weaken',c:'dn'},Banking:{t:'RBI holds repo at 5.5% — EMIs unchanged',c:'mut'},Metals:{t:'Metals firm on stronger global prices',c:'up'},Energy:{t:'Oil &amp; gas ease as crude cools',c:'dn'},FMCG:{t:'FMCG steady as rural demand holds',c:'mut'},Auto:{t:'Auto mixed ahead of monthly sales data',c:'mut'},Infra:{t:'Infra tracks market; order pipeline in focus',c:'mut'}};
+var TAGCLS={watch:'tgw',risk:'tgr',event:'tge'},TAGTXT={watch:'Watch',risk:'Risk',event:'Event'};
+
+var H=[];
+function money(n){return '₹'+Math.round(n).toLocaleString('en-IN');}
+function sgn(n){return (n>=0?'+':'−')+money(Math.abs(n));}
+function pctTxt(p){return (p>=0?'+':'−')+Math.abs(p).toFixed(1)+'%';}
+function sectorOf(s){return SECT[s]||'Other';}
+function nameOf(s){return NAME[s]||s;}
+function secLc(k){return /^[A-Z0-9&]{2,}$/.test(k)?k:k.toLowerCase();} /* keep acronyms (IT, FMCG) upper-case */
+function ltpOf(h){return PX[h.s]!=null?PX[h.s]:h.a;}
+
+/* ---- import: manual, sample, CSV ---- */
+function addHolding(){
+  var s=(document.getElementById('i-sym').value||'').trim().toUpperCase();
+  var q=parseFloat(document.getElementById('i-qty').value);
+  var a=parseFloat(document.getElementById('i-avg').value);
+  var e=document.getElementById('i-err');
+  if(!s||!(q>0)||!(a>0)){e.textContent='Enter a symbol, quantity and average buy price.';return;}
+  e.textContent='';
+  H.push({s:s,q:q,a:a});
+  document.getElementById('i-sym').value='';document.getElementById('i-qty').value='';document.getElementById('i-avg').value='';
+  refresh();
+}
+function loadSample(){H=[{s:'TCS',q:12,a:3490},{s:'INFY',q:20,a:1820},{s:'HDFCBANK',q:25,a:1600},{s:'TATASTEEL',q:50,a:160}];document.getElementById('csv-msg').textContent='';refresh();}
+function parseCSV(text){
+  var lines=text.split(/\r?\n/).filter(function(l){return l.trim();});
+  if(!lines.length) return [];
+  var rows=lines.map(function(l){return l.split(',').map(function(c){return c.trim().replace(/^"|"$/g,'');});});
+  var head=rows[0].map(function(c){return c.toLowerCase();});
+  var si=-1,qi=-1,ai=-1;
+  head.forEach(function(c,i){
+    if(si<0&&/(symbol|tradingsymbol|instrument|stock|scrip|name)/.test(c))si=i;
+    if(qi<0&&/(qty|quantity|shares|units|holding)/.test(c))qi=i;
+    if(ai<0&&/(avg|average|buy|cost|price)/.test(c))ai=i;
+  });
+  var start;
+  if(si>=0&&qi>=0&&ai>=0){start=1;}else{si=0;qi=1;ai=2;start=0;}   /* fall back to positional */
+  var out=[];
+  for(var r=start;r<rows.length;r++){
+    var row=rows[r]; if(row.length<Math.max(si,qi,ai)+1) continue;
+    var s=(row[si]||'').toUpperCase().replace(/[^A-Z0-9 &.\-]/g,'').trim();
+    var q=parseFloat((row[qi]||'').replace(/[^0-9.\-]/g,''));
+    var a=parseFloat((row[ai]||'').replace(/[^0-9.\-]/g,''));
+    if(s&&q>0&&a>0) out.push({s:s,q:q,a:a});
+  }
+  return out;
+}
+function onCSV(input){
+  var f=input.files&&input.files[0]; var m=document.getElementById('csv-msg'); m.style.color='';
+  if(!f){return;}
+  var rd=new FileReader();
+  rd.onload=function(){
+    var got;
+    try{ got=parseCSV(String(rd.result||'')); }catch(err){ got=[]; }
+    if(!got.length){ m.textContent='Could not read that CSV. Expected columns like Symbol, Qty, Avg price.'; input.value=''; return; }
+    H=got;
+    m.style.color='var(--up)'; m.textContent='Imported '+got.length+' holding'+(got.length>1?'s':'')+' from '+f.name+'.';
+    input.value=''; refresh();
+  };
+  rd.onerror=function(){ m.textContent='Could not read that file.'; };
+  rd.readAsText(f);
+}
+
+/* ---- import holdings table ---- */
+function renderH(){
+  var b=document.getElementById('hbody');b.innerHTML='';var tv=0,tp=0;
+  H.forEach(function(h){
+    var ltp=ltpOf(h); var val=ltp*h.q; var pnl=(ltp-h.a)*h.q; tv+=val; tp+=pnl;
+    var cls=pnl>=0?'up':'dn'; var sign=pnl>=0?'+':'';
+    b.innerHTML+='<tr><td>'+h.s+'</td><td>'+h.q+'</td><td>'+h.a+'</td><td>'+ltp+'</td><td class="'+cls+'">'+sign+money(pnl)+'</td></tr>';
+  });
+  document.getElementById('hcount').textContent=H.length;
+  document.getElementById('tval').textContent=money(tv);
+  var tc=tp>=0?'up':'dn'; var ts=tp>=0?'+':'';
+  document.getElementById('tpnl').innerHTML='<span class="'+tc+'">'+ts+money(tp)+'</span>';
+  document.getElementById('hwrap').style.display=H.length?'block':'none';
+}
+
+/* ---- the live briefing, computed from holdings ---- */
+function renderBriefing(){
+  document.getElementById('b-date').textContent=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+  var empty=!H.length;
+  document.getElementById('b-empty').style.display=empty?'block':'none';
+  document.getElementById('b-main').style.display=empty?'none':'block';
+  if(empty) return;
+
+  var tv=0,tc=0,tp=0,sec={};
+  H.forEach(function(h){
+    var ltp=ltpOf(h),val=ltp*h.q,cost=h.a*h.q,pnl=val-cost;
+    tv+=val;tc+=cost;tp+=pnl;
+    var k=sectorOf(h.s);
+    if(!sec[k]) sec[k]={val:0,names:[]};
+    sec[k].val+=val; sec[k].names.push(nameOf(h.s));
+  });
+  var pct=tc>0?(tp/tc*100):0;
+  document.getElementById('b-val').textContent=money(tv);
+  var pe=document.getElementById('b-pnl'); pe.className='v '+(tp>=0?'up':'dn');
+  pe.textContent=sgn(tp)+' · '+(tp>=0?'+':'−')+Math.abs(pct).toFixed(1)+'%';
+
+  var arr=Object.keys(sec).map(function(k){return {k:k,val:sec[k].val,pct:sec[k].val/tv*100,names:sec[k].names};});
+  arr.sort(function(a,b){return b.val-a.val;});
+  var col={}; arr.forEach(function(s,i){col[s.k]=SCOL[i%SCOL.length];});
+
+  document.getElementById('b-comp').innerHTML=arr.map(function(s){return '<i style="width:'+s.pct.toFixed(1)+'%;background:'+col[s.k]+'"></i>';}).join('');
+  document.getElementById('b-key').innerHTML=arr.map(function(s){return '<span><span class="swt" style="background:'+col[s.k]+'"></span><b>'+s.k+' '+Math.round(s.pct)+'%</b></span>';}).join('');
+
+  var top=arr[0], topNames=top.names.slice(0,2).join(', ');
+  var tiltEl=document.getElementById('b-tilt'), narrEl=document.getElementById('b-narr');
+  if(top.pct>=50){
+    tiltEl.textContent="You're an "+top.k+"‑tilted investor";
+    narrEl.innerHTML='<b>'+(top.pct>=66?'Two‑thirds':'More than half')+' of your money is in '+top.k+'</b> ('+topNames+')'+(arr[1]?', with '+secLc(arr[1].k)+' ('+arr[1].names[0]+') next':'')+'. So <b>'+top.k+' sentiment drives your day‑to‑day swings</b>.';
+  }else if(top.pct>=35){
+    tiltEl.textContent=top.k+"‑heavy, but spread out";
+    narrEl.innerHTML='Your biggest bet is <b>'+top.k+' at '+Math.round(top.pct)+'%</b> ('+topNames+')'+(arr[1]?', balanced by '+secLc(arr[1].k)+' ('+Math.round(arr[1].pct)+'%)':'')+'. No single sector fully controls your returns.';
+  }else{
+    tiltEl.textContent="A diversified portfolio";
+    narrEl.innerHTML='Your money is spread across <b>'+arr.length+' sectors</b>, led by '+top.k+' at '+Math.round(top.pct)+'%. That cushions you from any one sector’s bad day.';
+  }
+
+  var pulse=document.getElementById('b-pulse'); pulse.innerHTML='';
+  arr.forEach(function(s){
+    var kb=KB[s.k]; if(!kb||!kb.pulse) return;
+    var p=kb.pulse.p, cls=p>=0?'up':'dn', mine=(s.k===top.k)?' Your biggest exposure.':'';
+    pulse.innerHTML+='<div class="row"><span class="nm">'+s.k+'</span><span class="ds">'+kb.pulse.d+mine+'</span><span class="pc '+cls+'">'+pctTxt(p)+'</span></div>';
+  });
+
+  var rip=document.getElementById('b-ripple'); rip.innerHTML='';
+  arr.slice(0,3).forEach(function(s){
+    var kb=KB[s.k]; if(!kb) return;
+    var hold=sec[s.k].names.slice(0,2).join('·');
+    kb.ripple.forEach(function(ch){
+      rip.innerHTML+='<div class="chain"><div class="flow"><span class="pill drv">'+ch.f+'</span><span class="ar">→</span><span class="pill '+ch.c+'">'+s.k+'</span><span class="ar">→</span><span class="pill hold">'+hold+'</span></div><div class="ex">'+ch.ex+'</div></div>';
+    });
+  });
+  if(!rip.innerHTML) rip.innerHTML='<div class="ex">Add a holding in a tracked sector to see how market moves reach you.</div>';
+
+  var cos=document.getElementById('b-cos'); cos.innerHTML='';
+  H.slice().sort(function(a,b){return ltpOf(b)*b.q-ltpOf(a)*a.q;}).forEach(function(h){
+    var pnl=(ltpOf(h)-h.a)*h.q, d=DAY[h.s], known=(d!=null), dk=known?d:0, cls=dk>=0?'up':'dn', desc;
+    if(!known) desc='In your portfolio · live price unavailable.';
+    else if(pnl>=0&&dk<0) desc='Red today, still green for you overall.';
+    else if(pnl>=0) desc='Up today and in profit for you.';
+    else if(dk<0) desc='Down today and under water for you.';
+    else desc='Up today, still below your buy price.';
+    cos.innerHTML+='<div class="row"><span class="nm">'+nameOf(h.s)+'</span><span class="ds">'+desc+'</span><span class="pc '+cls+'">'+(known?pctTxt(dk):'—')+'</span></div>';
+  });
+
+  var watch=document.getElementById('b-watch'); watch.innerHTML='';
+  arr.forEach(function(s){
+    var kb=KB[s.k]; if(!kb) return;
+    var html='<div class="wsec"><div class="wh"><span class="wn">'+s.k+'</span><span class="ww">'+Math.round(s.pct)+'% · '+sec[s.k].names.slice(0,2).join(', ')+'</span></div>';
+    kb.watch.forEach(function(it){
+      html+='<div class="it"><div class="ih"><span class="tg '+TAGCLS[it.t]+'">'+TAGTXT[it.t]+'</span><span class="ttl">'+it.h+'</span></div><div class="why"><b>Why:</b> '+it.w+'</div>'+(it.c?'<div class="cc">'+it.c+'</div>':'')+'</div>';
+    });
+    watch.innerHTML+=html+'</div>';
+  });
+
+  var kbt=KB[top.k];
+  document.getElementById('b-learn').innerHTML='<span>📘</span><span>New to these sectors? <b>'+((kbt&&kbt.learn)?kbt.learn:'How your sectors work')+'</b> — 2 min</span><span class="a">→</span>';
+
+  var nel=document.getElementById('b-news'); nel.innerHTML=''; var shown=0;
+  arr.forEach(function(s){
+    if(shown>=3) return; var n=SNEWS[s.k]; if(!n) return;
+    var pin=n.c==='dn'?'background:var(--dnb);color:var(--dn)':n.c==='up'?'background:var(--upb);color:var(--up)':'background:var(--gist);color:var(--mut)';
+    var tag=sec[s.k].names.slice(0,2).map(function(x){return x.split(' ')[0];}).join('·');
+    nel.innerHTML+='<div class="nw"><span class="pin" style="'+pin+'">'+tag+'</span>'+n.t+'</div>'; shown++;
+  });
+  if(!shown) nel.innerHTML='<div class="nw"><span class="pin" style="background:var(--gist);color:var(--mut)">—</span>No sector‑matched headlines right now.</div>';
+}
+
+/* ---- News tab: "what this means for you" from IT holdings ---- */
+function renderNewsYou(){
+  var box=document.getElementById('news-you'); if(!box) return;
+  var tv=0; H.forEach(function(h){tv+=ltpOf(h)*h.q;});
+  var it=H.filter(function(h){return sectorOf(h.s)==='IT';});
+  if(!it.length||!tv){ box.innerHTML='<span class="tag">Not in your holdings · general impact</span>'; return; }
+  var itv=0; it.forEach(function(h){itv+=ltpOf(h)*h.q;});
+  var share=Math.round(itv/tv*100);
+  var rows=it.map(function(h){
+    var pnl=(ltpOf(h)-h.a)*h.q, d=DAY[h.s], pc=pnl>=0?'up':'dn', ps=pnl>=0?'+':'';
+    return '<div class="hr"><span class="nm">'+nameOf(h.s)+'</span><span class="pl '+pc+'">'+ps+money(pnl)+'</span></div>'+
+           '<div class="hr" style="border-bottom:1px solid var(--bd)"><span class="mt">'+h.q+' sh · avg ₹'+Math.round(h.a).toLocaleString('en-IN')+'</span><span class="dy '+(d!=null&&d<0?'dn':'up')+'">today '+(d==null?'—':pctTxt(d))+'</span></div>';
+  }).join('');
+  box.innerHTML='<div class="h" style="color:var(--ac);margin-bottom:8px;">What this means for you</div>'+rows+
+    '<div class="take"><b>IT is ~'+share+'% of your portfolio</b> — today’s weakness is '+(share>=40?'your biggest drag':'a drag')+'.</div>'+
+    '<div class="exp"><i style="width:'+share+'%"></i></div><div class="mt">IT exposure · '+share+'%</div>';
+}
+
+function refresh(){ renderH(); renderBriefing(); renderNewsYou(); }
+loadSample(); /* start with the sample portfolio populated */
+</script>
+</body>
+</html>

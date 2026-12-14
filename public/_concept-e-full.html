@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinanceDigest — Premium Editorial (Concept E)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,900&family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fcfbf7; --surface:#ffffff; --ink:#17150f; --sec:#55503f; --mut:#8c8674;
+  --line:#e9e4d6; --gist:#f4f1e8; --accent:#1b5e3f; --accent2:#c2410c;
+  --up:#2a8a5c; --up-bg:#e6f3ec; --dn:#d4552e; --dn-bg:#fbe9e2;
+  --dark-panel:#17150f; --dark-panel-ink:#f3efe4; --dark-panel-mut:#9c9684;
+  --font-d:'Fraunces',serif; --font-u:'Hanken Grotesk',sans-serif; --font-m:'IBM Plex Mono',monospace;
+}
+[data-theme="dark"]{
+  --paper:#13120d; --surface:#1c1a13; --ink:#f3efe4; --sec:#b8b2a0; --mut:#8c8674;
+  --line:#2a2819; --gist:#211f16; --accent:#5fcf93; --accent2:#fb9b6f;
+  --up:#5fcf93; --up-bg:rgba(95,207,147,.13); --dn:#fb9b6f; --dn-bg:rgba(251,155,111,.13);
+  --dark-panel:#0e0d09; --dark-panel-ink:#f3efe4; --dark-panel-mut:#8c8674;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:#2b2922;font-family:var(--font-u);-webkit-font-smoothing:antialiased;color:var(--ink);}
+svg{display:block;}
+
+/* ── control bar ── */
+.ctl{position:sticky;top:0;z-index:200;background:rgba(20,19,14,.94);backdrop-filter:blur(12px);border-bottom:1px solid #35332a;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.ctl .cb{font-family:var(--font-d);font-weight:700;color:#fff;font-size:15px;}
+.ctl .cb i{color:#5fcf93;font-style:normal;}
+.ctl .seg{display:flex;gap:3px;background:#262319;border:1px solid #39362b;border-radius:10px;padding:3px;}
+.ctl .seg button{font-family:var(--font-m);font-size:11px;color:#b8b2a0;background:none;border:none;padding:6px 11px;border-radius:7px;cursor:pointer;}
+.ctl .seg button.on{background:#5fcf93;color:#14130d;font-weight:600;}
+.ctl .right{margin-left:auto;display:flex;gap:8px;align-items:center;}
+
+/* ── canvas / device ── */
+.canvas{container-type:inline-size;max-width:1200px;margin:22px auto 70px;background:var(--paper);border-radius:16px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.55);transition:max-width .35s ease;}
+.canvas.mobile{max-width:412px;}
+.view{display:none;} .view.show{display:block;}
+
+/* ══════════ MASTHEAD / NAV ══════════ */
+.hd{display:flex;align-items:center;gap:18px;padding:16px 26px;border-bottom:1px solid var(--line);background:var(--surface);}
+.hd .logo{font-family:var(--font-d);font-weight:700;font-size:22px;letter-spacing:-.01em;}
+.hd .logo i{color:var(--accent);font-style:normal;}
+.hd nav{display:flex;gap:22px;margin-left:6px;}
+.hd nav a{font-size:14px;color:var(--sec);text-decoration:none;font-weight:500;}
+.hd nav a.act{color:var(--ink);font-weight:600;position:relative;}
+.hd nav a.act::after{content:"";position:absolute;left:0;right:0;bottom:-18px;height:2px;background:var(--accent);}
+.hd .tools{margin-left:auto;display:flex;gap:9px;align-items:center;}
+.hd .srch{font-family:var(--font-m);font-size:11px;color:var(--mut);border:1px solid var(--line);border-radius:20px;padding:8px 14px;cursor:text;}
+.hd .ic{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer;font-size:15px;color:var(--sec);}
+
+/* ticker ribbon */
+.ribbon{display:flex;gap:26px;padding:9px 26px;background:var(--dark-panel);color:var(--dark-panel-ink);overflow-x:auto;font-family:var(--font-m);font-size:11px;white-space:nowrap;}
+.ribbon .ti .k{color:var(--dark-panel-mut);} .ribbon .ti .v{font-weight:600;margin-left:7px;}
+.ribbon .up{color:#6ee7a8;} .ribbon .dn{color:#fb9b6f;}
+
+/* ══════════ HOMEPAGE ══════════ */
+.hero{display:grid;grid-template-columns:1.7fr 1fr;gap:28px;padding:28px 26px 24px;}
+.lead .kick{display:inline-block;font-family:var(--font-m);font-size:10px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);border-radius:5px;padding:3px 9px;margin-bottom:15px;}
+.lead h1{font-family:var(--font-d);font-weight:700;font-size:46px;line-height:1.03;letter-spacing:-.022em;margin-bottom:15px;}
+.lead .dek{font-size:18px;line-height:1.5;color:var(--sec);margin-bottom:20px;max-width:94%;}
+.lead .viz{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:17px 20px;margin-bottom:16px;}
+.viz .vh{font-family:var(--font-m);font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin-bottom:13px;}
+.ba{display:flex;align-items:center;gap:16px;}
+.ba .bx{text-align:center;}
+.ba .bx .l{font-family:var(--font-m);font-size:9px;text-transform:uppercase;color:var(--mut);}
+.ba .bx .n{font-family:var(--font-d);font-size:32px;font-weight:700;line-height:1.05;}
+.ba .bx.new .n{color:var(--accent);}
+.ba .ar{font-size:21px;color:var(--accent);}
+.ba .sp{flex:1;}
+.lead .byl{font-family:var(--font-m);font-size:11px;color:var(--mut);}
+.lead .byl b{color:var(--accent);}
+
+.rail .rh{font-family:var(--font-m);font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--mut);padding-bottom:10px;border-bottom:2px solid var(--ink);margin-bottom:2px;}
+.st{padding:16px 0;border-bottom:1px solid var(--line);display:flex;gap:13px;cursor:pointer;}
+.st:last-child{border:none;}
+.st .num{font-family:var(--font-d);font-size:17px;font-weight:700;color:var(--line);line-height:1;}
+[data-theme="dark"] .st .num{color:#3a3727;}
+.st h3{font-family:var(--font-d);font-size:17px;font-weight:600;line-height:1.16;margin-bottom:5px;}
+.st:hover h3{color:var(--accent);}
+.st .m{font-family:var(--font-m);font-size:10px;color:var(--mut);display:flex;align-items:center;gap:7px;}
+.pill2{font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;}
+.pos{background:var(--up-bg);color:var(--up);} .neg{background:var(--dn-bg);color:var(--dn);}
+
+/* desks grid */
+.sect{padding:6px 26px 26px;}
+.sh{display:flex;align-items:baseline;justify-content:space-between;font-family:var(--font-m);font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--mut);margin-bottom:14px;padding-top:20px;border-top:1px solid var(--line);}
+.sh a{color:var(--accent);text-decoration:none;}
+.dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:transform .18s,box-shadow .18s;cursor:pointer;}
+.card:hover{transform:translateY(-3px);box-shadow:0 16px 38px rgba(23,21,15,.12);}
+.card .band{height:4px;}
+.card .cin{padding:16px;}
+.card .cat{font-family:var(--font-m);font-size:9.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:9px;}
+.card h4{font-family:var(--font-d);font-size:18.5px;font-weight:600;line-height:1.18;margin-bottom:8px;}
+.card p{font-size:13px;color:var(--sec);line-height:1.5;margin-bottom:12px;}
+.card .kn{display:flex;gap:9px;}
+.card .kn .k{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:7px 10px;flex:1;}
+.card .kn .k .kl{font-family:var(--font-m);font-size:8px;color:var(--mut);text-transform:uppercase;}
+.card .kn .k .kv{font-family:var(--font-d);font-size:17px;font-weight:700;}
+
+/* visual feature (borrow from D) */
+.feature{display:grid;grid-template-columns:1fr 1fr;gap:0;background:var(--dark-panel);color:var(--dark-panel-ink);border-radius:16px;overflow:hidden;}
+.feature .fl{padding:24px;}
+.feature .fl .tp{font-family:var(--font-m);font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:#fb9b6f;margin-bottom:12px;}
+.feature .fl h3{font-family:var(--font-d);font-size:27px;font-weight:700;line-height:1.1;margin-bottom:10px;}
+.feature .fl p{font-size:13.5px;color:#cfc9ba;line-height:1.55;}
+.feature .fr{padding:24px;background:rgba(255,255,255,.03);display:flex;flex-direction:column;justify-content:center;gap:12px;}
+.bars{display:flex;align-items:flex-end;gap:10px;height:120px;}
+.bars .b{flex:1;border-radius:7px 7px 0 0;background:#5fcf93;position:relative;}
+.bars .b.dn{background:#fb9b6f;}
+.bars .b span{position:absolute;top:-18px;left:0;right:0;text-align:center;font-family:var(--font-m);font-size:10px;color:#cfc9ba;}
+.barx{display:flex;gap:10px;}.barx span{flex:1;text-align:center;font-family:var(--font-m);font-size:9px;color:var(--dark-panel-mut);}
+
+/* market reasoning */
+.mkt{background:var(--dark-panel);color:var(--dark-panel-ink);border-radius:18px;padding:24px;display:grid;grid-template-columns:1.2fr 1fr;gap:26px;}
+.mkt .mh{font-family:var(--font-m);font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--dark-panel-mut);margin-bottom:15px;}
+.mkt .idx{display:flex;gap:28px;margin-bottom:17px;flex-wrap:wrap;}
+.mkt .idx .k{font-family:var(--font-m);font-size:10px;color:var(--dark-panel-mut);}
+.mkt .idx .v{font-family:var(--font-d);font-size:27px;font-weight:700;}
+.mkt .idx .c{font-family:var(--font-m);font-size:11px;}
+.mkt .expl{font-size:14px;line-height:1.65;color:#d8d3c5;}
+.mkt .expl b{color:#fff;}
+.mkt .heat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.mkt .hc{border-radius:10px;padding:11px 7px;text-align:center;}
+.mkt .hc .hn{font-size:10.5px;} .mkt .hc .hp{font-family:var(--font-m);font-size:12px;font-weight:600;margin-top:3px;}
+.mkt .up{color:#6ee7a8;}.mkt .dn{color:#fb9b6f;}
+.mkt .posbg{background:rgba(110,231,168,.13);color:#6ee7a8;} .mkt .negbg{background:rgba(251,155,111,.13);color:#fb9b6f;}
+
+/* sector strips + movers */
+.twocol{display:grid;grid-template-columns:1.4fr 1fr;gap:22px;}
+.strip h5,.movers h5{font-family:var(--font-m);font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin-bottom:11px;}
+.srow{padding:11px 0;border-bottom:1px solid var(--line);}
+.srow:last-child{border:none;}
+.srow .sc{font-family:var(--font-m);font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;}
+.srow h6{font-family:var(--font-d);font-size:15px;font-weight:600;line-height:1.2;margin-top:3px;}
+.mv{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;}
+.mv:last-child{border:none;}
+.mv .t{font-weight:600;font-family:var(--font-m);font-size:12px;}
+.mv .p{font-family:var(--font-m);font-weight:600;font-size:12px;}
+.mv.g .p{color:var(--up);} .mv.l .p{color:var(--dn);}
+.foot{padding:26px;text-align:center;border-top:1px solid var(--line);font-family:var(--font-m);font-size:10px;color:var(--mut);line-height:1.7;}
+
+/* ══════════ ARTICLE ══════════ */
+.art{max-width:720px;margin:0 auto;padding:26px 26px 60px;}
+.art .back{font-family:var(--font-m);font-size:11px;color:var(--mut);margin-bottom:20px;cursor:pointer;}
+.art .chips{display:flex;gap:8px;margin-bottom:14px;}
+.art .chip{font-family:var(--font-m);font-size:10px;font-weight:600;padding:4px 9px;border-radius:5px;text-transform:uppercase;letter-spacing:.04em;}
+.art .chip.cat{background:var(--gist);color:var(--accent);}
+.art h1{font-family:var(--font-d);font-weight:700;font-size:38px;line-height:1.06;letter-spacing:-.02em;margin-bottom:14px;}
+.art .dek{font-size:18px;line-height:1.5;color:var(--sec);margin-bottom:16px;}
+.art .meta{font-family:var(--font-m);font-size:11px;color:var(--mut);padding-bottom:20px;border-bottom:1px solid var(--line);display:flex;gap:7px;flex-wrap:wrap;}
+
+.toggle{display:flex;gap:4px;padding:4px;background:var(--gist);border:1px solid var(--line);border-radius:12px;margin:20px 0 22px;position:sticky;top:52px;z-index:20;}
+.toggle button{flex:1;font-family:var(--font-u);font-size:13px;font-weight:600;padding:10px;border:none;border-radius:9px;cursor:pointer;background:none;color:var(--sec);display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.1;}
+.toggle button .s{font-family:var(--font-m);font-size:9px;font-weight:500;color:var(--mut);}
+.toggle button.on{background:var(--accent);color:#fff;}
+.toggle button.on .s{color:rgba(255,255,255,.8);}
+[data-theme="dark"] .toggle button.on{color:#14130d;} [data-theme="dark"] .toggle button.on .s{color:rgba(20,19,13,.7);}
+
+.mode{display:none;} .mode.show{display:block;}
+.blk{margin-bottom:18px;}
+.qh{font-family:var(--font-d);font-weight:600;font-size:21px;margin-bottom:8px;letter-spacing:-.01em;}
+.para{font-size:15.5px;line-height:1.62;color:var(--sec);margin-bottom:11px;}
+.para:last-child{margin-bottom:0;}
+.seclabel{font-family:var(--font-m);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:26px 0 12px;padding-top:18px;border-top:1px solid var(--line);}
+.seclabel.first{border:none;padding:0;margin-top:4px;}
+.take{background:var(--up-bg);border:1px solid var(--accent);border-radius:13px;padding:15px 16px;display:flex;gap:11px;align-items:flex-start;}
+.take .ic{font-size:17px;}
+.take .lab{font-family:var(--font-m);font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600;display:block;margin-bottom:3px;}
+.take .tx{font-size:14.5px;font-weight:600;color:var(--ink);line-height:1.5;}
+.abox{display:flex;align-items:stretch;gap:10px;margin:12px 0 6px;}
+.abox .bx{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:13px;text-align:center;}
+.abox .bx.new{border-color:var(--accent);background:var(--up-bg);}
+.abox .k{font-family:var(--font-m);font-size:8px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);}
+.abox .v{font-family:var(--font-d);font-size:27px;font-weight:700;margin-top:4px;}
+.abox .ar{align-self:center;font-size:20px;color:var(--accent);}
+.vnote{font-family:var(--font-m);font-size:9px;color:var(--mut);text-align:center;margin-bottom:4px;}
+.strip2{display:flex;gap:8px;margin:12px 0 4px;}
+.strip2 .s{flex:1;background:var(--gist);border:1px solid var(--line);border-radius:11px;padding:11px 6px;text-align:center;}
+.strip2 .em{font-family:var(--font-m);font-size:15px;font-weight:700;}
+.strip2 .sl{font-size:11px;color:var(--sec);margin-top:4px;}
+
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:4px 0 6px;}
+.ncard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 12px;cursor:pointer;}
+.ncard .nl{font-family:var(--font-m);font-size:8.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);}
+.ncard .nv{font-family:var(--font-d);font-size:22px;font-weight:700;margin-top:2px;}
+.ncard .nc{font-family:var(--font-m);font-size:10.5px;font-weight:600;margin-top:3px;color:var(--mut);}
+.ncard .nc.u{color:var(--up);}.ncard .nc.d{color:var(--dn);}
+.ncard .tap{font-family:var(--font-m);font-size:8px;color:var(--accent);margin-top:7px;}
+.ncard .nwhy{font-size:11.5px;line-height:1.45;color:var(--sec);margin-top:8px;border-top:1px solid var(--line);padding-top:7px;display:none;}
+.ncard.open .nwhy{display:block;} .ncard.open .tap{display:none;}
+
+.chart{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:14px 14px 9px;margin:4px 0 6px;}
+.chart .ct{font-size:12.5px;font-weight:600;margin-bottom:2px;}
+.chart .cs{font-family:var(--font-m);font-size:9px;color:var(--mut);margin-bottom:9px;}
+.chart svg{width:100%;height:auto;}
+
+.stk{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 9px;}
+.stk button{font-family:var(--font-u);font-size:12px;font-weight:600;padding:8px 12px;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--sec);cursor:pointer;}
+.stk button.on{border-color:var(--accent);background:var(--up-bg);color:var(--accent);}
+.stkd{font-size:13.5px;line-height:1.55;color:var(--sec);background:var(--gist);border:1px solid var(--line);border-radius:12px;padding:13px;}
+.stkd b{color:var(--ink);}
+.eff{font-family:var(--font-m);font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;display:inline-block;margin-bottom:6px;padding:2px 7px;border-radius:5px;}
+.eff.p{background:var(--up-bg);color:var(--up);}.eff.n{background:var(--dn-bg);color:var(--dn);}.eff.m{background:var(--gist);color:var(--mut);}
+.persp{display:flex;gap:10px;}
+.persp .col{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px;}
+.persp .pl{font-family:var(--font-m);font-size:8.5px;letter-spacing:.05em;text-transform:uppercase;font-weight:600;margin-bottom:6px;}
+.persp .col.a .pl{color:var(--dn);} .persp .col.b .pl{color:var(--up);}
+.persp .pt{font-size:12px;line-height:1.5;color:var(--sec);}
+.kv{display:flex;gap:11px;padding:10px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.45;}
+.kv.first{border:none;}
+.kv .d{font-family:var(--font-m);font-size:9.5px;font-weight:600;color:var(--accent);flex:0 0 76px;padding-top:2px;}
+.kv .x{color:var(--sec);}
+.gloss .gl{padding:10px 0;border-top:1px solid var(--line);}
+.gloss .gl:first-child{border:none;}
+.gloss .gl b{color:var(--accent);font-size:13.5px;}
+.gloss .gl span{display:block;font-size:12.5px;color:var(--sec);margin-top:2px;line-height:1.5;}
+.how{counter-reset:s;}
+.how .step{display:flex;gap:12px;padding:9px 0;}
+.how .step .n{flex:0 0 24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-family:var(--font-m);font-size:11px;font-weight:600;display:grid;place-items:center;}
+[data-theme="dark"] .how .step .n{color:#14130d;}
+.how .step p{font-size:14px;line-height:1.5;color:var(--sec);padding-top:2px;}
+.disc{font-family:var(--font-m);font-size:9px;line-height:1.6;color:var(--mut);border-top:1px solid var(--line);padding-top:14px;margin-top:22px;}
+
+/* ── container-query responsiveness (works for the mobile toggle too) ── */
+@container (max-width:780px){
+  .hero,.mkt,.feature,.twocol{grid-template-columns:1fr;gap:20px;}
+  .lead h1{font-size:34px;} .art h1{font-size:30px;}
+  .dgrid{grid-template-columns:1fr;}
+  .hd nav{display:none;} .hd .srch{display:none;}
+  .feature .fr{border-top:1px solid rgba(255,255,255,.08);}
+  .persp{flex-direction:column;}
+  .ribbon{gap:18px;}
+}
+@container (max-width:460px){
+  .hd{padding:13px 16px;gap:10px;} .hd .logo{font-size:19px;}
+  .hero,.sect,.art{padding-left:16px;padding-right:16px;}
+  .lead h1{font-size:28px;} .lead .dek{font-size:15.5px;}
+  .art h1{font-size:25px;} .art .dek{font-size:15px;}
+  .ba .bx .n{font-size:26px;}
+  .mkt,.feature .fl,.feature .fr{padding:18px;}
+  .ribbon{padding:8px 16px;}
+}
+</style>
+</head>
+<body>
+
+<div class="ctl">
+  <div class="cb">Finance<i>Digest</i></div>
+  <div class="seg" id="viewseg">
+    <button class="on" data-v="home">Homepage</button>
+    <button data-v="article">Article</button>
+  </div>
+  <div class="right">
+    <div class="seg" id="wseg">
+      <button class="on" data-w="desktop">🖥 Desktop</button>
+      <button data-w="mobile">📱 Mobile</button>
+    </div>
+    <div class="seg" id="tseg">
+      <button class="on" data-t="light">☀ Light</button>
+      <button data-t="dark">🌙 Dark</button>
+    </div>
+  </div>
+</div>
+
+<div class="canvas" id="canvas">
+
+  <!-- ░░░░░░░░░░ HOMEPAGE ░░░░░░░░░░ -->
+  <div class="view show" id="view-home">
+    <div class="hd">
+      <div class="logo">Finance<i>Digest</i></div>
+      <nav><a class="act">Today</a><a>Markets</a><a>Companies</a><a>Economy</a><a>Sectors</a></nav>
+      <div class="tools"><div class="srch">⌕&nbsp; Search markets, companies…</div><div class="ic">◫</div><div class="ic">👤</div></div>
+    </div>
+    <div class="ribbon">
+      <span class="ti"><span class="k">NIFTY 50</span><span class="v up">25,963 ▲0.11%</span></span>
+      <span class="ti"><span class="k">SENSEX</span><span class="v up">84,512 ▲0.13%</span></span>
+      <span class="ti"><span class="k">BANK NIFTY</span><span class="v up">64,296 ▲0.22%</span></span>
+      <span class="ti"><span class="k">USD/INR</span><span class="v dn">83.21 ▼0.08%</span></span>
+      <span class="ti"><span class="k">GOLD/10g</span><span class="v dn">78,400 ▼0.30%</span></span>
+      <span class="ti"><span class="k">BRENT</span><span class="v up">74.10 ▲0.4%</span></span>
+    </div>
+
+    <div class="hero">
+      <div class="lead">
+        <span class="kick">Monetary Policy · Breaking</span>
+        <h1>RBI cuts rate for the first time in two years</h1>
+        <div class="dek">The repo rate falls 25 bps to 6.25% as inflation cools to 4.8%. Borrowers win, savers give a little back — and the Governor hints at one more cut this cycle.</div>
+        <div class="viz">
+          <div class="vh">The change · source: RBI</div>
+          <div class="ba">
+            <div class="bx"><div class="l">Previous</div><div class="n">6.50%</div></div>
+            <div class="ar">→</div>
+            <div class="bx new"><div class="l">Now</div><div class="n">6.25%</div></div>
+            <div class="sp"></div>
+            <div class="bx"><div class="l">CPI inflation</div><div class="n" style="color:var(--up)">4.8%</div></div>
+            <div class="bx"><div class="l">MPC vote</div><div class="n">5–1</div></div>
+          </div>
+        </div>
+        <div class="byl">Reuters, Mint · 5 min read · <b>Simple / Analytical</b> reader · AI-assisted</div>
+      </div>
+      <div class="rail">
+        <div class="rh">Top Stories</div>
+        <div class="st"><div class="num">01</div><div><h3>Reliance Q3 profit climbs 12% to ₹21,804 cr</h3><div class="m"><span class="pill2 pos">▲ Positive</span> Companies · 4 min</div></div></div>
+        <div class="st"><div class="num">02</div><div><h3>Nifty closes at a record 25,963</h3><div class="m"><span class="pill2 pos">▲ Positive</span> Markets · 2 min</div></div></div>
+        <div class="st"><div class="num">03</div><div><h3>TCS wins $1.5 bn cloud contract</h3><div class="m"><span class="pill2 pos">▲ Positive</span> Technology · 3 min</div></div></div>
+        <div class="st"><div class="num">04</div><div><h3>Gold eases to ₹78,400 per 10 grams</h3><div class="m"><span class="pill2 neg">▼ Softer</span> Commodities · 2 min</div></div></div>
+        <div class="st"><div class="num">05</div><div><h3>Adani Enterprises slips 2% on block deal</h3><div class="m"><span class="pill2 neg">▼ Negative</span> Infra · 3 min</div></div></div>
+      </div>
+    </div>
+
+    <div class="sect">
+      <div class="sh"><span>By the desk</span><a>All sections →</a></div>
+      <div class="dgrid">
+        <div class="card"><div class="band" style="background:var(--accent)"></div><div class="cin"><div class="cat" style="color:var(--accent)">Banking &amp; Finance</div><h4>Lenders set to reprice home loans lower</h4><p>Floating-rate EMIs should ease within a quarter as banks pass on the repo cut.</p><div class="kn"><div class="k"><div class="kl">Repo</div><div class="kv">6.25%</div></div><div class="k"><div class="kl">Impact</div><div class="kv" style="color:var(--up)">EMIs ↓</div></div></div></div></div>
+        <div class="card"><div class="band" style="background:var(--accent2)"></div><div class="cin"><div class="cat" style="color:var(--accent2)">Technology</div><h4>IT majors ride a fresh deal wave</h4><p>TCS's $1.5 bn win follows a run of large multi-year outsourcing contracts.</p><div class="kn"><div class="k"><div class="kl">Deal</div><div class="kv">$1.5B</div></div><div class="k"><div class="kl">Term</div><div class="kv">7 yrs</div></div></div></div></div>
+        <div class="card"><div class="band" style="background:#b8791a"></div><div class="cin"><div class="cat" style="color:#b8791a">Energy</div><h4>Oil &amp; gas names drag on the index</h4><p>ONGC and refiners slipped as crude held range-bound through the session.</p><div class="kn"><div class="k"><div class="kl">ONGC</div><div class="kv" style="color:var(--dn)">−1.5%</div></div><div class="k"><div class="kl">Sector</div><div class="kv" style="color:var(--dn)">−0.5%</div></div></div></div></div>
+      </div>
+    </div>
+
+    <div class="sect" style="padding-top:0">
+      <div class="sh"><span>Visual story · the big one</span></div>
+      <div class="feature">
+        <div class="fl">
+          <div class="tp">● Deep dive · Monetary Policy</div>
+          <h3>What a 0.25% cut actually does to your money</h3>
+          <p>A quarter-point looks small, but it ripples through EMIs, deposit rates and market mood. Here's the path of the repo rate over the last eight quarters — and why this is the first down-step since early 2023.</p>
+        </div>
+        <div class="fr">
+          <div class="bars">
+            <div class="b" style="height:70%"><span>6.50</span></div>
+            <div class="b" style="height:70%"><span>6.50</span></div>
+            <div class="b" style="height:70%"><span>6.50</span></div>
+            <div class="b" style="height:70%"><span>6.50</span></div>
+            <div class="b" style="height:70%"><span>6.50</span></div>
+            <div class="b" style="height:70%"><span>6.50</span></div>
+            <div class="b" style="height:70%"><span>6.50</span></div>
+            <div class="b dn" style="height:60%"><span>6.25</span></div>
+          </div>
+          <div class="barx"><span>Q1</span><span>Q2</span><span>Q3</span><span>Q4</span><span>Q1</span><span>Q2</span><span>Q3</span><span>Now</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sect" style="padding-top:0">
+      <div class="mkt">
+        <div>
+          <div class="mh">Market Reasoning · Today</div>
+          <div class="idx">
+            <div><div class="k">NIFTY 50</div><div class="v">25,963</div><div class="c up">▲ 0.11%</div></div>
+            <div><div class="k">SENSEX</div><div class="v">84,512</div><div class="c up">▲ 0.13%</div></div>
+            <div><div class="k">BANK NIFTY</div><div class="v">64,296</div><div class="c up">▲ 0.22%</div></div>
+          </div>
+          <div class="expl"><b>Why it moved:</b> rate-cut optimism plus heavy IT buying (HCLTECH, INFY) offset weakness in energy and metals. Breadth was positive but narrow — a quiet green close that hides a real split between defensives and commodity-linked names.</div>
+        </div>
+        <div>
+          <div class="mh">Sectors</div>
+          <div class="heat">
+            <div class="hc posbg"><div class="hn">Pharma</div><div class="hp">+1.4%</div></div>
+            <div class="hc posbg"><div class="hn">IT</div><div class="hp">+0.9%</div></div>
+            <div class="hc posbg"><div class="hn">Banking</div><div class="hp">+0.3%</div></div>
+            <div class="hc posbg"><div class="hn">Auto</div><div class="hp">+0.2%</div></div>
+            <div class="hc negbg"><div class="hn">Metal</div><div class="hp">−0.5%</div></div>
+            <div class="hc negbg"><div class="hn">Energy</div><div class="hp">−0.5%</div></div>
+            <div class="hc negbg"><div class="hn">FMCG</div><div class="hp">−0.6%</div></div>
+            <div class="hc negbg"><div class="hn">Realty</div><div class="hp">−1.2%</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sect" style="padding-top:0">
+      <div class="twocol">
+        <div class="strip">
+          <h5>Across the sectors</h5>
+          <div class="srow"><div class="sc" style="color:var(--accent)">Banking</div><h6>HDFC Bank, ICICI expected to trim lending rates</h6></div>
+          <div class="srow"><div class="sc" style="color:var(--accent2)">Auto &amp; EV</div><h6>Two-wheeler makers cheer cheaper consumer finance</h6></div>
+          <div class="srow"><div class="sc" style="color:#b8791a">FMCG</div><h6>Rural demand recovery seen gaining pace into Q4</h6></div>
+          <div class="srow"><div class="sc" style="color:var(--accent)">Pharma</div><h6>Sun, Cipla lead defensives higher on risk-off rotation</h6></div>
+        </div>
+        <div class="movers">
+          <h5>Top movers</h5>
+          <div class="mv g"><span class="t">HCLTECH</span><span class="p">+3.19%</span></div>
+          <div class="mv g"><span class="t">POWERGRID</span><span class="p">+2.44%</span></div>
+          <div class="mv g"><span class="t">INFY</span><span class="p">+1.94%</span></div>
+          <div class="mv l"><span class="t">ADANIENT</span><span class="p">−2.06%</span></div>
+          <div class="mv l"><span class="t">ONGC</span><span class="p">−1.52%</span></div>
+          <div class="mv l"><span class="t">NTPC</span><span class="p">−1.46%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot">FINANCEDIGEST · AI-assisted summaries, sourced from Mint, Economic Times, Business Standard, CNBC &amp; Reuters<br>Information &amp; education — not investment advice.</div>
+  </div>
+
+  <!-- ░░░░░░░░░░ ARTICLE ░░░░░░░░░░ -->
+  <div class="view" id="view-article">
+    <div class="hd">
+      <div class="logo">Finance<i>Digest</i></div>
+      <nav><a class="act">Today</a><a>Markets</a><a>Companies</a><a>Economy</a><a>Sectors</a></nav>
+      <div class="tools"><div class="srch">⌕&nbsp; Search</div><div class="ic">◫</div></div>
+    </div>
+    <div class="art">
+      <div class="back">‹ Back to Today</div>
+      <div class="chips"><span class="chip cat">Economy &amp; Policy</span><span class="chip pos">▲ Positive</span></div>
+      <h1>RBI cuts rate for the first time in two years</h1>
+      <div class="dek">The repo rate falls 25 bps to 6.25% as inflation cools to 4.8%. Borrowers win, savers give a little back.</div>
+      <div class="meta"><span>Reuters, Mint</span><span>·</span><span>11 Dec 2026, 11:04 IST</span><span>·</span><span>AI-assisted</span></div>
+
+      <div class="toggle" id="mtoggle">
+        <button class="on" data-m="simple">Simple<span class="s">~45 sec read</span></button>
+        <button data-m="analytical">Analytical<span class="s">deep dive</span></button>
+      </div>
+
+      <!-- SIMPLE -->
+      <div class="mode show" id="m-simple">
+        <div class="blk"><div class="qh">What happened?</div><p class="para">India's central bank (the RBI) cut its key interest rate by 0.25% to 6.25% — the first cut in two years. It did this because everyday prices rose more slowly than expected, with inflation easing to 4.8% in November.</p></div>
+        <div class="abox">
+          <div class="bx"><div class="k">Old rate</div><div class="v">6.50%</div></div>
+          <div class="ar">→</div>
+          <div class="bx new"><div class="k">New rate</div><div class="v">6.25%</div></div>
+        </div>
+        <div class="vnote">−25 bps · Source: RBI</div>
+        <div class="blk"><div class="qh">Why is this important?</div><p class="para">When the RBI cuts rates, banks can borrow money more cheaply — and they often pass that on by lowering interest on home and car loans. The flip side: savings accounts and fixed deposits tend to pay a little less.</p></div>
+        <div class="blk">
+          <div class="qh">What does this mean for you?</div>
+          <div class="strip2">
+            <div class="s"><div class="em" style="color:var(--up)">▲</div><div class="sl">Cheaper loans</div></div>
+            <div class="s"><div class="em" style="color:var(--dn)">▼</div><div class="sl">Lower FD returns</div></div>
+            <div class="s"><div class="em" style="color:var(--up)">▲</div><div class="sl">EMIs ease</div></div>
+          </div>
+          <p class="para">Home and car buyers may see cheaper loan rates over the next few months. If you keep savings in a bank, the interest you earn will likely drop a little.</p>
+        </div>
+        <div class="take"><span class="ic">💡</span><div><span class="lab">Key takeaway</span><span class="tx">The RBI's first rate cut in two years makes borrowing cheaper but saving a little less rewarding.</span></div></div>
+        <div class="disc">Information &amp; education — not investment advice.</div>
+      </div>
+
+      <!-- ANALYTICAL -->
+      <div class="mode" id="m-analytical">
+        <div class="seclabel first">The full story</div>
+        <p class="para">The RBI had held its repo rate at 6.50% since early 2023 to fight stubborn inflation. On Thursday its six-member Monetary Policy Committee voted 5–1 to lower it to 6.25%, ending that two-year hold.</p>
+        <p class="para">With consumer-price inflation back inside the RBI's target band — 4.8% in November versus a 4% goal — the committee judged that a first, cautious cut was warranted to support growth without reigniting prices.</p>
+
+        <div class="seclabel">The numbers that matter — tap any</div>
+        <div class="nums" id="nums">
+          <div class="ncard"><div class="nl">Repo rate</div><div class="nv">6.25%</div><div class="nc d">▼ 25 bps</div><div class="tap">tap → what it means</div><div class="nwhy">The rate the RBI charges banks. Lower = cheaper loans flow through the system.</div></div>
+          <div class="ncard"><div class="nl">CPI inflation</div><div class="nv">4.8%</div><div class="nc d">▼ 0.4pp</div><div class="tap">tap → what it means</div><div class="nwhy">How fast everyday prices rise. Cooling toward the 4% target gave room to cut.</div></div>
+          <div class="ncard"><div class="nl">GDP growth</div><div class="nv">6.8%</div><div class="nc u">▲ 0.2pp</div><div class="tap">tap → what it means</div><div class="nwhy">Expected yearly growth, nudged up — a sign the RBI is fairly confident.</div></div>
+          <div class="ncard"><div class="nl">MPC vote</div><div class="nv">5–1</div><div class="nc">split</div><div class="tap">tap → what it means</div><div class="nwhy">Five members backed the cut, one dissented — so it was not unanimous.</div></div>
+        </div>
+
+        <div class="seclabel">The trend</div>
+        <div class="chart">
+          <div class="ct">Repo rate, last 8 quarters</div>
+          <div class="cs">Source: RBI · %</div>
+          <svg viewBox="0 0 320 120">
+            <line x1="32" y1="18" x2="308" y2="18" stroke="var(--line)"/>
+            <line x1="32" y1="58" x2="308" y2="58" stroke="var(--line)"/>
+            <line x1="32" y1="98" x2="308" y2="98" stroke="var(--line)"/>
+            <text x="4" y="21" fill="var(--mut)" font-size="8" font-family="var(--font-m)">6.6</text>
+            <text x="4" y="61" fill="var(--mut)" font-size="8" font-family="var(--font-m)">6.4</text>
+            <text x="4" y="101" fill="var(--mut)" font-size="8" font-family="var(--font-m)">6.2</text>
+            <polyline points="40,38 78,38 116,38 154,38 192,38 230,38 268,38 300,88" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linejoin="round"/>
+            <circle cx="300" cy="88" r="4.5" fill="var(--accent2)"/>
+            <text x="300" y="112" fill="var(--mut)" font-size="7.5" font-family="var(--font-m)" text-anchor="middle">Now</text>
+          </svg>
+        </div>
+
+        <div class="seclabel">How this works</div>
+        <div class="how">
+          <div class="step"><div class="n">1</div><p>The RBI lowers the repo rate — the rate at which it lends to commercial banks.</p></div>
+          <div class="step"><div class="n">2</div><p>Banks' own cost of funds falls, so they can lend to households and firms more cheaply.</p></div>
+          <div class="step"><div class="n">3</div><p>Floating-rate EMIs reset lower over the next quarter; new loans get cheaper too.</p></div>
+          <div class="step"><div class="n">4</div><p>Deposit rates drift down as well — which is why savers earn a little less.</p></div>
+        </div>
+
+        <div class="seclabel">Who it affects — tap to explore</div>
+        <div class="stk" id="stk">
+          <button class="on" data-i="0">Borrowers</button>
+          <button data-i="1">Savers</button>
+          <button data-i="2">Banks</button>
+        </div>
+        <div class="stkd" id="stkd"><span class="eff p">Positive</span><div><b>Borrowers:</b> floating-rate EMIs should fall as banks pass on the cut, usually within a quarter.</div></div>
+
+        <div class="seclabel">Different perspectives</div>
+        <div class="persp">
+          <div class="col a"><div class="pl">⚠ Cautious</div><div class="pt">Cutting too early risks reigniting inflation if food prices spike again.</div></div>
+          <div class="col b"><div class="pl">✓ Supportive</div><div class="pt">Most economists see room for one or two more cuts given contained inflation.</div></div>
+        </div>
+
+        <div class="seclabel">What happens next</div>
+        <div class="kv first"><div class="d">Feb 2027</div><div class="x">Next MPC meeting — watch whether the stance shifts to clearly dovish.</div></div>
+        <div class="kv"><div class="d">This month</div><div class="x">Banks revise lending rates; track your own loan's reset date.</div></div>
+
+        <div class="seclabel">The bigger picture</div>
+        <p class="para">This looks less like a one-off and more like the start of an easing cycle — the first down-step after two years on hold, with the door left open for more.</p>
+
+        <div class="seclabel">Final assessment</div>
+        <p class="para">A measured, confidence-signalling cut: supportive for rate-sensitive sectors like banking, autos and real estate, modestly negative for savers, and broadly neutral-to-positive for equities.</p>
+
+        <div class="seclabel">Key terms</div>
+        <div class="gloss">
+          <div class="gl"><b>Repo rate</b><span>The interest rate at which the RBI lends to commercial banks — the anchor for most other rates.</span></div>
+          <div class="gl"><b>CPI inflation</b><span>The Consumer Price Index: how fast the prices households pay are rising, year on year.</span></div>
+          <div class="gl"><b>MPC</b><span>Monetary Policy Committee — the six-member body that sets the repo rate.</span></div>
+        </div>
+        <div class="disc">Information &amp; education — not investment advice.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const $ = s => document.querySelector(s);
+  // view
+  document.querySelectorAll('#viewseg button').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('#viewseg button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('show'));
+    $('#view-'+b.dataset.v).classList.add('show'); window.scrollTo({top:0,behavior:'smooth'});
+  });
+  // width
+  document.querySelectorAll('#wseg button').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('#wseg button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+    $('#canvas').classList.toggle('mobile', b.dataset.w==='mobile');
+  });
+  // theme
+  document.querySelectorAll('#tseg button').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('#tseg button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+    document.documentElement.setAttribute('data-theme', b.dataset.t);
+  });
+  // article mode
+  document.querySelectorAll('#mtoggle button').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('#mtoggle button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+    document.querySelectorAll('.mode').forEach(m=>m.classList.remove('show'));
+    $('#m-'+b.dataset.m).classList.add('show');
+  });
+  // tap-to-explore
+  document.querySelectorAll('#nums .ncard').forEach(c=>c.onclick=()=>c.classList.toggle('open'));
+  // stakeholder explorer
+  const STK=[
+    {e:'p',l:'Positive',t:'<b>Borrowers:</b> floating-rate EMIs should fall as banks pass on the cut, usually within a quarter.'},
+    {e:'n',l:'Negative',t:'<b>Savers:</b> FD and savings rates usually drift lower after a cut, so savers earn a little less.'},
+    {e:'m',l:'Mixed',t:'<b>Banks:</b> cheaper funding helps, but margins can compress if loan rates fall faster than deposits.'}
+  ];
+  document.querySelectorAll('#stk button').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('#stk button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+    const s=STK[+b.dataset.i]; $('#stkd').innerHTML='<span class="eff '+s.e+'">'+s.l+'</span><div>'+s.t+'</div>';
+  });
+</script>
+</body>
+</html>

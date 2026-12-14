@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinanceDigest · Deep Research Report</title>
+<style>
+  :root{
+    --paper:#f6f4ee; --card:#fffdf8; --ink:#17140f; --ink2:#423d33; --muted:#8c8575;
+    --line:#e5e0d4; --green:#163f2c; --green2:#1f6b48; --green-tint:#e9f0ea;
+    --good:#1b7a4b; --ok:#a9741a; --bad:#b23321; --neu:#5c5648;
+    --shadow:0 1px 2px rgba(20,16,8,.04),0 8px 30px rgba(20,16,8,.05);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font:15px/1.6 ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .serif{font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px 80px}
+  a{color:var(--green2)}
+  /* top bar */
+  .topbar{position:sticky;top:0;z-index:20;background:rgba(246,244,238,.88);
+    backdrop-filter:saturate(1.3) blur(8px);border-bottom:1px solid var(--line)}
+  .topbar .in{max-width:1040px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px}
+  .brand{font-weight:700;letter-spacing:.2px}
+  .brand b{color:var(--green)}
+  .switch{margin-left:auto;display:flex;gap:6px}
+  .switch button{font:600 12.5px/1 inherit;padding:7px 12px;border:1px solid var(--line);
+    background:var(--card);border-radius:999px;cursor:pointer;color:var(--ink2)}
+  .switch button.active{background:var(--green);color:#fff;border-color:var(--green)}
+  /* header */
+  header.hero{padding:34px 0 10px;border-bottom:1px solid var(--line);margin-bottom:26px}
+  .eyebrow{font:600 11px/1 inherit;letter-spacing:.14em;text-transform:uppercase;color:var(--green2)}
+  h1{font-size:40px;line-height:1.05;margin:10px 0 6px;letter-spacing:-.02em}
+  .subhead{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px}
+  .heroGrid{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-top:18px}
+  .price{font-size:15px;color:var(--ink2)}
+  .price b{font-size:26px;color:var(--ink);font-weight:700}
+  .chg.up{color:var(--good)} .chg.down{color:var(--bad)}
+  .scoreBadge{display:flex;align-items:center;gap:12px;background:var(--green);color:#fff;
+    border-radius:14px;padding:12px 18px;box-shadow:var(--shadow)}
+  .scoreBadge .n{font:800 30px/1 Georgia,serif}
+  .scoreBadge small{opacity:.85;display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+  /* sections */
+  section{margin:30px 0}
+  h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--green2);
+    margin:0 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line);font-weight:700}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;box-shadow:var(--shadow)}
+  .verdict{font-size:21px;line-height:1.4;margin:0 0 10px}
+  .scoreLine{color:var(--muted);font-size:13.5px;margin-bottom:14px}
+  ul.bul{margin:0;padding-left:18px} ul.bul li{margin:5px 0}
+  .gaps{margin-top:14px;padding:12px 14px;background:#fbf7 ef;background:#fbf8ee;border:1px dashed var(--line);border-radius:10px;
+    font-size:13px;color:var(--ink2)}
+  .gaps b{color:var(--green)}
+  /* classification chips */
+  .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .chip{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+  .chip .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .chip .v{font-weight:700;font-size:16px;margin:4px 0 3px}
+  .chip .b{font-size:12px;color:var(--muted);line-height:1.4}
+  .t-good{color:var(--good)} .t-ok{color:var(--ok)} .t-bad{color:var(--bad)} .t-neutral{color:var(--neu)}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:middle}
+  .d-good{background:var(--good)} .d-ok{background:var(--ok)} .d-bad{background:var(--bad)} .d-neutral{background:#bdb7a7}
+  /* tiles */
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 15px}
+  .tile .k{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:0}
+  .tile .v{font:800 24px/1.1 Georgia,serif;margin-top:8px}
+  .badge{font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:5px;
+    border:1px solid var(--line);color:var(--muted);margin-left:7px}
+  .badge.reported{color:var(--green2);border-color:#cfe0d4;background:var(--green-tint)}
+  .badge.live{color:#8a4b17;border-color:#ecd9c4;background:#fbf1e3}
+  /* scorecard */
+  .pillars{display:grid;grid-template-columns:1fr 1fr;gap:10px 26px;margin-top:4px}
+  .pillar{display:grid;grid-template-columns:120px 1fr 34px;align-items:center;gap:10px;font-size:13px}
+  .bar{height:8px;background:#eceadf;border-radius:6px;overflow:hidden}
+  .bar>i{display:block;height:100%;background:var(--green2);border-radius:6px}
+  .pillar .sc{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+  .pillar .det{grid-column:1/-1;font-size:11.5px;color:var(--muted);margin:-4px 0 2px}
+  /* detail blocks */
+  .detail{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;align-items:start}
+  @media(max-width:720px){.detail{grid-template-columns:1fr}.chips,.tiles{grid-template-columns:repeat(2,1fr)}.heroGrid{gap:14px}}
+  table.m{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.m td{padding:7px 0;border-bottom:1px solid var(--line)}
+  table.m td.v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.m tr:last-child td{border-bottom:0}
+  .take{font-size:13.5px;color:var(--ink2);margin:0 0 10px}
+  .chartWrap{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .chartWrap .ct{font-size:11.5px;color:var(--muted);margin-bottom:6px}
+  /* red flags */
+  .flag{display:flex;gap:12px;padding:13px 15px;border-radius:11px;border:1px solid var(--line);
+    background:var(--card);margin-bottom:10px}
+  .flag .pill{flex:none;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    padding:3px 8px;border-radius:999px;height:fit-content}
+  .flag.risk{border-color:#e7c3bb} .flag.risk .pill{background:#fbe7e2;color:var(--bad)}
+  .flag.watch{border-color:#ecdcb9} .flag.watch .pill{background:#fbf2dc;color:var(--ok)}
+  .flag.info{border-color:#cfe0d4} .flag.info .pill{background:var(--green-tint);color:var(--green2)}
+  .flag h4{margin:0 0 3px;font-size:14px} .flag p{margin:0;font-size:13px;color:var(--ink2)}
+  .clean{color:var(--good);font-weight:600}
+  /* history table */
+  .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+  table.hist{border-collapse:collapse;width:100%;font-size:13px;min-width:620px}
+  table.hist th,table.hist td{padding:9px 12px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.hist thead th{position:sticky;top:0;background:var(--green);color:#fff;font-weight:600;font-size:12px}
+  table.hist th:first-child,table.hist td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+  table.hist thead th:first-child{background:var(--green)}
+  table.hist tbody tr:nth-child(even){background:#faf8f1}
+  table.hist tbody tr:nth-child(even) td:first-child{background:#faf8f1}
+  table.hist td.lbl{font-weight:600;color:var(--ink2)}
+  /* swot */
+  .swot{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .q{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card)}
+  .q h4{margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+  .q.s h4{color:var(--good)} .q.w h4{color:var(--bad)} .q.o h4{color:var(--green2)} .q.t h4{color:var(--ok)}
+  .q ul{margin:0;padding-left:16px;font-size:13px} .q li{margin:5px 0}
+  .q li.gated{color:var(--muted);list-style:none;margin-left:-16px;padding-left:0;font-style:italic}
+  /* gated roadmap */
+  .road{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .rcard{border:1px dashed #cfc9b8;border-radius:12px;padding:15px 16px;background:#fbf9f2}
+  .rcard .tag{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .rcard h4{margin:6px 0 4px;font-size:15px}
+  .rcard p{margin:0 0 8px;font-size:13px;color:var(--ink2)}
+  .rcard .src{font-size:12px;color:var(--green2)}
+  .rcard .src b{color:var(--muted);font-weight:600}
+  footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .loading{padding:80px 0;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="in">
+  <div class="brand">Finance<b>Digest</b> · Research</div>
+  <div class="switch" id="switch"></div>
+</div></div>
+<div class="wrap"><div id="app"><div class="loading">Loading research report…</div></div></div>
+
+<script>
+const TICKERS = ['TCS','RELIANCE','HINDUNILVR','HDFCBANK','ICICIBANK','INFY'];
+const qs = new URLSearchParams(location.search);
+let current = (qs.get('ticker')||'TCS').toUpperCase();
+
+const fmtCr = v => v==null?'—':'₹'+Math.round(v).toLocaleString('en-IN')+' cr';
+const fmtNum = v => v==null?'—':(+v).toLocaleString('en-IN');
+function fmt(m){
+  if(m.value==null) return '—';
+  const u=m.unit||'';
+  if(u.indexOf('%')===0||u.indexOf('%')>-1&&!u.startsWith('₹')) return fmtNum(m.value)+'%';
+  if(u==='×') return fmtNum(m.value)+'×';
+  if(u==='₹cr') return fmtCr(m.value);
+  if(u==='₹') return '₹'+fmtNum(m.value);
+  if(u.indexOf('day')>-1||u==='d') return fmtNum(m.value)+' days';
+  return fmtNum(m.value)+(u?(' '+u):'');
+}
+const esc = s => (s==null?'':String(s)).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const dot = t => `<span class="dot d-${t||'neutral'}"></span>`;
+const badge = b => b&&b!=='derived' ? `<span class="badge ${b}">${b==='reported'?'● Reported':b==='live'?'live price':b}</span>`
+                                    : `<span class="badge">◐ derived</span>`;
+
+function sparkline(chart){
+  if(!chart||!chart.points||chart.points.length<2) return '';
+  const pts=chart.points, W=320,H=120,pad=22;
+  const vals=pts.map(p=>p.value), min=Math.min(...vals,0), max=Math.max(...vals);
+  const sx=i=>pad+i*(W-2*pad)/(pts.length-1);
+  const sy=v=>H-pad-(max===min?0:(v-min)/(max-min))*(H-2*pad);
+  const line=pts.map((p,i)=>(i?'L':'M')+sx(i).toFixed(1)+','+sy(p.value).toFixed(1)).join(' ');
+  const area=line+` L${sx(pts.length-1)},${H-pad} L${sx(0)},${H-pad} Z`;
+  const dots=pts.map((p,i)=>`<circle cx="${sx(i).toFixed(1)}" cy="${sy(p.value).toFixed(1)}" r="2.6" fill="#1f6b48"/>`).join('');
+  const labs=pts.map((p,i)=>`<text x="${sx(i).toFixed(1)}" y="${H-6}" font-size="9" fill="#8c8575" text-anchor="middle">${esc(p.label)}</text>`).join('');
+  const last=pts[pts.length-1];
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="xMidYMid meet">
+    <path d="${area}" fill="#1f6b48" opacity=".08"/><path d="${line}" fill="none" stroke="#1f6b48" stroke-width="2"/>
+    ${dots}${labs}
+    <text x="${sx(pts.length-1).toFixed(1)}" y="${(sy(last.value)-8).toFixed(1)}" font-size="10" font-weight="700" fill="#163f2c" text-anchor="end">${esc(chart.key)}</text>
+  </svg>`;
+}
+
+function metricTable(metrics){
+  return `<table class="m"><tbody>${metrics.map(m=>`<tr>
+    <td>${dot(m.tone)}${esc(m.label)}${badge(m.badge)}${m.note?`<div style="font-size:11.5px;color:var(--muted);margin-left:15px">${esc(m.note)}</div>`:''}</td>
+    <td class="v t-${m.tone||'neutral'}">${fmt(m)}</td></tr>`).join('')}</tbody></table>`;
+}
+
+function detailBlock(sec){
+  if(sec.kind==='gated') return gatedCard(sec);
+  return `<div class="detail">
+    <div>${metricTable(sec.metrics)}</div>
+    <div>
+      ${sec.chart?`<div class="chartWrap"><div class="ct">Trend · ${esc(sec.chart.key)}</div>${sparkline(sec.chart)}</div>`:''}
+      <div style="margin-top:${sec.chart?'12px':'0'}">${(sec.takeaways||[]).map(t=>`<p class="take">${esc(t)}</p>`).join('')||'<p class="take" style="color:var(--muted)">—</p>'}</div>
+    </div>
+  </div>`;
+}
+function gatedCard(sec){
+  return `<div class="rcard"><div class="tag">Roadmap · not yet sourced</div>
+    <h4>${esc(sec.title)}</h4><p>${esc(sec.missing)}</p>
+    <div class="src"><b>Source:</b> ${esc(sec.sourceLine)}</div></div>`;
+}
+
+function render(data){
+  const r=data.report; const m=r.meta;
+  const price=m.price;
+  const chg=price&&price.changePct!=null?`<span class="chg ${price.changePct>=0?'up':'down'}">${price.changePct>=0?'▲':'▼'} ${Math.abs(price.changePct)}%</span>`:'';
+  const sc=r.dashboard.scorecard;
+  const cls=r.classifications;
+  const chip=(k,c)=>`<div class="chip"><div class="k">${k}</div><div class="v t-${c.tone}">${dot(c.tone)}${esc(c.label)}</div><div class="b">${esc(c.basis)}</div></div>`;
+
+  const app=`
+  <header class="hero">
+    <div class="eyebrow">Equity Research · Primary-source</div>
+    <h1 class="serif">${esc(m.name)}</h1>
+    <div class="subhead">
+      <span>${esc(m.ticker)}${m.sector?' · '+esc(m.sector):''}</span>
+      <span>${esc(m.basisUsed)} · ${m.years} yrs</span>
+      <span>As of ${esc(m.asOf||'—')}</span>
+      <span>Source: ${esc(m.source||'—')}</span>
+      <span>Coverage: P&L ${m.coverage.pnl?'✓':'—'} · BS ${m.coverage.balanceSheet?'✓':'—'} · CF ${m.coverage.cashFlow?'✓':'—'} · Consol ${m.coverage.consolidated?'✓':'—'}</span>
+    </div>
+    <div class="heroGrid">
+      <div class="price">${price?`<b>₹${fmtNum(price.value)}</b> ${chg}`:'<span style="color:var(--muted)">price unavailable</span>'}</div>
+      <div class="scoreBadge"><div class="n">${sc.overall!=null?sc.overall:'—'}</div><div><small>FD Quality</small><span>out of 10 · ${esc(sc.confidence)} conf.</span></div></div>
+    </div>
+  </header>
+
+  <section><h2>Executive Summary</h2>
+    <div class="card">
+      <p class="verdict serif">${esc(r.execSummary.verdictLine)}</p>
+      <div class="scoreLine">${esc(r.execSummary.scoreLine)}</div>
+      <ul class="bul">${r.execSummary.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>
+      <div class="gaps"><b>What this report does not yet cover:</b> ${r.execSummary.gaps.map(esc).join(' ')}</div>
+    </div>
+  </section>
+
+  <section><h2>Assessment</h2>
+    <div class="chips">
+      ${chip('Financial strength',cls.financialStrength)}
+      ${chip('Growth',cls.growth)}
+      ${chip('Risk',cls.risk)}
+      ${chip('Competitive moat',cls.moat)}
+    </div>
+  </section>
+
+  <section><h2>Financial Performance Dashboard</h2>
+    <div class="tiles">${r.dashboard.tiles.map(t=>`<div class="tile">
+      <div class="k">${esc(t.label)}${badge(t.badge)}</div><div class="v t-${t.tone}">${fmt(t)}</div></div>`).join('')}</div>
+    <div class="card" style="margin-top:12px">
+      <div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:12px">Quality pillars</div>
+      <div class="pillars">${sc.pillars.map(p=>`<div class="pillar">
+        <span>${esc(p.label)}</span>
+        <span class="bar"><i style="width:${p.score!=null?p.score*10:0}%;${p.score==null?'background:#d9d4c6':''}"></i></span>
+        <span class="sc">${p.score!=null?p.score:'—'}</span>
+        <span class="det">${esc(p.detail)}</span>
+      </div>`).join('')}</div>
+    </div>
+  </section>
+
+  <section><h2>Detailed Financial Analysis</h2>
+    ${Object.values(r.sections).map(s=>{
+      if(!s) return '';
+      return `<div style="margin-bottom:22px"><h3 class="serif" style="font-size:19px;margin:6px 0 12px">${esc(s.title)}</h3>${detailBlock(s)}</div>`;
+    }).join('')}
+  </section>
+
+  <section><h2>Risk &amp; Red-Flag Dashboard</h2>
+    ${r.redFlags.length?r.redFlags.map(f=>`<div class="flag ${f.sev}">
+      <span class="pill">${esc(f.sev)}</span><div><h4>${esc(f.h)}</h4><p>${esc(f.w)}</p></div></div>`).join('')
+      :`<div class="card"><span class="clean">✓ No arithmetic red flags</span> detected in the filed numbers (rising debt, margin erosion, weak cash conversion, receivables outpacing sales, large one-offs).</div>`}
+  </section>
+
+  <section><h2>Valuation</h2>
+    ${r.valuation.kind==='gated'?gatedCard(r.valuation):`<div class="detail">
+      <div>${metricTable(r.valuation.metrics)}</div>
+      <div><p class="take">${esc(r.valuation.note)}</p>
+        <div class="gaps">${(r.valuation.gaps||[]).map(esc).join(' ')}</div></div>
+    </div>`}
+  </section>
+
+  <section><h2>Historical Financial Trends</h2>
+    <div class="scroll"><table class="hist">
+      <thead><tr><th>₹ cr / ratio</th>${r.historyTable.periods.map(p=>`<th>${esc(p)}</th>`).join('')}</tr></thead>
+      <tbody>${r.historyTable.rows.map(row=>`<tr><td class="lbl">${esc(row.label)}${row.unit&&row.unit!=='₹cr'?` <span style="color:var(--muted);font-weight:400">(${esc(row.unit)})</span>`:''}</td>${row.values.map(v=>`<td>${v==null?'—':(row.unit==='₹cr'?fmtNum(v):fmtNum(v))}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table></div>
+  </section>
+
+  <section><h2>Final Investment Assessment · SWOT</h2>
+    <div class="swot">
+      <div class="q s"><h4>Strengths</h4><ul>${swotList(r.swot.strengths)}</ul></div>
+      <div class="q w"><h4>Weaknesses</h4><ul>${swotList(r.swot.weaknesses)}</ul></div>
+      <div class="q o"><h4>Opportunities</h4><ul>${swotList(r.swot.opportunities)}</ul></div>
+      <div class="q t"><h4>Threats</h4><ul>${swotList(r.swot.threats)}</ul></div>
+    </div>
+  </section>
+
+  <section><h2>Roadmap · Sections awaiting sourcing</h2>
+    <p class="take" style="color:var(--muted);margin-top:-4px">These are the parts of a full report that need data beyond the financial statements. We show them as honest gaps — never filled with guesses.</p>
+    <div class="road">
+      ${Object.values(r.gatedSections).map(gatedCard).join('')}
+    </div>
+  </section>
+
+  <footer>
+    <div><b>Methodology.</b> Every figure is computed from primary-source filings (BSE Ind-AS results &amp; XBRL). Figures marked <span class="badge reported">● Reported</span> are as filed; <span class="badge">◐ derived</span> are calculated by FinanceDigest; <span class="badge live">live price</span> is the current market quote. Missing data shows as "—" — we never estimate a reported figure or fabricate a gap.</div>
+    <div class="legend">
+      <span>${dot('good')} strong</span><span>${dot('ok')} adequate</span><span>${dot('bad')} weak</span><span>${dot('neutral')} neutral / contextual</span>
+    </div>
+    <div style="margin-top:8px">Generated ${esc(m.generatedAt)} · FinanceDigest research engine (proof-of-concept)</div>
+  </footer>`;
+  document.getElementById('app').innerHTML=app;
+}
+function swotList(arr){
+  if(!arr||!arr.length) return '<li class="gated">—</li>';
+  return arr.map(x=>typeof x==='string'?`<li>${esc(x)}</li>`:`<li class="gated">${esc(x.text)}</li>`).join('');
+}
+
+function renderSwitch(){
+  document.getElementById('switch').innerHTML=TICKERS.map(t=>`<button class="${t===current?'active':''}" data-t="${t}">${t}</button>`).join('');
+  document.querySelectorAll('.switch button').forEach(b=>b.onclick=()=>{current=b.dataset.t;history.replaceState(null,'','?ticker='+current);load();renderSwitch();});
+}
+async function load(){
+  document.getElementById('app').innerHTML='<div class="loading">Loading '+esc(current)+' research report…</div>';
+  try{
+    const res=await fetch('/api/report?ticker='+encodeURIComponent(current)+'&_='+Date.now(),{cache:'no-store'});
+    const data=await res.json();
+    if(data.error||!data.report){document.getElementById('app').innerHTML='<div class="loading">'+esc(data.error||'No report')+'</div>';return;}
+    render(data);
+  }catch(e){document.getElementById('app').innerHTML='<div class="loading">Failed to load: '+esc(e.message)+'</div>';}
+}
+renderSwitch();load();
+</script>
+</body>
+</html>
