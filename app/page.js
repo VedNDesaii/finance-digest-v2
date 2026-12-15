@@ -6,6 +6,7 @@ import DetailReader from '../components/DetailReader'
 import { useAuth, useVisitorTracking } from '../hooks/useAuth'
 import { registerPushNotification, touchLastSeen } from '../lib/pushNotifications'
 import { highlight } from '../lib/highlight'
+import { syncLiveProse } from '../lib/liveProse'
 
 // Index label → /api/chart symbol key, and a short descriptor for the modal header.
 const IX_KEY = { 'Sensex': 'sensex', 'Nifty 50': 'nifty', 'Bank Nifty': 'banknifty', 'S&P 500': 'sp500', 'Nasdaq': 'nasdaq', 'Dow Jones': 'dow' }
@@ -730,8 +731,10 @@ function MarketSummaryCard({ market, dark, isMobile }) {
   const sectors   = (d.sectors && d.sectors.length) ? d.sectors : FB.sectors
   const tiles     = d.tiles || FB.tiles
   const lead      = d.lead || d.headline || FB.lead
-  const brief     = d.brief || ''
-  const narrative = d.narrative || ''
+  // Rewrite any stale index figure the pipeline froze into the prose to the
+  // live feed, so it agrees with the index tiles below (other numbers untouched).
+  const brief     = syncLiveProse(d.brief || '', liveQ)
+  const narrative = syncLiveProse(d.narrative || '', liveQ)
   const watch     = d.watch || FB.watch
   const updatedAt = d.updated_at
     ? new Date(d.updated_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }) + ' IST'
@@ -1463,16 +1466,11 @@ function MarketsView({ isMobile }) {
   const liveBrief = liveParts.length
     ? liveParts.slice(0, -1).join(', ') + (liveParts.length > 1 ? ' and ' : '') + liveParts[liveParts.length - 1] + '.'
     : ''
-  const vPhrase = (indiaOpen ? ['are mixed', 'are higher', 'are lower'] : ['closed mixed', 'ended higher', 'ended lower'])[verdict === 'up' ? 1 : verdict === 'down' ? 2 : 0]
-  // Keep the pipeline's narrative colour, but drop its opening index sentence
-  // (which hard-codes the stale figure) and lead with the live numbers instead.
-  const narrativeLive = (() => {
-    const n = (ind.narrative || '').trim()
-    if (!n || !liveBrief) return n
-    const i = n.search(/\.\s+/)
-    const body = (i > 0 && /sensex|nifty/i.test(n.slice(0, i))) ? n.slice(i + 1).trim() : n
-    return `Indian indices ${vPhrase} — ${liveBrief} ${body}`
-  })()
+  // The pipeline bakes index figures into "why it moved" and the day-in-full
+  // prose; rewrite just those figures to the live feed so nothing contradicts
+  // the cards (sector %, FX, crude etc. are left exactly as written).
+  const whyLive = why.map(r => syncLiveProse(r, liveQ))
+  const narrativeLive = syncLiveProse(ind.narrative || '', liveQ)
 
   // Sector heatmap + sentiment (kept) — from the pipeline snapshot.
   const sectors = (ind.sectors) || []
@@ -1545,11 +1543,11 @@ function MarketsView({ isMobile }) {
         {watch && <div className="watch"><span className="w">Watch</span> {watch}</div>}
       </div>
 
-      {why.length > 0 && (
+      {whyLive.length > 0 && (
         <>
           <div className="fd2-eyebrow">Why it moved <span className="ln" /></div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '11px' }}>
-            {why.map((r, i) => (
+            {whyLive.map((r, i) => (
               <div key={i} style={{ display: 'flex', gap: '11px', alignItems: 'flex-start' }}>
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', fontWeight: 600, color: 'var(--accent)', flexShrink: 0, marginTop: '3px' }}>{i + 1}</span>
                 <p style={{ margin: 0, fontSize: '14.5px', lineHeight: 1.55, color: 'var(--text-primary)' }} dangerouslySetInnerHTML={{ __html: highlight(r) }} />
