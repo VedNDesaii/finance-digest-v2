@@ -6,6 +6,7 @@
 import { useEffect, useState, Fragment } from 'react'
 import { useParams } from 'next/navigation'
 import { PNL_FIELDS, BS_FIELDS, CF_FIELDS } from '../../../lib/research'
+import TradingViewChart from '../../../components/TradingViewChart'
 
 const money = (v) => (v == null ? '—' : Number(v).toLocaleString('en-IN', { maximumFractionDigits: 0 }))
 const signed = (v, d = 1) => (v == null ? '—' : (v >= 0 ? '+' : '') + v.toFixed(d))
@@ -108,6 +109,10 @@ export default function CompanyPage() {
   const latest = years[years.length - 1]
   const sc = analysis.scorecard, g = analysis.growth, val = analysis.valuation
   const up = price?.change >= 0
+  // TradingView symbol for the price chart. Indian *equities* only embed from
+  // BSE in TradingView's free widget (NSE equities return "symbol not available"),
+  // so use the BSE listing, keyed by the (shared) ticker.
+  const tvSym = (company?.nse_symbol || company?.bse_symbol) ? 'BSE:' + (company.nse_symbol || company.bse_symbol) : null
 
   const rowsFor = (fields, picker) => fields.filter(([k]) => years.some(y => picker(y) && picker(y)[k] != null))
   const pnlRows = rowsFor(PNL_FIELDS, y => y.pnl)
@@ -177,6 +182,20 @@ export default function CompanyPage() {
           </div>
         )}
       </div>
+
+      {/* price chart — TradingView */}
+      {tvSym && (
+        <div className="panel">
+          <div className="subh">Price chart <span className="unit">live · TradingView</span></div>
+          <div style={{ height: 360, width: '100%' }}>
+            <TradingViewChart symbol={tvSym} name={company?.name} />
+          </div>
+          <a href={`https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSym)}`} target="_blank" rel="noopener noreferrer"
+            style={{ display: 'block', textAlign: 'right', marginTop: 8, color: 'var(--accent)', textDecoration: 'none', fontFamily: 'var(--font-mono)', fontSize: 11 }}>
+            Open on TradingView ↗
+          </a>
+        </div>
+      )}
 
       {/* scorecard strip */}
       <div className="panel sccard">

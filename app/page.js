@@ -12,7 +12,7 @@ import { syncLiveProse } from '../lib/liveProse'
 const IX_KEY = { 'Sensex': 'sensex', 'Nifty 50': 'nifty', 'Bank Nifty': 'banknifty', 'S&P 500': 'sp500', 'Nasdaq': 'nasdaq', 'Dow Jones': 'dow' }
 const IX_TAG = { 'Sensex': 'BSE · 30 large-caps', 'Nifty 50': 'NSE · 50 large-caps', 'Bank Nifty': 'NSE · 12 banks', 'S&P 500': 'US · 500 large-caps', 'Nasdaq': 'US · tech-heavy', 'Dow Jones': 'US · 30 blue-chips' }
 // Index label → TradingView symbol for the tap-to-open chart.
-const TV_SYMBOL = { 'Sensex': 'BSE:SENSEX', 'Nifty 50': 'NSE:NIFTY', 'Bank Nifty': 'NSE:BANKNIFTY', 'S&P 500': 'TVC:SPX', 'Nasdaq': 'TVC:IXIC', 'Dow Jones': 'TVC:DJI' }
+const TV_SYMBOL = { 'Sensex': 'BSE:SENSEX', 'Nifty 50': 'NSE:NIFTY', 'Bank Nifty': 'NSE:BANKNIFTY', 'S&P 500': 'TVC:SPX', 'Nasdaq': 'NASDAQ:IXIC', 'Dow Jones': 'TVC:DJI' }
 
 // Yahoo's feed is reliable for the US indices but NOT for the Indian ones — its
 // BSE/NSE previous-close (and sometimes the Sensex price itself) is wrong, so
