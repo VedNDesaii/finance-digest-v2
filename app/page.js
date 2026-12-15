@@ -11,10 +11,19 @@ import { syncLiveProse } from '../lib/liveProse'
 // Index label → /api/chart symbol key, and a short descriptor for the modal header.
 const IX_KEY = { 'Sensex': 'sensex', 'Nifty 50': 'nifty', 'Bank Nifty': 'banknifty', 'S&P 500': 'sp500', 'Nasdaq': 'nasdaq', 'Dow Jones': 'dow' }
 const IX_TAG = { 'Sensex': 'BSE · 30 large-caps', 'Nifty 50': 'NSE · 50 large-caps', 'Bank Nifty': 'NSE · 12 banks', 'S&P 500': 'US · 500 large-caps', 'Nasdaq': 'US · tech-heavy', 'Dow Jones': 'US · 30 blue-chips' }
+// Index label → TradingView symbol for the tap-to-open chart.
+const TV_SYMBOL = { 'Sensex': 'BSE:SENSEX', 'Nifty 50': 'NSE:NIFTY', 'Bank Nifty': 'NSE:BANKNIFTY', 'S&P 500': 'TVC:SPX', 'Nasdaq': 'TVC:IXIC', 'Dow Jones': 'TVC:DJI' }
 
-// Live index quotes — same Yahoo source as the tap-to-open chart, so the strip
-// never shows a stale AI-pipeline snapshot. Polls /api/quotes every 30 s while
-// mounted and refreshes when the tab regains focus. Keyed by friendly key.
+// Yahoo's feed is reliable for the US indices but NOT for the Indian ones — its
+// BSE/NSE previous-close (and sometimes the Sensex price itself) is wrong, so
+// Sensex/Nifty/Bank Nifty come out disagreeing with TradingView. We therefore
+// overlay live Yahoo prices on the US indices only; Indian index numbers come
+// straight from the pipeline snapshot, which matches TradingView.
+const LIVE_OVERLAY_KEYS = new Set(['sp500', 'nasdaq', 'dow'])
+
+// Live index quotes — same Yahoo source as the tap-to-open chart. Polls
+// /api/quotes every 30 s while mounted and refreshes when the tab regains
+// focus. Keyed by friendly key.
 function useLiveQuotes(keys = ['nifty', 'sensex', 'banknifty', 'nasdaq', 'sp500']) {
   const [quotes, setQuotes] = useState(null)
   const [liveAt, setLiveAt] = useState(null)
@@ -39,7 +48,9 @@ function useLiveQuotes(keys = ['nifty', 'sensex', 'banknifty', 'nasdaq', 'sp500'
 // came from the AI snapshot, so value/pct/up reflect the real market. Falls back
 // to the snapshot fields when a live quote isn't available for that label.
 function liveIx(ix, quotes) {
-  const q = quotes && quotes[IX_KEY[ix.label]]
+  const key = IX_KEY[ix.label]
+  if (!LIVE_OVERLAY_KEYS.has(key)) return ix   // Indian indices: trust the snapshot
+  const q = quotes && quotes[key]
   if (!q) return ix
   return {
     ...ix,
@@ -57,6 +68,9 @@ const MyPortfolio = dynamic(() => import('../components/MyPortfolio'), {
   ssr: false,
   loading: () => null,
 })
+
+// TradingView chart modal — loaded on demand when an index is tapped.
+const TradingViewChartModal = dynamic(() => import('../components/TradingViewChartModal'), { ssr: false })
 
 // Market data — read the LIVE Supabase row first (updated by the pipeline with
 // no git push / deploy), and fall back to the committed static file if that
@@ -731,10 +745,10 @@ function MarketSummaryCard({ market, dark, isMobile }) {
   const sectors   = (d.sectors && d.sectors.length) ? d.sectors : FB.sectors
   const tiles     = d.tiles || FB.tiles
   const lead      = d.lead || d.headline || FB.lead
-  // Rewrite any stale index figure the pipeline froze into the prose to the
-  // live feed, so it agrees with the index tiles below (other numbers untouched).
-  const brief     = syncLiveProse(d.brief || '', liveQ)
-  const narrative = syncLiveProse(d.narrative || '', liveQ)
+  // Indian prose already matches the (authoritative) snapshot tiles; only the US
+  // card overlays live Yahoo, so only its prose is rewritten to agree with it.
+  const brief     = isIndia ? (d.brief || '') : syncLiveProse(d.brief || '', liveQ)
+  const narrative = isIndia ? (d.narrative || '') : syncLiveProse(d.narrative || '', liveQ)
   const watch     = d.watch || FB.watch
   const updatedAt = d.updated_at
     ? new Date(d.updated_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }) + ' IST'
@@ -1059,7 +1073,9 @@ function hiliteDek(text) {
 function TodayView({ articles, dark, isMobile, loading, prediction, handlePrediction, predictOpen, afterClose, weekend, predCorrect, rank, iqScore, rankIdx, onShowRanks }) {
   const [sel, setSel] = useState(null)
   const [j, setJ] = useState(null)
-  const { quotes: liveQ, liveAt } = useLiveQuotes()   // live index prices (Yahoo)
+  const [chartItem, setChartItem] = useState(null)   // tapped index → TradingView chart
+  const openChart = (label) => setChartItem({ name: label, tag: IX_TAG[label], symbol: TV_SYMBOL[label] })
+  const { quotes: liveQ, liveAt } = useLiveQuotes(['nasdaq', 'sp500', 'dow'])   // live US prices (Yahoo); Indian come from the snapshot
   useEffect(() => {
     let ok = true
     fetchMarketData().then(d => { if (ok && d) setJ(d) }).catch(() => {})
@@ -1098,8 +1114,9 @@ function TodayView({ articles, dark, isMobile, loading, prediction, handlePredic
       {indexStrip.length > 0 && (
         <div style={{ display: 'flex', overflowX: 'auto', borderTop: '1px solid var(--border-main)', borderBottom: '1px solid var(--border-main)', margin: '0 0 6px', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}>
           {indexStrip.map((ix, k) => (
-            <div key={k}
-              style={{ flex: '1 0 auto', minWidth: isMobile ? '116px' : '0', padding: '13px 16px', borderRight: k < indexStrip.length - 1 ? '1px solid var(--border-main)' : 'none' }}>
+            <div key={k} onClick={() => openChart(ix.label)} role="button" tabIndex={0}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openChart(ix.label) } }}
+              style={{ flex: '1 0 auto', minWidth: isMobile ? '116px' : '0', padding: '13px 16px', borderRight: k < indexStrip.length - 1 ? '1px solid var(--border-main)' : 'none', cursor: 'pointer' }}>
               <div style={{ fontFamily: mono, fontSize: '9.5px', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>{ix.label}</div>
               <div style={{ fontFamily: mono, fontWeight: 600, fontSize: '16px', marginTop: '3px', color: ix.up ? 'var(--up)' : 'var(--down)' }}>{ix.value}</div>
               <div style={{ fontFamily: mono, fontSize: '11px', marginTop: '1px', color: ix.up ? 'var(--up)' : 'var(--down)' }}>{ix.pct}</div>
@@ -1109,9 +1126,11 @@ function TodayView({ articles, dark, isMobile, loading, prediction, handlePredic
       )}
       <div style={{ fontFamily: mono, fontSize: '9.5px', letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-muted)', margin: '0 0 22px', display: 'flex', alignItems: 'center', gap: '6px' }}>
         {liveAt
-          ? <><span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--up)', display: 'inline-block', boxShadow: '0 0 0 3px var(--up-bg)' }} />Live prices · {new Date(liveAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' })} IST · Yahoo Finance</>
+          ? <><span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--up)', display: 'inline-block', boxShadow: '0 0 0 3px var(--up-bg)' }} />Prices · {new Date(liveAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' })} IST · US live (Yahoo) · India via NSE pipeline</>
           : (updatedAt ? <>Prices as of {updatedAt} · AI-assisted</> : null)}
       </div>
+
+      {chartItem && <TradingViewChartModal item={chartItem} onClose={() => setChartItem(null)} />}
 
       {/* Desktop: 2-column (main stories | sidebar heat+movers). Mobile: stacked. */}
       <div style={{ display: isMobile ? 'block' : 'grid', gridTemplateColumns: isMobile ? undefined : 'minmax(0,1.62fr) minmax(0,1fr)', gap: isMobile ? undefined : '44px', alignItems: 'start' }}>
@@ -1410,7 +1429,9 @@ function SentimentDonut({ score, label }) {
 
 function MarketsView({ isMobile }) {
   const [j, setJ] = useState(null)
-  const { quotes: liveQ } = useLiveQuotes(['nifty', 'sensex', 'banknifty', 'sp500', 'nasdaq', 'dow'])   // live index prices (Yahoo)
+  const [chartItem, setChartItem] = useState(null)   // tapped index → TradingView chart
+  const openChart = (label) => setChartItem({ name: label, tag: IX_TAG[label], symbol: TV_SYMBOL[label] })
+  const { quotes: liveQ } = useLiveQuotes(['sp500', 'nasdaq', 'dow'])   // live US index prices (Yahoo); Indian come from the snapshot
   useEffect(() => {
     let ok = true
     fetchMarketData().then(d => { if (ok && d) setJ(d) }).catch(() => {})
@@ -1428,8 +1449,16 @@ function MarketsView({ isMobile }) {
     { label: 'Nasdaq', key: 'nasdaq', region: 'us' },
     { label: 'Dow Jones', key: 'dow', region: 'us' },
   ]
+  const snapIx = Object.fromEntries(((ind.indices) || []).map(x => [x.label, x]))
   const live = def => {
-    const q = liveQ && liveQ[def.key]
+    if (def.region === 'in') {
+      // Indian indices: pipeline snapshot (matches TradingView). Yahoo's BSE/NSE
+      // feed is unreliable, so it is never used for these.
+      const s = snapIx[def.label]
+      const has = !!(s && s.value && s.value !== '—')
+      return { label: def.label, value: has ? s.value : '—', pct: has ? s.pct : '', up: has ? !!s.up : true, has }
+    }
+    const q = liveQ && liveQ[def.key]   // US indices: live Yahoo (reliable)
     return {
       label: def.label,
       value: q ? Math.round(q.price).toLocaleString('en-IN') : '—',
@@ -1466,11 +1495,10 @@ function MarketsView({ isMobile }) {
   const liveBrief = liveParts.length
     ? liveParts.slice(0, -1).join(', ') + (liveParts.length > 1 ? ' and ' : '') + liveParts[liveParts.length - 1] + '.'
     : ''
-  // The pipeline bakes index figures into "why it moved" and the day-in-full
-  // prose; rewrite just those figures to the live feed so nothing contradicts
-  // the cards (sector %, FX, crude etc. are left exactly as written).
-  const whyLive = why.map(r => syncLiveProse(r, liveQ))
-  const narrativeLive = syncLiveProse(ind.narrative || '', liveQ)
+  // Indian cards come from the same pipeline snapshot as this prose, so the two
+  // already agree — show the write-up as written (no live-feed rewrite needed).
+  const whyLive = why
+  const narrativeLive = ind.narrative || ''
 
   // Sector heatmap + sentiment (kept) — from the pipeline snapshot.
   const sectors = (ind.sectors) || []
@@ -1487,13 +1515,16 @@ function MarketsView({ isMobile }) {
       {/* Index level cards — numbers only, no fabricated chart, no tap-to-open */}
       <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3, 1fr)', gap: '12px', marginBottom: '16px' }}>
         {cards.map((m, i) => (
-          <div key={i} style={{ border: '1px solid var(--border-main)', borderRadius: '14px', padding: '14px 16px', background: 'var(--bg-card)' }}>
+          <div key={i} onClick={() => openChart(m.label)} role="button" tabIndex={0}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openChart(m.label) } }}
+            style={{ border: '1px solid var(--border-main)', borderRadius: '14px', padding: '14px 16px', background: 'var(--bg-card)', cursor: 'pointer' }}>
             <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9.5px', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>{m.label}</div>
             <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, fontSize: '26px', letterSpacing: '-0.01em', color: 'var(--head-ink)', marginTop: '5px' }}>{m.value}</div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: '4px' }}>
               <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12.5px', color: m.up ? 'var(--up)' : 'var(--down)' }}>{m.pct}</span>
               <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-faint)' }}>{indiaOpen ? 'intraday' : 'close'}</span>
             </div>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.04em', color: 'var(--accent)', marginTop: '9px' }}>Tap for chart →</div>
           </div>
         ))}
       </div>
@@ -1501,7 +1532,9 @@ function MarketsView({ isMobile }) {
       <div className="fd2-eyebrow">Indices <span className="ln" /></div>
       <div>
         {indices.map((m, i) => (
-          <div className="fd2-mrow" key={i}>
+          <div className="fd2-mrow" key={i} onClick={() => openChart(m.label)} role="button" tabIndex={0}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openChart(m.label) } }}
+            style={{ cursor: 'pointer' }}>
             <div className="nm">{m.label}</div>
             <div className="px"><div className="p">{m.value}</div><div className={'c ' + (m.up ? 'fd2-up' : 'fd2-dn')}>{m.pct}</div></div>
           </div>
@@ -1568,7 +1601,9 @@ function MarketsView({ isMobile }) {
         </>
       )}
 
-      <div className="fd2-disc">Index levels &amp; every figure in the summary — Yahoo Finance (real latest close, or live intraday while the market is open). Sector moves, sentiment &amp; the written context — NSE data via the pipeline.</div>
+      <div className="fd2-disc">Indian index levels &amp; the figures in this summary come from the market pipeline (NSE data, matching TradingView). US index levels are live from Yahoo Finance. Sector moves, sentiment &amp; the written context — the pipeline.</div>
+
+      {chartItem && <TradingViewChartModal item={chartItem} onClose={() => setChartItem(null)} />}
     </div>
   )
 }
