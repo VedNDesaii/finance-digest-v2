@@ -466,6 +466,71 @@ def generate_indian_summary(light: bool = False) -> dict:
         sym = spark_syms.get(idx["label"])
         if sym:
             idx["spark"] = fetch_intraday(sym)
+
+    # ── Reliable Indian index % via prior-day-close carry-forward ────────────
+    # Yahoo's Indian daily *closes* are unreliable (phantom prev-closes → wrong %s
+    # like Bank Nifty -6.47% / Sensex -1.26% vs the real -1.09%), but its latest
+    # *level* matches TradingView. So we never trust Yahoo's prev-close: we compute
+    # the day change against the PRIOR TRADING DAY's close, which we persist
+    # ourselves in .index_prevclose.json (chaining each day's reliable level).
+    # Net: level + % that match TradingView. If no clean baseline exists we publish
+    # the level with NO % (the site shows level + direction) rather than a Yahoo-
+    # derived number we can't stand behind.
+    # The baseline file is seeded with the verified 15–16 Dec closes; going forward
+    # it rolls automatically. To get exchange-exact %s even on the first run of a
+    # new source, this can later be swapped for NSE allIndices / BSE (reliable from
+    # a residential IP) — the carry-forward then just becomes the fallback.
+    import datetime as _dt
+    PCF = ".index_prevclose.json"
+    _UP, _DN = "▲", "▼"
+    def _num(v):
+        try: return float(str(v).replace(",", "").strip())
+        except Exception: return None
+    today_str = _dt.datetime.now().strftime("%Y-%m-%d")   # pipeline runs in IST
+    try:
+        try:
+            with open(PCF) as _f: _pc = json.load(_f) or {}
+        except Exception:
+            _pc = {}
+        curr_levels = {i["label"]: _num(i.get("value")) for i in indices if _num(i.get("value"))}
+        c = _pc.get("curr") or {}
+        if c.get("date") == today_str:                       # same day: baseline = prior day's close
+            baseline = (_pc.get("prev") or {}).get("levels") or {}
+            new_pc = {"prev": _pc.get("prev") or {}, "curr": {"date": today_str, "levels": curr_levels or c.get("levels", {})}}
+        elif c.get("levels"):                                # new day: yesterday's close becomes the baseline
+            baseline = c.get("levels") or {}
+            new_pc = {"prev": {"date": c.get("date"), "levels": c.get("levels")}, "curr": {"date": today_str, "levels": curr_levels}}
+        else:                                                # first run / no history
+            baseline = {}
+            new_pc = {"prev": _pc.get("prev") or {}, "curr": {"date": today_str, "levels": curr_levels}}
+        for i in indices:
+            curr = _num(i.get("value")); pc = baseline.get(i["label"]) if baseline else None
+            if curr is not None and pc and pc > 0:
+                chg = curr - pc; pctv = chg / pc * 100.0
+                i["change"] = f"{_UP if chg >= 0 else _DN} {abs(chg):,.0f}"
+                i["pct"]    = f"{'+' if chg >= 0 else ''}{pctv:.2f}%"
+                i["up"]     = bool(chg >= 0)
+            else:
+                i["change"] = ""; i["pct"] = ""              # safe: level + direction only, never a wrong %
+        try:
+            with open(PCF, "w") as _f: json.dump(new_pc, _f)
+        except Exception as _e:
+            print(f"  ⚠️  could not persist prev-close baseline: {_e}")
+    except Exception as _e:
+        print(f"  ⚠️  index carry-forward failed ({_e}); publishing level + direction only")
+        for i in indices:
+            i["change"] = ""; i["pct"] = ""
+    verdict = compute_verdict(indices)   # recompute from the corrected up/down
+    _dir = lambda x: "higher" if x.get("up", True) else "lower"
+    index_dir = ", ".join(f"{i['label']} {_dir(i)}" for i in indices)
+    # Feed the real (carry-forward) index %s when we have them; fall back to
+    # direction for any index we couldn't price. build_allowed() whitelists these
+    # pct/change, so the LLM may cite them and sanitize_numbers won't strip them.
+    def _ixbit(i):
+        p = i.get("pct")
+        return f"{i['label']} {p}" if p else f"{i['label']} {_dir(i)}"
+    index_live = ", ".join(_ixbit(i) for i in indices)
+
     # Market-sentiment breadth: share of sectors advancing.
     up_sec = sum(1 for x in sectors if x.get("pct", 0) >= 0)
     s_score = round(100 * up_sec / len(sectors)) if sectors else 50
@@ -483,7 +548,7 @@ def generate_indian_summary(light: bool = False) -> dict:
         # Skips the heavy narrative/tiles to stay fast + cheap — the full report is
         # written once by the end-of-day run.
         light_prompt = f"""Today is {today}. Intraday update — the Indian market is "{verdict}" so far.
-LIVE INDEX DATA: Sensex {s.get('pct')}, Nifty 50 {n.get('pct')}, Bank Nifty {b.get('pct')}.
+LIVE INDEX DATA (cite these EXACT index %s where a % is given — they match TradingView; any entry shown as "higher/lower" has no reliable % this run, so state its direction only and never invent a number): {index_live}.
 REAL SECTOR MOVES (reference, do NOT invent): {sector_txt}
 TOP STOCK MOVES (reference, do NOT invent): {movers_txt}
 
@@ -514,7 +579,7 @@ Return ONLY this JSON:
 
     prompt = f"""Today is {today}. The Indian market had an overall "{verdict}" day.
 
-LIVE INDEX DATA: Sensex {s.get('pct')}, Nifty 50 {n.get('pct')}, Bank Nifty {b.get('pct')}.
+LIVE INDEX DATA (cite these EXACT index %s where a % is given — they match TradingView; any entry shown as "higher/lower" has no reliable % this run, so state its direction only and never invent a number): {index_live}.
 REAL SECTOR MOVES (already computed — reference these, do NOT invent numbers): {sector_txt}
 COMMODITIES & CURRENCY (today, REAL — these are the ONLY oil/gold/rupee figures you may cite; they match the live on-site widgets): {cfx_txt}
 RECENT NEWS HEADLINES:
@@ -525,7 +590,7 @@ NUMBERS RULE — every price, level or % you write MUST come verbatim from a dat
 Write a market summary. Return ONLY this JSON:
 {{
   "lead": "<ONE short sentence, max 22 words: the day's verdict + the single biggest driver, plain English>",
-  "brief": "<1 sentence with the key index moves in words, e.g. 'Sensex rose 0.8% and Nifty 0.6% on ...'>",
+  "brief": "<1 sentence on the day's move — lead with the index %s from the LIVE INDEX DATA line when they are given (e.g. 'The Sensex fell 1.09% and the Nifty 0.90%, with Bank Nifty down 1.30%'), and/or name the sector drivers with their %s. Use ONLY figures from the data above; if an index shows no %, state its direction in words>",
   "why": ["<2 to 4 short cause→effect reasons the market moved TODAY. Each names a concrete driver AND its effect on the index, in that order, plain English. Ground every one in the data/news above; NEVER invent numbers. Only mention oil or the rupee if it is in the COMMODITIES & CURRENCY line, and then use that exact figure. e.g. 'A closing-auction recovery lifted the Sensex in the final hour', 'Banking gains offset weakness in IT'>"],
   "indexReasons": {{
     "Sensex":     {{"drivers": ["<2 short, plain-English reasons the SENSEX specifically moved today, EACH naming a real stock or sector and its % move from the data above>"]}},

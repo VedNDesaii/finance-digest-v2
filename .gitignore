@@ -46,3 +46,6 @@ __pycache__/
 
 # claude code session
 .claude/
+
+# market pipeline: prior-day index close baseline (runtime state)
+.index_prevclose.json

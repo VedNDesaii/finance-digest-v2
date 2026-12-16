@@ -1099,9 +1099,11 @@ function TodayView({ articles, dark, isMobile, loading, prediction, handlePredic
   // brand value), de-duplicated so the same event/company never repeats — the
   // same ranking + dedup rule used across the app. #1 leads; #2–5 fill the grid.
   const ranked = [...(articles || [])].sort((a, b) => importanceScore(b) - importanceScore(a))
-  const topFive = reviewDedup(ranked).slice(0, 5)
+  const deduped = reviewDedup(ranked)
+  const topFive = deduped.slice(0, 5)
   const top = topFive[0] || null
   const cards = topFive.slice(1, 5)
+  const rest = deduped.slice(5)   // everything after the top 5 → listed under "More news"
 
   const dateEyebrow = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase()
   const mono = 'var(--font-mono)'
@@ -1250,6 +1252,16 @@ function TodayView({ articles, dark, isMobile, loading, prediction, handlePredic
 
         </aside>{/* end sidebar */}
       </div>{/* end 2-col */}
+
+      {/* ── More news — every story beyond the top 5, newest-ranked ── */}
+      {rest.length > 0 && (
+        <div style={{ marginTop: isMobile ? '34px' : '48px', borderTop: '2px solid var(--head-ink)', paddingTop: '16px' }}>
+          <div className="fd2-eyebrow" style={{ marginBottom: '8px' }}>More news today <span className="ln" /></div>
+          <div style={{ maxWidth: isMobile ? '100%' : '820px' }}>
+            {rest.map((a, i) => <Fd2Story key={a.id || i} a={a} onOpen={setSel} />)}
+          </div>
+        </div>
+      )}
 
       <div className="fd2-disc" style={{ marginTop: '30px' }}>AI-assisted summaries, sourced from Mint, Economic Times, Business Standard, CNBC &amp; Reuters. Not investment advice.</div>
 
@@ -1429,75 +1441,48 @@ function SentimentDonut({ score, label }) {
 
 function MarketsView({ isMobile }) {
   const [j, setJ] = useState(null)
-  const [chartItem, setChartItem] = useState(null)   // tapped index → TradingView chart
-  const openChart = (label) => setChartItem({ name: label, tag: IX_TAG[label], symbol: TV_SYMBOL[label] })
-  const { quotes: liveQ } = useLiveQuotes(['sp500', 'nasdaq', 'dow'])   // live US index prices (Yahoo); Indian come from the snapshot
   useEffect(() => {
     let ok = true
     fetchMarketData().then(d => { if (ok && d) setJ(d) }).catch(() => {})
     return () => { ok = false }
   }, [])
   const ind = (j && j.indian) || {}
+  const usd = (j && j.us) || {}
 
-  // Index levels come straight from the live Yahoo feed (real latest close when the
-  // market is shut), so the numbers never depend on a stale pipeline snapshot.
-  const IDX = [
-    { label: 'Sensex', key: 'sensex', region: 'in' },
-    { label: 'Nifty 50', key: 'nifty', region: 'in' },
-    { label: 'Bank Nifty', key: 'banknifty', region: 'in' },
-    { label: 'S&P 500', key: 'sp500', region: 'us' },
-    { label: 'Nasdaq', key: 'nasdaq', region: 'us' },
-    { label: 'Dow Jones', key: 'dow', region: 'us' },
-  ]
-  const snapIx = Object.fromEntries(((ind.indices) || []).map(x => [x.label, x]))
-  const live = def => {
-    if (def.region === 'in') {
-      // Indian indices: pipeline snapshot (matches TradingView). Yahoo's BSE/NSE
-      // feed is unreliable, so it is never used for these.
-      const s = snapIx[def.label]
-      const has = !!(s && s.value && s.value !== '—')
-      return { label: def.label, value: has ? s.value : '—', pct: has ? s.pct : '', up: has ? !!s.up : true, has }
-    }
-    const q = liveQ && liveQ[def.key]   // US indices: live Yahoo (reliable)
-    return {
-      label: def.label,
-      value: q ? Math.round(q.price).toLocaleString('en-IN') : '—',
-      pct: q ? (q.pct >= 0 ? '+' : '') + q.pct.toFixed(2) + '%' : '',
-      up: q ? q.pct >= 0 : true,
-      has: !!q,
-    }
-  }
-  const cards = IDX.filter(d => d.region === 'in').map(live)   // Sensex / Nifty / Bank Nifty
-  const indices = IDX.map(live)                                 // all six
+  // Index LEVELS only, from the market pipeline (NSE data — the level matches
+  // TradingView). No live Yahoo polling, no tap-to-open chart, and no exact % —
+  // Yahoo's Indian previous-close is unreliable, so any % built off it never
+  // agreed with TradingView. The pipeline now sources the Indian indices from a
+  // reliable feed (NSE/BSE close), so the level + % + change are shown and match
+  // the exchange / TradingView. Still no live auto-refresh ticker and no charts.
+  const toLevel = x => ({
+    label: x.label,
+    value: (x.value && x.value !== 'N/A' && x.value !== '—') ? x.value : '—',
+    pct: (x.pct && x.pct !== 'N/A') ? x.pct : '',
+    change: (x.change && x.change !== 'N/A') ? x.change : '',
+    up: !!x.up,
+    has: !!(x.value && x.value !== 'N/A' && x.value !== '—'),
+  })
+  const inLevels = (ind.indices || []).map(toLevel)
+  const levels = [...inLevels, ...((usd.indices || []).map(toLevel))]
 
-  // Market open? (IST) — labels each level "intraday" vs "close".
+  // Market open? (IST) — labels the levels "intraday" vs "latest close".
   const nowIst = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }))
   const istMins = nowIst.getHours() * 60 + nowIst.getMinutes()
   const weekend = nowIst.getDay() === 0 || nowIst.getDay() === 6
   const indiaOpen = !weekend && istMins >= 555 && istMins <= 930
 
-  // Verdict derived from the REAL Indian index moves (not a stale snapshot).
-  const upCt = cards.filter(c => c.has && c.up).length
-  const haveCt = cards.filter(c => c.has).length
-  const verdict = haveCt === 0 ? 'mixed' : upCt === haveCt ? 'up' : upCt === 0 ? 'down' : 'mixed'
+  // Verdict: trust the pipeline's own call; fall back to the direction breadth
+  // of the Indian index levels.
+  const upCt = inLevels.filter(c => c.has && c.up).length
+  const haveCt = inLevels.filter(c => c.has).length
+  const verdict = ind.verdict || (haveCt === 0 ? 'mixed' : upCt === haveCt ? 'up' : upCt === 0 ? 'down' : 'mixed')
   const V = verdict === 'up' ? { c: 'up', a: '▲', l: 'Up day' }
     : verdict === 'down' ? { c: 'dn', a: '▼', l: 'Down day' }
     : { c: 'mixed', a: '◑', l: 'Mixed day' }
   const lead = ind.lead || ind.headline || ''
   const watch = ind.watch || ''
-  const why = Array.isArray(ind.why) ? ind.why : []
-
-  // Every index figure in the write-up is rebuilt from the LIVE feed, so the
-  // summary can never restate a stale snapshot number (the pipeline had a bad
-  // Sensex). moveWord: "+0.04%" -> "up 0.04%", "-0.30%" -> "down 0.30%".
-  const moveWord = (p) => !Number.isFinite(p) ? '' : Math.abs(p) < 0.005 ? 'flat' : p > 0 ? `up ${p.toFixed(2)}%` : `down ${Math.abs(p).toFixed(2)}%`
-  const liveParts = cards.filter(c => c.has).map(c => `${c.label} ${moveWord(parseFloat(c.pct))}`)
-  const liveBrief = liveParts.length
-    ? liveParts.slice(0, -1).join(', ') + (liveParts.length > 1 ? ' and ' : '') + liveParts[liveParts.length - 1] + '.'
-    : ''
-  // Indian cards come from the same pipeline snapshot as this prose, so the two
-  // already agree — show the write-up as written (no live-feed rewrite needed).
-  const whyLive = why
+  const whyLive = Array.isArray(ind.why) ? ind.why : []
   const narrativeLive = ind.narrative || ''
 
   // Sector heatmap + sentiment (kept) — from the pipeline snapshot.
@@ -1510,36 +1495,24 @@ function MarketsView({ isMobile }) {
 
   return (
     <div>
-      <div className="fd2-eyebrow" style={{ marginTop: '8px' }}>Market dashboard · latest close <span className="ln" /></div>
+      <div className="fd2-eyebrow" style={{ marginTop: '8px' }}>Market dashboard · {indiaOpen ? 'intraday' : 'latest close'} <span className="ln" /></div>
 
-      {/* Index level cards — numbers only, no fabricated chart, no tap-to-open */}
-      <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3, 1fr)', gap: '12px', marginBottom: '16px' }}>
-        {cards.map((m, i) => (
-          <div key={i} onClick={() => openChart(m.label)} role="button" tabIndex={0}
-            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openChart(m.label) } }}
-            style={{ border: '1px solid var(--border-main)', borderRadius: '14px', padding: '14px 16px', background: 'var(--bg-card)', cursor: 'pointer' }}>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9.5px', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>{m.label}</div>
-            <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, fontSize: '26px', letterSpacing: '-0.01em', color: 'var(--head-ink)', marginTop: '5px' }}>{m.value}</div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: '4px' }}>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12.5px', color: m.up ? 'var(--up)' : 'var(--down)' }}>{m.pct}</span>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-faint)' }}>{indiaOpen ? 'intraday' : 'close'}</span>
+      {/* Index levels — a static "where it closed" list: level + % + direction from
+          the pipeline's reliable close feed. No live auto-refresh ticker, no chart. */}
+      {levels.some(l => l.has) && (
+        <div style={{ border: '1px solid var(--border-main)', borderRadius: '14px', background: 'var(--bg-card)', padding: '2px 16px 0', marginBottom: '16px' }}>
+          {levels.filter(l => l.has).map((m, i, arr) => (
+            <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '11px 0', borderBottom: i < arr.length - 1 ? '1px solid var(--border-main)' : 'none' }}>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12.5px', letterSpacing: '0.02em', color: 'var(--text-secondary)' }}>{m.label}</span>
+              <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: '12px' }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, fontSize: '16px', color: 'var(--head-ink)' }}>{m.value}</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12.5px', minWidth: '58px', textAlign: 'right', color: m.up ? 'var(--up)' : 'var(--down)' }}>{m.pct ? `${m.up ? '▲' : '▼'} ${m.pct.replace(/[+-]/, '')}` : (m.up ? '▲' : '▼')}</span>
+              </span>
             </div>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.04em', color: 'var(--accent)', marginTop: '9px' }}>Tap for chart →</div>
-          </div>
-        ))}
-      </div>
-
-      <div className="fd2-eyebrow">Indices <span className="ln" /></div>
-      <div>
-        {indices.map((m, i) => (
-          <div className="fd2-mrow" key={i} onClick={() => openChart(m.label)} role="button" tabIndex={0}
-            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openChart(m.label) } }}
-            style={{ cursor: 'pointer' }}>
-            <div className="nm">{m.label}</div>
-            <div className="px"><div className="p">{m.value}</div><div className={'c ' + (m.up ? 'fd2-up' : 'fd2-dn')}>{m.pct}</div></div>
-          </div>
-        ))}
-      </div>
+          ))}
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.05em', textTransform: 'uppercase', color: 'var(--text-faint)', padding: '8px 0 10px' }}>{indiaOpen ? 'Intraday' : 'Latest close'} · NSE/BSE close via the market pipeline (matches TradingView)</div>
+        </div>
+      )}
 
       {sectors.length > 0 && (
         <>
@@ -1572,7 +1545,6 @@ function MarketsView({ isMobile }) {
       <div className="fd2-verdict">
         <span className={'fd2-vtag ' + V.c}>{V.a} {V.l}</span>
         <h2>{lead}</h2>
-        {liveBrief && <p>{liveBrief}</p>}
         {watch && <div className="watch"><span className="w">Watch</span> {watch}</div>}
       </div>
 
@@ -1601,9 +1573,7 @@ function MarketsView({ isMobile }) {
         </>
       )}
 
-      <div className="fd2-disc">Indian index levels &amp; the figures in this summary come from the market pipeline (NSE data, matching TradingView). US index levels are live from Yahoo Finance. Sector moves, sentiment &amp; the written context — the pipeline.</div>
-
-      {chartItem && <TradingViewChartModal item={chartItem} onClose={() => setChartItem(null)} />}
+      <div className="fd2-disc">Index levels &amp; changes come from the market pipeline&apos;s reliable close feed (NSE/BSE, matching TradingView) and show the {indiaOpen ? 'intraday level' : 'latest close'}. No live auto-refresh ticker and no price charts here. Sector moves, sentiment &amp; the written context come from the pipeline.</div>
     </div>
   )
 }
@@ -2237,49 +2207,10 @@ export default function Home() {
           data = fb.data
         }
 
-        const categoryLimits = {
-          'indian-markets': 3,
-          'us-markets': 2,
-          'global-economy': 2,
-          'macro-policy': 2,
-          'banking-finance': 2,
-          'investment-banking': 2,
-          'technology-it': 2,
-          'pharma-health': 2,
-          'auto-ev': 2,
-          'energy-oil': 2,
-          'metals-mining': 1,
-          'renewables': 1,
-          'real-estate': 1,
-          'infrastructure': 1,
-          'fmcg-consumer': 1,
-          'telecom-media': 1,
-          'crypto': 1,
-        }
-
-        const grouped = {}
-        ;(data || []).forEach(article => {
-          if (!article.category) return
-          if (!grouped[article.category]) grouped[article.category] = []
-          grouped[article.category].push(article)
-        })
-
-        let briefing = []
-        Object.entries(categoryLimits).forEach(([category, limit]) => {
-          if (grouped[category]) briefing.push(...grouped[category].slice(0, limit))
-        })
-
-        if (briefing.length < 25) {
-          const usedIds = new Set(briefing.map(a => a.id))
-          const remaining = (data || []).filter(article => !usedIds.has(article.id))
-          briefing.push(...remaining.slice(0, 25 - briefing.length))
-        }
-
-        briefing = briefing
-          .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
-          .slice(0, 25)
-
-        setArticles(briefing)
+        // Show the full day's feed on the home page. TodayView ranks by
+        // importance, features the top 5, and lists everything else (near-
+        // duplicate events collapsed) under "More news today".
+        setArticles(data || [])
 
       } else {
         // "Investment Banking" is a combined view: it also pulls in
