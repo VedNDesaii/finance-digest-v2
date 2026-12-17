@@ -1,5 +1,6 @@
 'use client'
 import { useState, useEffect, useRef } from 'react'
+import { sectorOf, sectorKB, baseSymbol, TAG, SECTOR_COLORS } from '../lib/sectors'
 
 const NEWS_TYPE_BADGE = {
   earnings:   { label: 'Earnings',   color: 'var(--accent)', bg: 'rgba(91,134,255,0.12)'  },
@@ -21,6 +22,235 @@ function fmtPct(p) {
   const n = parseFloat(p)
   if (isNaN(n)) return '—'
   return `${n >= 0 ? '+' : ''}${n.toFixed(2)}%`
+}
+
+function inr(n) { return '₹' + Math.round(n).toLocaleString('en-IN') }
+function pctTxt(p) { return `${p >= 0 ? '+' : '−'}${Math.abs(p).toFixed(1)}%` }
+// Keep acronym sectors upper-case (IT, FMCG); lower-case the rest for prose.
+function secLc(k) { return /^[A-Z0-9&]{2,}$/.test(k) ? k : k.toLowerCase() }
+
+// ── CSV parse — flexible broker export reader ──────────────────────────────────
+// Handles Zerodha / Groww / Angel One / Upstox headers; falls back to positional
+// (symbol, qty, avg). Strips ₹, commas and quotes; drops junk rows.
+export function parsePortfolioCSV(text) {
+  const lines = String(text || '').split(/\r?\n/).filter(l => l.trim())
+  if (!lines.length) return []
+  const rows = lines.map(l => l.split(',').map(c => c.trim().replace(/^"|"$/g, '')))
+  const head = rows[0].map(c => c.toLowerCase())
+  let si = -1, qi = -1, ai = -1
+  head.forEach((c, i) => {
+    if (si < 0 && /(symbol|tradingsymbol|instrument|stock|scrip|name)/.test(c)) si = i
+    if (qi < 0 && /(qty|quantity|shares|units|holding)/.test(c)) qi = i
+    if (ai < 0 && /(avg|average|buy|cost|price)/.test(c)) ai = i
+  })
+  let start
+  if (si >= 0 && qi >= 0 && ai >= 0) { start = 1 } else { si = 0; qi = 1; ai = 2; start = 0 }
+  const out = []
+  for (let r = start; r < rows.length; r++) {
+    const row = rows[r]
+    if (row.length < Math.max(si, qi, ai) + 1) continue
+    const s = (row[si] || '').toUpperCase().replace(/[^A-Z0-9 &.\-]/g, '').trim()
+    const q = parseFloat((row[qi] || '').replace(/[^0-9.\-]/g, ''))
+    const a = parseFloat((row[ai] || '').replace(/[^0-9.\-]/g, ''))
+    if (s && q > 0 && a > 0) out.push({ symbol: s, quantity: q, buyPrice: a })
+  }
+  return out
+}
+
+// Paste a holdings list copied from any broker app. One holding per line, in
+// SYMBOL · QTY · BUY-PRICE order; separators can be commas, tabs or spaces.
+// Extra trailing columns (LTP, P&L…) are ignored — we take the first two numbers.
+export function parseHoldingsText(text) {
+  const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean)
+  const out = []
+  for (const line of lines) {
+    const parts = line.replace(/[,\t|]+/g, ' ').split(/\s+/).filter(Boolean)
+    if (parts.length < 3) continue
+    const symIdx = parts.findIndex(p => /[A-Za-z]/.test(p))
+    if (symIdx < 0) continue
+    const symbol = parts[symIdx].toUpperCase().replace(/[^A-Z0-9&.\-]/g, '')
+    const nums = parts.slice(symIdx + 1)
+      .map(p => parseFloat(p.replace(/[^0-9.\-]/g, '')))
+      .filter(n => !isNaN(n) && n > 0)
+    if (!symbol || nums.length < 2) continue
+    out.push({ symbol, quantity: nums[0], buyPrice: nums[1] })
+  }
+  return out
+}
+
+// ── PortfolioBriefing — the sector-aware "your portfolio is the lens" engine ──
+// Computed live from holdings × live prices × the one-time sector knowledge base.
+function BriefCard({ title, children, accent }) {
+  return (
+    <div style={{
+      background: '#1e1a15',
+      border: `1px solid ${accent ? 'rgba(91,134,255,0.3)' : 'rgba(255,255,255,0.07)'}`,
+      borderRadius: '14px', padding: '16px 18px', marginBottom: '12px',
+    }}>
+      <p style={{ margin: '0 0 12px', fontSize: '10px', fontWeight: '700', letterSpacing: '0.09em', textTransform: 'uppercase', color: accent ? 'var(--accent)' : '#6b6055', fontFamily: 'sans-serif' }}>{title}</p>
+      {children}
+    </div>
+  )
+}
+
+function PortfolioBriefing({ stocks, priceData }) {
+  // Only holdings with a live price and a quantity contribute to the value view.
+  const held = stocks
+    .map(s => {
+      const pd = priceData?.[s.ticker]
+      const price = pd?.price
+      const qty = s.quantity
+      if (!price || !qty) return null
+      const value = price * qty
+      const cost = s.buyPrice ? s.buyPrice * qty : null
+      const pnl = cost != null ? value - cost : null
+      const day = pd?.changePct != null ? parseFloat(pd.changePct) : null
+      // Prefer the live Yahoo-derived sector; fall back to the static map, then Other.
+      const sector = pd?.sector || sectorOf(s.ticker)
+      return { ...s, price, qty, value, cost, pnl, day, sector, base: baseSymbol(s.ticker) }
+    })
+    .filter(Boolean)
+
+  if (held.length === 0) return null
+
+  const totalVal = held.reduce((a, h) => a + h.value, 0)
+  const withCost = held.filter(h => h.cost != null)
+  const totalCost = withCost.reduce((a, h) => a + h.cost, 0)
+  const totalPnl = withCost.reduce((a, h) => a + h.pnl, 0)
+  const pnlPct = totalCost > 0 ? (totalPnl / totalCost) * 100 : null
+
+  // group by sector
+  const secMap = {}
+  held.forEach(h => {
+    if (!secMap[h.sector]) secMap[h.sector] = { val: 0, names: [], dayNum: 0, dayDen: 0 }
+    const g = secMap[h.sector]
+    g.val += h.value
+    g.names.push(h.base)
+    if (h.day != null) { g.dayNum += h.day * h.value; g.dayDen += h.value } // value-weighted live move
+  })
+  const sectors = Object.keys(secMap).map(k => ({
+    k, val: secMap[k].val, pct: (secMap[k].val / totalVal) * 100,
+    names: secMap[k].names, day: secMap[k].dayDen > 0 ? secMap[k].dayNum / secMap[k].dayDen : null,
+  })).sort((a, b) => b.val - a.val)
+
+  const color = {}
+  sectors.forEach((s, i) => { color[s.k] = SECTOR_COLORS[i % SECTOR_COLORS.length] })
+  const top = sectors[0]
+  const topNames = top.names.slice(0, 2).join(', ')
+
+  // tilt headline + narrative
+  let tilt, narr
+  // "a" vs "an" — for acronyms, go by the spoken first letter (FMCG → "an eff…", IT → "an").
+  const article = (w) => {
+    if (/^[A-Z0-9&]{2,}$/.test(w)) return 'AEFHILMNORSX'.includes(w[0]) ? 'an' : 'a'
+    return /^[aeiou]/i.test(w) ? 'an' : 'a'
+  }
+  if (top.pct >= 50) {
+    tilt = `You're ${article(top.k)} ${top.k}-tilted investor`
+    narr = <><b>{top.pct >= 66 ? 'Two-thirds' : 'More than half'} of your money is in {top.k}</b> ({topNames}){sectors[1] ? <>, with {secLc(sectors[1].k)} ({sectors[1].names[0]}) next</> : ''}. So <b>{top.k} sentiment drives your day-to-day swings</b>.</>
+  } else if (top.pct >= 35) {
+    tilt = `${top.k}-heavy, but spread out`
+    narr = <>Your biggest bet is <b>{top.k} at {Math.round(top.pct)}%</b> ({topNames}){sectors[1] ? <>, balanced by {secLc(sectors[1].k)} ({Math.round(sectors[1].pct)}%)</> : ''}. No single sector fully controls your returns.</>
+  } else {
+    tilt = 'A diversified portfolio'
+    narr = <>Your money is spread across <b>{sectors.length} sectors</b>, led by {top.k} at {Math.round(top.pct)}%. That cushions you from any one sector's bad day.</>
+  }
+
+  const S = {
+    row: { display: 'grid', gridTemplateColumns: '84px 1fr auto', gap: '2px 10px', alignItems: 'start', padding: '9px 0', borderTop: '1px solid rgba(255,255,255,0.05)' },
+    nm: { fontSize: '13px', fontWeight: 600, color: '#fff', fontFamily: 'sans-serif' },
+    ds: { fontSize: '12px', lineHeight: 1.42, color: '#9a8e7e', fontFamily: 'sans-serif' },
+    pc: { fontFamily: 'sans-serif', fontSize: '12.5px', fontWeight: 600, textAlign: 'right' },
+  }
+
+  return (
+    <div style={{ marginBottom: '20px' }}>
+      {/* Explained */}
+      <BriefCard title="Your portfolio, explained" accent>
+        <p style={{ margin: '0 0 10px', fontFamily: "'Georgia',serif", fontSize: '19px', fontWeight: 700, color: '#fff', letterSpacing: '-0.01em' }}>{tilt}</p>
+        <div style={{ height: '10px', borderRadius: '5px', overflow: 'hidden', display: 'flex', marginBottom: '9px' }}>
+          {sectors.map(s => <div key={s.k} style={{ width: `${s.pct}%`, background: color[s.k], height: '100%' }} />)}
+        </div>
+        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', fontFamily: 'sans-serif', fontSize: '11px', color: '#9a8e7e', marginBottom: '12px' }}>
+          {sectors.map(s => (
+            <span key={s.k}><span style={{ display: 'inline-block', width: '8px', height: '8px', borderRadius: '2px', marginRight: '5px', background: color[s.k], verticalAlign: 'middle' }} /><b style={{ color: '#e8ddd0' }}>{s.k} {Math.round(s.pct)}%</b></span>
+          ))}
+        </div>
+        <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.55, color: '#e8ddd0', fontFamily: 'sans-serif' }}>{narr}</p>
+      </BriefCard>
+
+      {/* Sector pulse — live, value-weighted move of YOUR holdings per sector */}
+      <BriefCard title="Sector pulse · your holdings today">
+        {sectors.map((s, i) => {
+          const kb = sectorKB(s.k)
+          const mine = s.k === top.k ? ' Your biggest exposure.' : ''
+          return (
+            <div key={s.k} style={{ ...S.row, ...(i === 0 ? { borderTop: 'none', paddingTop: 0 } : {}) }}>
+              <span style={S.nm}>{s.k}</span>
+              <span style={S.ds}>{kb.blurb}{mine}</span>
+              <span style={{ ...S.pc, color: s.day == null ? '#6b6055' : s.day >= 0 ? 'var(--up)' : 'var(--down)' }}>{s.day == null ? '—' : pctTxt(s.day)}</span>
+            </div>
+          )
+        })}
+      </BriefCard>
+
+      {/* Ripple effects — how market drivers reach your top sectors */}
+      <BriefCard title="Ripple effects · how it reaches you">
+        {sectors.slice(0, 3).flatMap(s => {
+          const kb = sectorKB(s.k)
+          const hold = secMap[s.k].names.slice(0, 2).join('·')
+          return kb.ripple.map((ch, j) => (
+            <div key={s.k + j} style={{ padding: '9px 0', borderTop: (j === 0 && s.k === sectors[0].k) ? 'none' : '1px solid rgba(255,255,255,0.05)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '5px', marginBottom: '6px' }}>
+                <span style={pill('#2a241d', '#e8ddd0')}>{ch.f}</span>
+                <span style={{ color: '#6b6055', fontSize: '12px' }}>→</span>
+                <span style={ch.dir === 'up' ? pill('var(--up-bg)', 'var(--up)') : pill('var(--down-bg)', 'var(--down)')}>{s.k}</span>
+                <span style={{ color: '#6b6055', fontSize: '12px' }}>→</span>
+                <span style={pill('rgba(91,134,255,0.14)', 'var(--accent)')}>{hold}</span>
+              </div>
+              <p style={{ margin: 0, fontSize: '12px', lineHeight: 1.45, color: '#9a8e7e', fontFamily: 'sans-serif' }}>{ch.ex}</p>
+            </div>
+          ))
+        })}
+      </BriefCard>
+
+      {/* What to look out for · and why */}
+      <BriefCard title="What to look out for · and why">
+        {sectors.map((s, si) => {
+          const kb = sectorKB(s.k)
+          return (
+            <div key={s.k} style={{ padding: '11px 0', borderTop: si === 0 ? 'none' : '1px solid rgba(255,255,255,0.05)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '8px' }}>
+                <span style={{ fontFamily: "'Georgia',serif", fontSize: '15px', fontWeight: 700, color: '#fff' }}>{s.k}</span>
+                <span style={{ fontFamily: 'sans-serif', fontSize: '10px', color: '#6b6055' }}>{Math.round(s.pct)}% · {secMap[s.k].names.slice(0, 2).join(', ')}</span>
+              </div>
+              {kb.watch.map((it, j) => {
+                const t = TAG[it.t] || TAG.watch
+                return (
+                  <div key={j} style={{ padding: '8px 0' }}>
+                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '5px' }}>
+                      <span style={{ fontFamily: 'sans-serif', fontSize: '9px', fontWeight: 700, letterSpacing: '0.04em', padding: '3px 7px', borderRadius: '6px', color: t.color, background: t.bg, flexShrink: 0 }}>{t.label}</span>
+                      <span style={{ fontSize: '13px', fontWeight: 600, color: '#e8ddd0', fontFamily: 'sans-serif', lineHeight: 1.25 }}>{it.h}</span>
+                    </div>
+                    <p style={{ margin: 0, fontSize: '12px', lineHeight: 1.5, color: '#9a8e7e', fontFamily: 'sans-serif', borderLeft: '2px solid rgba(255,255,255,0.08)', paddingLeft: '10px' }}><b style={{ color: '#c9bfb0' }}>Why:</b> {it.w}</p>
+                    {it.c && <p style={{ margin: '5px 0 0', fontFamily: 'sans-serif', fontSize: '10.5px', color: 'var(--accent)', paddingLeft: '12px' }}>{it.c}</p>}
+                  </div>
+                )
+              })}
+            </div>
+          )
+        })}
+        {sectorKB(top.k).learn && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '9px', background: 'rgba(91,134,255,0.08)', border: '1px solid rgba(91,134,255,0.25)', borderRadius: '10px', padding: '11px', marginTop: '10px', fontSize: '12.5px', color: '#e8ddd0', fontFamily: 'sans-serif' }}>
+            <span>📘</span><span>New to these sectors? <b>{sectorKB(top.k).learn}</b></span><span style={{ marginLeft: 'auto', color: 'var(--accent)', fontWeight: 700 }}>→</span>
+          </div>
+        )}
+      </BriefCard>
+    </div>
+  )
+}
+function pill(bg, color) {
+  return { fontFamily: 'sans-serif', fontSize: '10.5px', fontWeight: 600, padding: '4px 8px', borderRadius: '6px', whiteSpace: 'nowrap', background: bg, color }
 }
 
 // ── StockSearch ───────────────────────────────────────────────────────────────
@@ -143,12 +373,12 @@ function BuyDetailsForm({ stock, onConfirm, onSkip }) {
         Added <span style={{ color: 'var(--accent)' }}>{stock.ticker}</span>
       </p>
       <p style={{ margin: '0 0 16px', fontSize: '12px', color: '#6b6055', fontFamily: 'sans-serif' }}>
-        Add buy details to track your returns vs Nifty 50 (optional)
+        Add avg price & quantity to track your returns vs Nifty 50 (optional)
       </p>
       <div style={{ display: 'flex', gap: '10px', marginBottom: '12px' }}>
         <div style={{ flex: 1 }}>
           <label style={{ fontSize: '10px', fontWeight: '700', color: '#9a8e7e', fontFamily: 'sans-serif', letterSpacing: '0.08em', display: 'block', marginBottom: '6px' }}>
-            BUY PRICE ({currencySymbol})
+            AVG PRICE ({currencySymbol})
           </label>
           <input
             type="number" value={buyPrice}
@@ -216,7 +446,7 @@ function NiftyBanner({ stocks, priceData }) {
             Track your returns vs Nifty 50
           </p>
           <p style={{ margin: '2px 0 0', fontSize: '11px', color: '#6b6055', fontFamily: 'sans-serif' }}>
-            Add buy price & quantity to any stock to see how you compare
+            Add avg price & quantity to any stock to see how you compare
           </p>
         </div>
       </div>
@@ -275,7 +505,7 @@ function NiftyBanner({ stocks, priceData }) {
           </p>
           <p style={{ margin: '3px 0 0', fontSize: '12px', fontFamily: 'sans-serif',
             color: pnl >= 0 ? 'var(--up)' : 'var(--down)' }}>
-            {pnl >= 0 ? '+' : ''}{currency}{Math.abs(pnl).toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+            {pnl >= 0 ? '+' : '−'}{currency}{Math.abs(pnl).toLocaleString('en-IN', { maximumFractionDigits: 0 })}
           </p>
         </div>
       </div>
@@ -302,18 +532,26 @@ function NiftyBanner({ stocks, priceData }) {
       )}
 
       <p style={{ margin: '10px 0 0', fontSize: '10px', color: '#4a3f35', fontFamily: 'sans-serif', textAlign: 'center' }}>
-        {trackedStocks.length} of {stocks.length} stocks tracked · Based on overall returns since buy price
+        {trackedStocks.length} of {stocks.length} stocks tracked · Based on overall returns since avg price
       </p>
     </div>
   )
 }
 
 // ── StockCard ─────────────────────────────────────────────────────────────────
-function StockCard({ stock, onRemove, forceRefresh, priceData }) {
+function StockCard({ stock, onRemove, onEdit, forceRefresh, priceData }) {
   const [news, setNews]       = useState(null)
   const [loading, setLoading] = useState(false)
   const [expanded, setExpanded] = useState(false)
+  const [editing, setEditing] = useState(false)
+  const [eQty, setEQty]       = useState(stock.quantity ?? '')
+  const [eBuy, setEBuy]       = useState(stock.buyPrice ?? '')
   const fetchedAt = useRef(null)
+
+  function saveEdit() {
+    onEdit({ quantity: eQty ? parseFloat(eQty) : null, buyPrice: eBuy ? parseFloat(eBuy) : null })
+    setEditing(false)
+  }
 
   useEffect(() => { if (forceRefresh) fetchNews(true) }, [forceRefresh])
 
@@ -393,11 +631,31 @@ function StockCard({ stock, onRemove, forceRefresh, priceData }) {
           <button onClick={e => { e.stopPropagation(); fetchNews(true) }} style={{ background: 'none', border: 'none', color: '#9a8e7e', cursor: 'pointer', fontSize: '16px', lineHeight: 1, padding: 0 }}
             onMouseEnter={e => e.target.style.color = 'var(--accent)'}
             onMouseLeave={e => e.target.style.color = '#9a8e7e'}>↻</button>
+          <button onClick={e => { e.stopPropagation(); setEQty(stock.quantity ?? ''); setEBuy(stock.buyPrice ?? ''); setEditing(v => !v) }} style={{ background: 'none', border: 'none', color: editing ? 'var(--accent)' : '#9a8e7e', cursor: 'pointer', fontSize: '14px', lineHeight: 1, padding: 0 }}
+            onMouseEnter={e => e.target.style.color = 'var(--accent)'}
+            onMouseLeave={e => e.target.style.color = editing ? 'var(--accent)' : '#9a8e7e'}>✎</button>
           <button onClick={e => { e.stopPropagation(); onRemove() }} style={{ background: 'none', border: 'none', color: '#9a8e7e', cursor: 'pointer', fontSize: '18px', lineHeight: 1, padding: 0 }}
             onMouseEnter={e => e.target.style.color = '#f87171'}
             onMouseLeave={e => e.target.style.color = '#9a8e7e'}>×</button>
         </div>
       </div>
+
+      {editing && (
+        <div style={{ borderTop: '1px solid rgba(255,255,255,0.05)', padding: '14px 20px', display: 'flex', alignItems: 'flex-end', gap: '10px', flexWrap: 'wrap', animation: 'fadeIn 0.2s ease' }}>
+          <div>
+            <label style={{ fontSize: '9px', fontWeight: 700, color: '#9a8e7e', fontFamily: 'sans-serif', letterSpacing: '0.08em', display: 'block', marginBottom: '5px' }}>QUANTITY</label>
+            <input type="number" value={eQty} onChange={e => setEQty(e.target.value)} placeholder="e.g. 10"
+              style={{ width: '90px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', padding: '8px 10px', color: '#fff', fontFamily: 'sans-serif', fontSize: '13px', outline: 'none', boxSizing: 'border-box' }} />
+          </div>
+          <div>
+            <label style={{ fontSize: '9px', fontWeight: 700, color: '#9a8e7e', fontFamily: 'sans-serif', letterSpacing: '0.08em', display: 'block', marginBottom: '5px' }}>AVG PRICE ({(stock.exchange === 'NSE' || stock.exchange === 'BSE') ? '₹' : '$'})</label>
+            <input type="number" value={eBuy} onChange={e => setEBuy(e.target.value)} placeholder="e.g. 2450"
+              style={{ width: '110px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', padding: '8px 10px', color: '#fff', fontFamily: 'sans-serif', fontSize: '13px', outline: 'none', boxSizing: 'border-box' }} />
+          </div>
+          <button onClick={saveEdit} style={{ padding: '9px 16px', borderRadius: '8px', border: 'none', background: 'var(--accent)', color: '#fff', fontFamily: 'sans-serif', fontSize: '13px', fontWeight: 700, cursor: 'pointer' }}>Save</button>
+          <button onClick={() => setEditing(false)} style={{ padding: '9px 14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: 'transparent', color: '#9a8e7e', fontFamily: 'sans-serif', fontSize: '13px', cursor: 'pointer' }}>Cancel</button>
+        </div>
+      )}
 
       {expanded && (
         <div style={{ borderTop: '1px solid rgba(255,255,255,0.05)', padding: '18px 20px 20px', animation: 'fadeIn 0.2s ease' }}>
@@ -486,9 +744,52 @@ export default function MyPortfolio() {
     }
   }
 
+  const [csvMsg, setCsvMsg] = useState(null)
+  const [showPaste, setShowPaste] = useState(false)
+  const [pasteText, setPasteText] = useState('')
+  const fileRef = useRef(null)
+
   function saveStocks(updated) {
     setStocks(updated)
     localStorage.setItem('fd_portfolio', JSON.stringify(updated))
+  }
+
+  // Merge parsed rows ({symbol, quantity, buyPrice}) into holdings — update
+  // existing, add new. Symbols are assumed NSE (.NS), the common case in India.
+  function importRows(rows, sourceLabel) {
+    if (!rows.length) {
+      setCsvMsg({ ok: false, text: 'Couldn\'t read any holdings. Use SYMBOL, QTY, BUY-PRICE — one per line.' })
+      return
+    }
+    const byTicker = {}
+    stocks.forEach(s => { byTicker[s.ticker] = { ...s } })
+    rows.forEach(r => {
+      const ticker = r.symbol.includes('.') ? r.symbol : r.symbol + '.NS'
+      byTicker[ticker] = { ticker, name: r.symbol, exchange: 'NSE', buyPrice: r.buyPrice, quantity: r.quantity }
+    })
+    const merged = Object.values(byTicker)
+    saveStocks(merged)
+    fetchAllPrices(merged)
+    setCsvMsg({ ok: true, text: `Imported ${rows.length} holding${rows.length > 1 ? 's' : ''}${sourceLabel ? ' from ' + sourceLabel : ''}.` })
+  }
+
+  function handleCSV(file) {
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => {
+      let rows = []
+      try { rows = parsePortfolioCSV(String(reader.result || '')) } catch (e) { rows = [] }
+      importRows(rows, file.name)
+    }
+    reader.onerror = () => setCsvMsg({ ok: false, text: 'Could not read that file.' })
+    reader.readAsText(file)
+  }
+
+  function handlePaste() {
+    let rows = []
+    try { rows = parseHoldingsText(pasteText) } catch (e) { rows = [] }
+    importRows(rows, null)
+    if (rows.length) { setPasteText(''); setShowPaste(false) }
   }
 
   function handleSearchSelect(s) {
@@ -508,6 +809,17 @@ export default function MyPortfolio() {
   function removeStock(ticker) {
     saveStocks(stocks.filter(x => x.ticker !== ticker))
     setPriceData(prev => { const n = { ...prev }; delete n[ticker]; return n })
+  }
+
+  function editStock(ticker, patch) {
+    saveStocks(stocks.map(s => s.ticker === ticker ? { ...s, ...patch } : s))
+  }
+
+  function clearAll() {
+    if (!window.confirm('Remove all holdings from this device? This can\'t be undone.')) return
+    saveStocks([])
+    setPriceData({})
+    setCsvMsg(null)
   }
 
   async function refreshAll() {
@@ -543,6 +855,13 @@ export default function MyPortfolio() {
                 Refresh All
               </button>
             )}
+            {stocks.length > 0 && (
+              <button onClick={clearAll} style={{
+                background: 'rgba(248,113,113,0.1)', border: '1px solid rgba(248,113,113,0.25)',
+                borderRadius: '20px', padding: '5px 12px', cursor: 'pointer',
+                color: '#f87171', fontFamily: 'sans-serif', fontSize: '12px', fontWeight: '600',
+              }}>Clear all</button>
+            )}
             <span style={{ fontSize: '11px', color: '#6b6055', fontFamily: 'sans-serif', background: 'rgba(91,134,255,0.1)', padding: '3px 10px', borderRadius: '20px', border: '1px solid rgba(91,134,255,0.15)' }}>
               {stocks.length} {stocks.length === 1 ? 'stock' : 'stocks'}
             </span>
@@ -555,6 +874,58 @@ export default function MyPortfolio() {
 
       <div style={{ height: '1px', background: 'linear-gradient(90deg, var(--accent)44, transparent)', marginBottom: '20px' }} />
 
+      {/* CSV import */}
+      <div style={{ marginBottom: '16px' }}>
+        <input ref={fileRef} type="file" accept=".csv,text/csv" style={{ display: 'none' }}
+          onChange={e => { handleCSV(e.target.files?.[0]); e.target.value = '' }} />
+        <button onClick={() => fileRef.current?.click()} style={{
+          display: 'flex', alignItems: 'center', gap: '8px', width: '100%',
+          padding: '11px 16px', background: 'rgba(91,134,255,0.06)',
+          border: '1px dashed rgba(91,134,255,0.3)', borderRadius: '12px',
+          cursor: 'pointer', color: 'var(--accent)', fontFamily: 'sans-serif', fontSize: '13px', fontWeight: 600,
+        }}>
+          <span style={{ fontSize: '16px', lineHeight: 1 }}>⬆</span>
+          <span>Import holdings from a broker CSV</span>
+          <span style={{ marginLeft: 'auto', fontSize: '11px', color: '#6b6055', fontWeight: 400 }}>Zerodha · Groww · Angel · Upstox</span>
+        </button>
+        {/* Bulk paste — one step, works for any broker */}
+        <button onClick={() => setShowPaste(v => !v)} style={{
+          display: 'block', margin: '8px 2px 0', background: 'none', border: 'none',
+          color: 'var(--accent)', fontFamily: 'sans-serif', fontSize: '12px', fontWeight: 600, cursor: 'pointer', padding: 0,
+        }}>
+          {showPaste ? '✕ Cancel paste' : '⌨ …or paste a list of holdings'}
+        </button>
+        {showPaste && (
+          <div style={{ marginTop: '8px' }}>
+            <textarea value={pasteText} onChange={e => setPasteText(e.target.value)} rows={5}
+              placeholder={'Paste from your broker app — one per line:\nTCS 12 3490\nINFY 20 1820\nHDFCBANK, 25, 1600'}
+              style={{
+                width: '100%', boxSizing: 'border-box', background: 'rgba(255,255,255,0.04)',
+                border: '1px solid rgba(91,134,255,0.3)', borderRadius: '10px', padding: '10px 12px',
+                color: '#fff', fontFamily: 'monospace', fontSize: '13px', outline: 'none', resize: 'vertical',
+              }} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '8px' }}>
+              <button onClick={handlePaste} disabled={!pasteText.trim()} style={{
+                padding: '8px 16px', borderRadius: '8px', border: 'none',
+                background: pasteText.trim() ? 'var(--accent)' : 'rgba(91,134,255,0.3)',
+                color: '#fff', fontFamily: 'sans-serif', fontSize: '13px', fontWeight: 700,
+                cursor: pasteText.trim() ? 'pointer' : 'default',
+              }}>Add holdings</button>
+              <span style={{ fontSize: '10.5px', color: '#6b6055', fontFamily: 'sans-serif' }}>Order: symbol · quantity · avg price</span>
+            </div>
+          </div>
+        )}
+        {csvMsg && (
+          <p style={{ margin: '8px 2px 0', fontSize: '11.5px', fontFamily: 'sans-serif', color: csvMsg.ok ? 'var(--up)' : 'var(--down)' }}>{csvMsg.text}</p>
+        )}
+        <p style={{ margin: '6px 2px 0', fontSize: '10.5px', fontFamily: 'sans-serif', color: '#4a3f35' }}>
+          🔒 Stored only on your device — your holdings never leave your browser.
+        </p>
+      </div>
+
+      {/* Personalised briefing — your portfolio as the lens */}
+      <PortfolioBriefing stocks={stocks} priceData={priceData} />
+
       {/* Nifty comparison banner */}
       <NiftyBanner stocks={stocks} priceData={priceData} />
 
@@ -565,6 +936,7 @@ export default function MyPortfolio() {
             <StockCard
               key={s.ticker} stock={s}
               onRemove={() => removeStock(s.ticker)}
+              onEdit={(patch) => editStock(s.ticker, patch)}
               forceRefresh={refreshKey > 0 ? refreshKey : null}
               priceData={priceData}
             />

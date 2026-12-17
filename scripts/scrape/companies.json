@@ -1,0 +1,8 @@
+[
+  { "ticker": "INFY",       "name": "Infosys Ltd",            "bse_code": "500209", "nse_symbol": "INFY",       "isin": "INE009A01021", "sector": "IT" },
+  { "ticker": "TCS",        "name": "Tata Consultancy Services Ltd", "bse_code": "532540", "nse_symbol": "TCS", "isin": "INE467B01029", "sector": "IT" },
+  { "ticker": "RELIANCE",   "name": "Reliance Industries Ltd", "bse_code": "500325", "nse_symbol": "RELIANCE",  "isin": "INE002A01018", "sector": "Energy" },
+  { "ticker": "HDFCBANK",   "name": "HDFC Bank Ltd",           "bse_code": "500180", "nse_symbol": "HDFCBANK",  "isin": "INE040A01034", "sector": "Banking" },
+  { "ticker": "ICICIBANK",  "name": "ICICI Bank Ltd",          "bse_code": "532174", "nse_symbol": "ICICIBANK", "isin": "INE090A01021", "sector": "Banking" },
+  { "ticker": "HINDUNILVR", "name": "Hindustan Unilever Ltd",  "bse_code": "500696", "nse_symbol": "HINDUNILVR","isin": "INE030A01027", "sector": "FMCG" }
+]

@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinanceDigest — Intelligence (mock)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fcfbf7;--surface:#fff;--ink:#17150f;--sec:#55503f;--mut:#8c8674;--line:#e9e4d6;--gist:#f4f1e8;
+  --accent:#1b5e3f;--accent2:#c2410c;--up:#2a8a5c;--up-bg:#e6f3ec;--dn:#d4552e;--dn-bg:#fbe9e2;
+  --dark:#17150f;--dark-ink:#f3efe4;--dark-mut:#9c9684;
+  --fd:'Fraunces',serif;--fu:'Hanken Grotesk',sans-serif;--fm:'IBM Plex Mono',monospace;
+}
+[data-theme="dark"]{--paper:#13120d;--surface:#1c1a13;--ink:#f3efe4;--sec:#b8b2a0;--mut:#8c8674;--line:#2a2819;--gist:#211f16;--accent:#5fcf93;--accent2:#fb9b6f;--up:#5fcf93;--up-bg:rgba(95,207,147,.13);--dn:#fb9b6f;--dn-bg:rgba(251,155,111,.13);--dark:#0e0d09;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:#2b2922;font-family:var(--fu);-webkit-font-smoothing:antialiased;color:var(--ink);}
+svg{display:block;}
+button{font-family:inherit;cursor:pointer;}
+
+.ctl{position:sticky;top:0;z-index:200;background:rgba(20,19,14,.94);backdrop-filter:blur(12px);border-bottom:1px solid #35332a;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.ctl .cb{font-family:var(--fd);font-weight:700;color:#fff;font-size:15px;}.ctl .cb i{color:#5fcf93;font-style:normal;}
+.seg{display:flex;gap:3px;background:#262319;border:1px solid #39362b;border-radius:10px;padding:3px;}
+.seg button{font-family:var(--fm);font-size:11px;color:#b8b2a0;background:none;border:none;padding:6px 10px;border-radius:7px;}
+.seg button.on{background:#5fcf93;color:#14130d;font-weight:600;}
+.ctl .right{margin-left:auto;display:flex;gap:8px;}
+
+.banner{max-width:1180px;margin:14px auto 0;background:#2a2d1f;border:1px solid #444b2f;border-radius:10px;padding:9px 14px;font-family:var(--fm);font-size:10.5px;color:#cdd3b0;line-height:1.5;}
+.banner b{color:#e9eecb;}
+.canvas{container-type:inline-size;max-width:1180px;margin:14px auto 70px;background:var(--paper);border-radius:16px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.5);transition:max-width .35s;}
+.canvas.mobile{max-width:412px;}
+.view{display:none;}.view.show{display:block;}
+
+/* masthead */
+.hd{display:flex;align-items:center;gap:16px;padding:15px 24px;border-bottom:1px solid var(--line);background:var(--surface);}
+.hd .logo{font-family:var(--fd);font-weight:700;font-size:20px;}.hd .logo i{color:var(--accent);font-style:normal;}
+.hd .logo b{font-weight:500;color:var(--mut);font-size:12px;font-family:var(--fm);letter-spacing:.08em;text-transform:uppercase;margin-left:7px;}
+.hd nav{display:flex;gap:20px;margin-left:8px;}
+.hd nav a{font-size:13.5px;color:var(--sec);text-decoration:none;font-weight:500;}
+.hd nav a.act{color:var(--ink);font-weight:600;}
+.hd .tools{margin-left:auto;}
+.hd .ic{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);display:grid;place-items:center;color:var(--sec);}
+
+/* search + subnav */
+.subhd{padding:22px 24px 0;}
+.subhd h1{font-family:var(--fd);font-weight:700;font-size:30px;letter-spacing:-.02em;margin-bottom:4px;}
+.subhd .tl{color:var(--sec);font-size:14px;margin-bottom:16px;}
+.searchbar{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:12px 16px;margin-bottom:14px;}
+.searchbar .q{flex:1;font-size:14px;color:var(--mut);}.searchbar .kbd{font-family:var(--fm);font-size:10px;color:var(--mut);border:1px solid var(--line);border-radius:5px;padding:2px 6px;}
+.subnav{display:flex;gap:4px;border-bottom:1px solid var(--line);}
+.subnav button{font-size:13px;font-weight:600;color:var(--sec);background:none;border:none;padding:11px 15px;border-bottom:2px solid transparent;margin-bottom:-1px;}
+.subnav button.on{color:var(--accent);border-bottom-color:var(--accent);}
+.filters{display:flex;gap:8px;flex-wrap:wrap;padding:16px 24px 6px;}
+.filters .f{font-family:var(--fm);font-size:11px;color:var(--sec);background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:7px 13px;display:flex;gap:6px;align-items:center;}
+.filters .f.on{border-color:var(--accent);color:var(--accent);background:var(--up-bg);}
+.filters .f .cv{color:var(--mut);}
+
+.sect{padding:18px 24px;}
+.sh{display:flex;align-items:baseline;justify-content:space-between;font-family:var(--fm);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:13px;}
+.sh a{color:var(--accent);text-decoration:none;}
+
+/* company card grid */
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.ccard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:15px;transition:transform .16s,box-shadow .16s;}
+.ccard:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(23,21,15,.1);}
+.ccard .top{display:flex;align-items:center;gap:11px;margin-bottom:11px;}
+.logo-badge{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-family:var(--fd);font-weight:700;font-size:18px;color:#fff;flex-shrink:0;}
+.ccard .nm{font-family:var(--fd);font-size:17px;font-weight:600;line-height:1.1;}
+.ccard .sb{font-family:var(--fm);font-size:9.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-top:2px;}
+.ccard p{font-size:12.5px;color:var(--sec);line-height:1.45;margin-bottom:12px;}
+.ccard .row{display:flex;gap:8px;}
+.ccard .kv{flex:1;background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:7px 9px;}
+.ccard .kv .l{font-family:var(--fm);font-size:8px;color:var(--mut);text-transform:uppercase;}
+.ccard .kv .v{font-family:var(--fd);font-size:15px;font-weight:700;margin-top:1px;}
+.tagr{display:flex;gap:5px;margin-top:11px;flex-wrap:wrap;}
+.tag{font-family:var(--fm);font-size:9px;font-weight:500;padding:3px 8px;border-radius:12px;background:var(--gist);color:var(--sec);}
+.tag.g{background:var(--up-bg);color:var(--up);}.tag.o{background:var(--dn-bg);color:var(--accent2);}
+
+/* list rows (funding / investors) */
+.lrow{display:flex;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid var(--line);}
+.lrow:last-child{border:none;}
+.lrow .nm{font-family:var(--fd);font-size:15.5px;font-weight:600;}
+.lrow .mt{font-family:var(--fm);font-size:10px;color:var(--mut);margin-top:2px;}
+.lrow .amt{margin-left:auto;text-align:right;}
+.lrow .amt .a{font-family:var(--fd);font-size:17px;font-weight:700;color:var(--accent);}
+.lrow .amt .s{font-family:var(--fm);font-size:9px;color:var(--mut);}
+.stage{font-family:var(--fm);font-size:9px;font-weight:600;padding:3px 8px;border-radius:5px;background:var(--gist);color:var(--sec);text-transform:uppercase;}
+
+.twocol{display:grid;grid-template-columns:1.5fr 1fr;gap:22px;}
+
+/* provenance */
+.prov{font-family:var(--fm);font-size:8.5px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;padding:2px 6px;border-radius:4px;display:inline-flex;gap:4px;align-items:center;}
+.prov.rep{background:var(--up-bg);color:var(--up);}
+.prov.est{background:#f6ecd8;color:#b8791a;}
+[data-theme="dark"] .prov.est{background:rgba(184,121,26,.18);color:#e0b057;}
+.src{font-family:var(--fm);font-size:9px;color:var(--accent);text-decoration:none;}
+
+/* ════ COMPANY PROFILE ════ */
+.phero{display:flex;gap:18px;padding:24px;border-bottom:1px solid var(--line);align-items:flex-start;flex-wrap:wrap;}
+.phero .lg{width:72px;height:72px;border-radius:18px;display:grid;place-items:center;font-family:var(--fd);font-weight:700;font-size:30px;color:#fff;flex-shrink:0;}
+.phero .pid{flex:1;min-width:220px;}
+.phero .pid .nm{font-family:var(--fd);font-size:30px;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.badge{font-family:var(--fm);font-size:9.5px;font-weight:600;padding:3px 9px;border-radius:6px;text-transform:uppercase;letter-spacing:.04em;}
+.badge.listed{background:var(--up-bg);color:var(--up);}.badge.priv{background:var(--gist);color:var(--sec);}
+.phero .chips{display:flex;gap:7px;margin:10px 0;flex-wrap:wrap;}
+.phero .chips .c{font-family:var(--fm);font-size:10px;color:var(--sec);background:var(--gist);border-radius:14px;padding:4px 10px;}
+.phero p{font-size:14px;color:var(--sec);line-height:1.5;max-width:640px;}
+.phero .pmet{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
+.pmet .m{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:10px 14px;min-width:92px;}
+.pmet .m .l{font-family:var(--fm);font-size:8.5px;color:var(--mut);text-transform:uppercase;}
+.pmet .m .v{font-family:var(--fd);font-size:19px;font-weight:700;margin-top:2px;}
+.pmet .m .d{font-family:var(--fm);font-size:9px;margin-top:1px;}
+.watch{margin-left:auto;display:flex;flex-direction:column;gap:8px;}
+.watch .b1{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:10px 18px;font-weight:600;font-size:13px;}
+[data-theme="dark"] .watch .b1{color:#14130d;}
+.watch .b2{background:var(--surface);color:var(--sec);border:1px solid var(--line);border-radius:10px;padding:10px 18px;font-weight:600;font-size:13px;}
+
+.ptabs{display:flex;gap:2px;padding:0 24px;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:0;background:var(--paper);z-index:10;}
+.ptabs button{font-size:13px;font-weight:600;color:var(--sec);background:none;border:none;padding:14px 14px;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;}
+.ptabs button.on{color:var(--accent);border-bottom-color:var(--accent);}
+.ptab{display:none;padding:22px 24px;}.ptab.show{display:block;}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;}
+.panel .ph{font-family:var(--fm);font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin-bottom:13px;display:flex;justify-content:space-between;align-items:center;}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;}
+.facts .fr{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;}
+.facts .fr .k{color:var(--mut);}.facts .fr .v{font-weight:600;text-align:right;}
+.ov{font-size:14.5px;line-height:1.6;color:var(--sec);}
+.ov b{color:var(--ink);}
+
+.barchart{display:flex;align-items:flex-end;gap:12px;height:150px;padding-top:20px;}
+.barchart .bc{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;}
+.barchart .bc .bar{width:100%;max-width:46px;background:var(--accent);border-radius:6px 6px 0 0;position:relative;}
+.barchart .bc .bar .t{position:absolute;top:-17px;left:0;right:0;text-align:center;font-family:var(--fm);font-size:9.5px;font-weight:600;color:var(--ink);white-space:nowrap;}
+.barchart .bc .xl{font-family:var(--fm);font-size:9px;color:var(--mut);}
+.lininfo{display:flex;gap:18px;margin-bottom:6px;flex-wrap:wrap;}
+.lininfo .m .l{font-family:var(--fm);font-size:9px;color:var(--mut);text-transform:uppercase;}
+.lininfo .m .v{font-family:var(--fd);font-size:20px;font-weight:700;}
+
+/* timeline */
+.tl{padding-left:4px;}
+.tl .ti{position:relative;padding:0 0 18px 22px;border-left:2px solid var(--line);}
+.tl .ti:last-child{border-color:transparent;padding-bottom:0;}
+.tl .ti::before{content:"";position:absolute;left:-6px;top:3px;width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid var(--paper);}
+.tl .ti .dt{font-family:var(--fm);font-size:9.5px;color:var(--mut);}
+.tl .ti .ev{font-family:var(--fd);font-size:14.5px;font-weight:600;margin:2px 0 3px;}
+.tl .ti .ty{font-family:var(--fm);font-size:8.5px;font-weight:600;text-transform:uppercase;padding:1px 6px;border-radius:4px;background:var(--gist);color:var(--sec);}
+.tl .ti p{font-size:12.5px;color:var(--sec);line-height:1.45;margin-top:4px;}
+
+/* news list */
+.nrow{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);}
+.nrow:last-child{border:none;}
+.nrow .nd{font-family:var(--fm);font-size:9px;color:var(--mut);flex:0 0 58px;padding-top:2px;}
+.nrow .nt{font-family:var(--fd);font-size:14.5px;font-weight:600;line-height:1.25;}
+.nrow .ns{font-family:var(--fm);font-size:9.5px;color:var(--mut);margin-top:3px;}
+
+/* comparison table */
+.cmp{width:100%;border-collapse:collapse;font-size:13px;}
+.cmp th,.cmp td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);}
+.cmp th{font-family:var(--fm);font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:600;}
+.cmp td.co{font-weight:600;}
+.cmp tr.self{background:var(--up-bg);}
+.cmp .num{font-family:var(--fm);text-align:right;}
+
+/* investor portfolio */
+.pfgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;}
+.pf{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px;text-align:center;}
+.pf .lg{width:38px;height:38px;border-radius:10px;margin:0 auto 8px;display:grid;place-items:center;font-family:var(--fd);font-weight:700;color:#fff;font-size:16px;}
+.pf .nm{font-family:var(--fd);font-size:13.5px;font-weight:600;}
+.pf .st{font-family:var(--fm);font-size:9px;color:var(--mut);margin-top:2px;}
+
+/* industry */
+.ihero{padding:24px;border-bottom:1px solid var(--line);}
+.ihero .ic{font-size:30px;}
+.ihero h1{font-family:var(--fd);font-size:30px;font-weight:700;margin:6px 0 6px;}
+.ihero p{font-size:14px;color:var(--sec);line-height:1.55;max-width:680px;}
+.istats{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
+.istats .s{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:11px 15px;}
+.istats .s .l{font-family:var(--fm);font-size:8.5px;color:var(--mut);text-transform:uppercase;}
+.istats .s .v{font-family:var(--fd);font-size:20px;font-weight:700;margin-top:2px;}
+
+.foot{padding:22px 24px;text-align:center;border-top:1px solid var(--line);font-family:var(--fm);font-size:10px;color:var(--mut);line-height:1.7;}
+
+@container (max-width:800px){
+  .cgrid,.pfgrid{grid-template-columns:1fr 1fr;}
+  .twocol,.facts{grid-template-columns:1fr;}
+  .hd nav{display:none;}
+  .watch{margin-left:0;flex-direction:row;width:100%;}
+  .phero .pid{min-width:unset;}
+}
+@container (max-width:460px){
+  .cgrid,.pfgrid{grid-template-columns:1fr;}
+  .sect,.subhd,.phero,.ptab{padding-left:16px;padding-right:16px;}
+  .subhd h1,.phero .pid .nm,.ihero h1{font-size:24px;}
+}
+</style>
+</head>
+<body>
+
+<div class="ctl">
+  <div class="cb">Finance<i>Digest</i></div>
+  <div class="seg" id="vseg">
+    <button class="on" data-v="hub">Hub</button>
+    <button data-v="company">Company</button>
+    <button data-v="investor">Investor</button>
+    <button data-v="funding">Funding &amp; M&amp;A</button>
+    <button data-v="industry">Industry</button>
+  </div>
+  <div class="right">
+    <div class="seg" id="wseg"><button class="on" data-w="desktop">🖥</button><button data-w="mobile">📱</button></div>
+    <div class="seg" id="tseg"><button class="on" data-t="light">☀</button><button data-t="dark">🌙</button></div>
+  </div>
+</div>
+<div class="banner">⚠ <b>Illustrative sample data — design mock.</b> Every figure below is placeholder for layout only, not a real reported number. The live build pulls from filings, official sources &amp; the existing news pipeline, each point carrying a <b>Reported / Estimated</b> badge + source link (shown as design elements here).</div>
+
+<div class="canvas" id="canvas">
+
+  <!-- ░░░ HUB ░░░ -->
+  <div class="view show" id="view-hub">
+    <div class="hd"><div class="logo">Finance<i>Digest</i><b>Intelligence</b></div>
+      <nav><a>News</a><a>Markets</a><a class="act">Intelligence</a><a>Portfolio</a></nav>
+      <div class="tools"><div class="ic">👤</div></div>
+    </div>
+    <div class="subhd">
+      <h1>Intelligence</h1>
+      <div class="tl">Explore companies, investors, funding &amp; industries — connected to every story in the feed.</div>
+      <div class="searchbar"><span style="color:var(--mut)">⌕</span><span class="q">Search 2,400+ companies, investors, founders…</span><span class="kbd">⌘K</span></div>
+      <div class="subnav"><button class="on">Companies</button><button>Investors</button><button>Funding &amp; M&amp;A</button><button>Industries</button></div>
+    </div>
+    <div class="filters">
+      <span class="f on">Industry <span class="cv">All ▾</span></span>
+      <span class="f">Stage <span class="cv">All ▾</span></span>
+      <span class="f">Status <span class="cv">All ▾</span></span>
+      <span class="f">HQ <span class="cv">India ▾</span></span>
+      <span class="f">Sort <span class="cv">Trending ▾</span></span>
+    </div>
+
+    <div class="sect" style="padding-top:8px">
+      <div class="sh"><span>Trending companies · in the news this week</span><a>View all →</a></div>
+      <div class="cgrid">
+        <div class="ccard"><div class="top"><div class="logo-badge" style="background:#1b5e3f">A</div><div><div class="nm">Ather Energy</div><div class="sb">Electric Vehicles · Bengaluru</div></div></div><p>Electric two-wheeler maker building scooters and a fast-charging network across India.</p><div class="row"><div class="kv"><div class="l">Status</div><div class="v">Listed '25</div></div><div class="kv"><div class="l">Funding</div><div class="v">$1.3B</div></div></div><div class="tagr"><span class="tag g">▲ In 8 stories</span><span class="tag">EV</span><span class="tag">IPO</span></div></div>
+        <div class="ccard"><div class="top"><div class="logo-badge" style="background:#c2410c">Z</div><div><div class="nm">Zomato</div><div class="sb">Food-tech · Gurugram</div></div></div><p>Food delivery &amp; quick-commerce (Blinkit) platform; one of India's first listed consumer-internet firms.</p><div class="row"><div class="kv"><div class="l">Ticker</div><div class="v">ZOMATO</div></div><div class="kv"><div class="l">M-cap</div><div class="v">₹2.4L cr</div></div></div><div class="tagr"><span class="tag g">▲ In 12 stories</span><span class="tag">Q-comm</span></div></div>
+        <div class="ccard"><div class="top"><div class="logo-badge" style="background:#1e3a8a">R</div><div><div class="nm">Razorpay</div><div class="sb">Fintech · Bengaluru</div></div></div><p>Payments &amp; business-banking stack for online merchants; among India's larger fintech unicorns.</p><div class="row"><div class="kv"><div class="l">Status</div><div class="v">Private</div></div><div class="kv"><div class="l">Valuation</div><div class="v">$7.5B</div></div></div><div class="tagr"><span class="tag">Fintech</span><span class="tag">Unicorn</span></div></div>
+        <div class="ccard"><div class="top"><div class="logo-badge" style="background:#6d28d9">Z</div><div><div class="nm">Zepto</div><div class="sb">Quick-commerce · Mumbai</div></div></div><p>10-minute grocery delivery operator scaling dark-store density across metros.</p><div class="row"><div class="kv"><div class="l">Status</div><div class="v">Private</div></div><div class="kv"><div class="l">Valuation</div><div class="v">$5.0B</div></div></div><div class="tagr"><span class="tag o">● Raised Series G</span><span class="tag">Q-comm</span></div></div>
+        <div class="ccard"><div class="top"><div class="logo-badge" style="background:#0f766e">R</div><div><div class="nm">Reliance Ind.</div><div class="sb">Conglomerate · Mumbai</div></div></div><p>Energy, retail &amp; telecom (Jio) conglomerate — India's largest company by market value.</p><div class="row"><div class="kv"><div class="l">Ticker</div><div class="v">RELIANCE</div></div><div class="kv"><div class="l">M-cap</div><div class="v">₹19L cr</div></div></div><div class="tagr"><span class="tag g">▲ In 15 stories</span></div></div>
+        <div class="ccard"><div class="top"><div class="logo-badge" style="background:#b45309">P</div><div><div class="nm">Paytm</div><div class="sb">Fintech · Noida</div></div></div><p>Payments, lending-distribution &amp; merchant services; listed consumer-fintech platform.</p><div class="row"><div class="kv"><div class="l">Ticker</div><div class="v">PAYTM</div></div><div class="kv"><div class="l">M-cap</div><div class="v">₹62k cr</div></div></div><div class="tagr"><span class="tag">Fintech</span></div></div>
+      </div>
+    </div>
+
+    <div class="sect" style="padding-top:0">
+      <div class="twocol">
+        <div>
+          <div class="sh"><span>Latest funding rounds</span><a>All rounds →</a></div>
+          <div class="lrow"><div class="logo-badge" style="background:#6d28d9;width:36px;height:36px;font-size:15px">Z</div><div><div class="nm">Zepto</div><div class="mt">Lead: Lightspeed, Avenir · + 4 investors</div></div><div class="amt"><div class="a">$350M</div><div class="s"><span class="stage">Series G</span> · Nov 2026</div></div></div>
+          <div class="lrow"><div class="logo-badge" style="background:#1b5e3f;width:36px;height:36px;font-size:15px">P</div><div><div class="nm">PhysicsWallah</div><div class="mt">Lead: Hornbill · + 2 investors</div></div><div class="amt"><div class="a">$210M</div><div class="s"><span class="stage">Series C</span> · Oct 2026</div></div></div>
+          <div class="lrow"><div class="logo-badge" style="background:#c2410c;width:36px;height:36px;font-size:15px">L</div><div><div class="nm">Lenskart</div><div class="mt">Lead: Temasek, Fidelity</div></div><div class="amt"><div class="a">$200M</div><div class="s"><span class="stage">Pre-IPO</span> · Oct 2026</div></div></div>
+          <div class="lrow"><div class="logo-badge" style="background:#1e3a8a;width:36px;height:36px;font-size:15px">U</div><div><div class="nm">Ultrahuman</div><div class="mt">Lead: Blume Ventures</div></div><div class="amt"><div class="a">$35M</div><div class="s"><span class="stage">Series C</span> · Sep 2026</div></div></div>
+        </div>
+        <div>
+          <div class="sh"><span>Top investors · by activity</span><a>All investors →</a></div>
+          <div class="lrow"><div class="logo-badge" style="background:#111;width:36px;height:36px;font-size:13px">PX</div><div><div class="nm">Peak XV</div><div class="mt">VC · 40+ Indian unicorns</div></div><div class="amt"><div class="a">120</div><div class="s">portfolio cos</div></div></div>
+          <div class="lrow"><div class="logo-badge" style="background:#2563eb;width:36px;height:36px;font-size:13px">BL</div><div><div class="nm">Blume Ventures</div><div class="mt">Early-stage VC · Mumbai</div></div><div class="amt"><div class="a">85</div><div class="s">portfolio cos</div></div></div>
+          <div class="lrow"><div class="logo-badge" style="background:#7c3aed;width:36px;height:36px;font-size:13px">AC</div><div><div class="nm">Accel India</div><div class="mt">VC · seed to growth</div></div><div class="amt"><div class="a">95</div><div class="s">portfolio cos</div></div></div>
+          <div class="lrow"><div class="logo-badge" style="background:#ea580c;width:36px;height:36px;font-size:13px">TG</div><div><div class="nm">Tiger Global</div><div class="mt">Crossover · growth</div></div><div class="amt"><div class="a">70</div><div class="s">India bets</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sect" style="padding-top:0">
+      <div class="sh"><span>Browse by industry</span></div>
+      <div class="cgrid" style="grid-template-columns:repeat(4,1fr)">
+        <div class="ccard" style="padding:13px"><div class="nm" style="font-size:15px">⚡ Electric Vehicles</div><div class="sb" style="margin-top:4px">142 companies · $4.2B raised ’26</div></div>
+        <div class="ccard" style="padding:13px"><div class="nm" style="font-size:15px">💳 Fintech</div><div class="sb" style="margin-top:4px">310 companies · $6.1B raised ’26</div></div>
+        <div class="ccard" style="padding:13px"><div class="nm" style="font-size:15px">🛒 Quick-commerce</div><div class="sb" style="margin-top:4px">28 companies · $2.3B raised ’26</div></div>
+        <div class="ccard" style="padding:13px"><div class="nm" style="font-size:15px">🧬 Pharma &amp; Health</div><div class="sb" style="margin-top:4px">205 companies · $1.8B raised ’26</div></div>
+      </div>
+    </div>
+    <div class="foot">FINANCEDIGEST INTELLIGENCE · every record carries source + provenance · sample data shown</div>
+  </div>
+
+  <!-- ░░░ COMPANY PROFILE ░░░ -->
+  <div class="view" id="view-company">
+    <div class="hd"><div class="logo">Finance<i>Digest</i><b>Intelligence</b></div><nav><a>News</a><a>Markets</a><a class="act">Intelligence</a></nav><div class="tools"><div class="ic">👤</div></div></div>
+    <div class="phero">
+      <div class="lg" style="background:#1b5e3f">A</div>
+      <div class="pid">
+        <div class="nm">Ather Energy <span class="badge listed">● Listed · NSE: ATHER</span></div>
+        <div class="chips"><span class="c">Electric Vehicles</span><span class="c">Two-wheelers</span><span class="c">Founded 2013</span><span class="c">Bengaluru, India</span><span class="c">atherenergy.com ↗</span></div>
+        <p>Ather Energy designs and manufactures electric scooters and operates the Ather Grid fast-charging network. It sells premium connected two-wheelers directly and through experience centres across Indian cities.</p>
+        <div class="pmet">
+          <div class="m"><div class="l">Revenue (FY)</div><div class="v">₹1,790 cr</div><div class="d" style="color:var(--up)">▲ 41% YoY</div></div>
+          <div class="m"><div class="l">Net result</div><div class="v" style="color:var(--dn)">−₹1,060 cr</div><div class="d" style="color:var(--mut)">narrowing</div></div>
+          <div class="m"><div class="l">Total funding</div><div class="v">$1.3B</div><div class="d" style="color:var(--mut)">pre-IPO</div></div>
+          <div class="m"><div class="l">Employees</div><div class="v">~2,500</div><div class="d" style="color:var(--mut)">est.</div></div>
+        </div>
+      </div>
+      <div class="watch"><button class="b1">+ Track</button><button class="b2">↗ Share</button></div>
+    </div>
+    <div class="ptabs" id="ptabs">
+      <button class="on" data-p="ov">Overview</button>
+      <button data-p="fin">Financials</button>
+      <button data-p="fund">Funding</button>
+      <button data-p="inv">Investors</button>
+      <button data-p="ppl">Founders &amp; Leadership</button>
+      <button data-p="news">News &amp; Events</button>
+      <button data-p="cmp">Competitors</button>
+    </div>
+
+    <!-- Overview -->
+    <div class="ptab show" id="p-ov">
+      <div class="twocol">
+        <div>
+          <div class="panel"><div class="ph">Company overview</div><div class="ov"><p style="margin-bottom:10px">Ather Energy is an Indian <b>electric two-wheeler</b> manufacturer founded in 2013 by IIT-Madras graduates. Its product line centres on the <b>Ather 450</b> family of smart electric scooters, backed by a proprietary fast-charging network (<b>Ather Grid</b>).</p><p>The company sells directly to consumers, positions on performance and software, and competes with Ola Electric, TVS and Bajaj in India's fast-growing EV two-wheeler market. It listed publicly in 2025 after a decade as a venture-backed startup.</p></div></div>
+          <div class="panel"><div class="ph"><span>Key facts</span><span class="prov rep">● Reported</span></div>
+            <div class="facts">
+              <div class="fr"><span class="k">Headquarters</span><span class="v">Bengaluru, Karnataka</span></div>
+              <div class="fr"><span class="k">Founded</span><span class="v">2013</span></div>
+              <div class="fr"><span class="k">Industry</span><span class="v">Electric Vehicles</span></div>
+              <div class="fr"><span class="k">Status</span><span class="v">Public (listed 2025)</span></div>
+              <div class="fr"><span class="k">CEO</span><span class="v">Tarun Mehta</span></div>
+              <div class="fr"><span class="k">Exchange</span><span class="v">NSE / BSE</span></div>
+              <div class="fr"><span class="k">Employees</span><span class="v">~2,500 <span class="prov est">◐ Est</span></span></div>
+              <div class="fr"><span class="k">Website</span><span class="v src">atherenergy.com ↗</span></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel"><div class="ph">Latest developments</div>
+            <div class="tl">
+              <div class="ti"><div class="dt">2 days ago</div><div class="ev">Launches Rizta family variant</div><span class="ty">Product</span></div>
+              <div class="ti"><div class="dt">Nov 2026</div><div class="ev">Q2 revenue up 41% YoY</div><span class="ty">Results</span></div>
+              <div class="ti"><div class="dt">2025</div><div class="ev">IPO on NSE &amp; BSE</div><span class="ty">IPO</span></div>
+            </div>
+          </div>
+          <div class="panel"><div class="ph">Linked coverage · 8 stories</div>
+            <div class="nrow"><div class="nd">2d</div><div><div class="nt">Ather unveils new Rizta variant</div><div class="ns">Economic Times · Product</div></div></div>
+            <div class="nrow"><div class="nd">Nov</div><div><div class="nt">EV maker narrows losses in Q2</div><div class="ns">Mint · Results</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Financials -->
+    <div class="ptab" id="p-fin">
+      <div class="panel"><div class="ph"><span>Revenue · last 4 years (₹ cr)</span><span class="prov rep">● Reported · annual filings</span></div>
+        <div class="barchart">
+          <div class="bc"><div class="bar" style="height:40%"><span class="t">₹900</span></div><div class="xl">FY23</div></div>
+          <div class="bc"><div class="bar" style="height:56%"><span class="t">₹1,270</span></div><div class="xl">FY24</div></div>
+          <div class="bc"><div class="bar" style="height:79%"><span class="t">₹1,790</span></div><div class="xl">FY25</div></div>
+          <div class="bc"><div class="bar" style="height:100%;background:var(--accent2)"><span class="t">₹2,260e</span></div><div class="xl">FY26e</div></div>
+        </div>
+        <div style="font-family:var(--fm);font-size:9px;color:var(--mut);margin-top:12px">FY26e = estimate ◐ · prior years reported ● · Source: company annual reports, exchange filings</div>
+      </div>
+      <div class="twocol">
+        <div class="panel"><div class="ph">Income statement · FY25 <span class="prov rep">● Reported</span></div>
+          <div class="facts" style="grid-template-columns:1fr">
+            <div class="fr"><span class="k">Revenue</span><span class="v">₹1,790 cr</span></div>
+            <div class="fr"><span class="k">Gross margin</span><span class="v">18.4%</span></div>
+            <div class="fr"><span class="k">EBITDA</span><span class="v" style="color:var(--dn)">−₹720 cr</span></div>
+            <div class="fr"><span class="k">Net loss</span><span class="v" style="color:var(--dn)">−₹1,060 cr</span></div>
+            <div class="fr"><span class="k">Cash &amp; equiv.</span><span class="v">₹2,900 cr</span></div>
+          </div>
+        </div>
+        <div class="panel"><div class="ph">Key ratios <span class="prov est">◐ Derived</span></div>
+          <div class="facts" style="grid-template-columns:1fr">
+            <div class="fr"><span class="k">Rev. growth (3-yr CAGR)</span><span class="v" style="color:var(--up)">+41%</span></div>
+            <div class="fr"><span class="k">EBITDA margin</span><span class="v">−40%</span></div>
+            <div class="fr"><span class="k">Burn (annualised)</span><span class="v">~₹1,000 cr</span></div>
+            <div class="fr"><span class="k">Runway</span><span class="v">~3 yrs</span></div>
+          </div>
+          <div style="font-family:var(--fm);font-size:9px;color:var(--mut);margin-top:10px">Derived from reported figures — not company-stated.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Funding -->
+    <div class="ptab" id="p-fund">
+      <div class="panel"><div class="ph"><span>Funding history · $1.3B total across 9 rounds</span><span class="prov rep">● Reported</span></div>
+        <div class="tl">
+          <div class="ti"><div class="dt">2024</div><div class="ev">Pre-IPO round · $71M</div><span class="ty">Pre-IPO</span><p>Led by NIIF &amp; existing backers ahead of the public listing.</p></div>
+          <div class="ti"><div class="dt">2023</div><div class="ev">Series E · $108M</div><span class="ty">Series E</span><p>Hero MotoCorp &amp; GIC — valuation reported near $740M.</p></div>
+          <div class="ti"><div class="dt">2021</div><div class="ev">Series D · $137M</div><span class="ty">Series D</span><p>Sachin Bansal &amp; Hero MotoCorp participation.</p></div>
+          <div class="ti"><div class="dt">2018</div><div class="ev">Series C · $51M</div><span class="ty">Series C</span><p>Tiger Global &amp; Sachin Bansal.</p></div>
+          <div class="ti"><div class="dt">2013</div><div class="ev">Company founded</div><span class="ty">Founded</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Investors -->
+    <div class="ptab" id="p-inv">
+      <div class="panel"><div class="ph">Investors · 11 disclosed</div>
+        <div class="pfgrid">
+          <div class="pf"><div class="lg" style="background:#dc2626">H</div><div class="nm">Hero MotoCorp</div><div class="st">Strategic · Lead</div></div>
+          <div class="pf"><div class="lg" style="background:#ea580c">TG</div><div class="nm">Tiger Global</div><div class="st">Growth</div></div>
+          <div class="pf"><div class="lg" style="background:#0f766e">GIC</div><div class="nm">GIC</div><div class="st">Sovereign</div></div>
+          <div class="pf"><div class="lg" style="background:#1e3a8a">SB</div><div class="nm">Sachin Bansal</div><div class="st">Angel</div></div>
+          <div class="pf"><div class="lg" style="background:#6d28d9">NI</div><div class="nm">NIIF</div><div class="st">Institutional</div></div>
+          <div class="pf"><div class="lg" style="background:#b45309">IF</div><div class="nm">InnoVen</div><div class="st">Venture debt</div></div>
+        </div>
+        <div style="font-family:var(--fm);font-size:9.5px;color:var(--mut);margin-top:14px">↔ Click any investor to open its profile and full portfolio — the database is connected both ways.</div>
+      </div>
+    </div>
+
+    <!-- People -->
+    <div class="ptab" id="p-ppl">
+      <div class="panel"><div class="ph">Founders &amp; leadership <span class="prov rep">● Reported · official</span></div>
+        <div class="pfgrid" style="grid-template-columns:repeat(3,1fr)">
+          <div class="pf" style="text-align:left"><div class="lg" style="background:#1b5e3f;margin:0 0 8px">TM</div><div class="nm">Tarun Mehta</div><div class="st">Co-founder &amp; CEO</div></div>
+          <div class="pf" style="text-align:left"><div class="lg" style="background:#c2410c;margin:0 0 8px">SJ</div><div class="nm">Swapnil Jain</div><div class="st">Co-founder &amp; CTO</div></div>
+          <div class="pf" style="text-align:left"><div class="lg" style="background:#1e3a8a;margin:0 0 8px">—</div><div class="nm">CFO</div><div class="st">Finance leadership</div></div>
+        </div>
+        <div style="font-family:var(--fm);font-size:9px;color:var(--mut);margin-top:12px">Only verified, officially-disclosed roles are shown. No biographies or qualifications are inferred.</div>
+      </div>
+    </div>
+
+    <!-- News -->
+    <div class="ptab" id="p-news">
+      <div class="panel"><div class="ph">News &amp; events · auto-linked from the feed</div>
+        <div class="nrow"><div class="nd">2d</div><div><div class="nt">Ather unveils new Rizta family variant</div><div class="ns">Economic Times · tagged: Product launch · ● source linked</div></div></div>
+        <div class="nrow"><div class="nd">Nov 20</div><div><div class="nt">EV maker narrows Q2 losses as revenue climbs 41%</div><div class="ns">Mint · tagged: Results · ● source linked</div></div></div>
+        <div class="nrow"><div class="nd">Nov 2</div><div><div class="nt">Ather expands Grid fast-charging to 50 new cities</div><div class="ns">Moneycontrol · tagged: Expansion</div></div></div>
+        <div class="nrow"><div class="nd">Oct 14</div><div><div class="nt">Hero MotoCorp raises stake in Ather</div><div class="ns">Business Standard · tagged: Investor · ↔ linked to Hero profile</div></div></div>
+      </div>
+    </div>
+
+    <!-- Competitors -->
+    <div class="ptab" id="p-cmp">
+      <div class="panel"><div class="ph">Competitor comparison · EV two-wheelers <span class="prov est">◐ Mixed sources</span></div>
+        <table class="cmp">
+          <tr><th>Company</th><th class="num">Revenue (FY)</th><th class="num">Growth</th><th>Status</th><th class="num">Funding</th></tr>
+          <tr class="self"><td class="co">Ather Energy</td><td class="num">₹1,790 cr</td><td class="num" style="color:var(--up)">+41%</td><td>Listed</td><td class="num">$1.3B</td></tr>
+          <tr><td class="co">Ola Electric</td><td class="num">₹5,010 cr</td><td class="num" style="color:var(--up)">+22%</td><td>Listed</td><td class="num">$3.8B</td></tr>
+          <tr><td class="co">TVS (iQube)</td><td class="num">—</td><td class="num">—</td><td>Div. of TVS</td><td class="num">—</td></tr>
+          <tr><td class="co">Bajaj (Chetak)</td><td class="num">—</td><td class="num">—</td><td>Div. of Bajaj</td><td class="num">—</td></tr>
+        </table>
+        <div style="font-family:var(--fm);font-size:9px;color:var(--mut);margin-top:10px">“—” = not separately disclosed. Figures never invented; blanks shown honestly.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ░░░ INVESTOR ░░░ -->
+  <div class="view" id="view-investor">
+    <div class="hd"><div class="logo">Finance<i>Digest</i><b>Intelligence</b></div><nav><a>News</a><a>Markets</a><a class="act">Intelligence</a></nav><div class="tools"><div class="ic">👤</div></div></div>
+    <div class="phero">
+      <div class="lg" style="background:#111">PX</div>
+      <div class="pid">
+        <div class="nm">Peak XV Partners <span class="badge priv">Venture Capital</span></div>
+        <div class="chips"><span class="c">Early → Growth</span><span class="c">Bengaluru &amp; Bengaluru</span><span class="c">Fintech · SaaS · Consumer</span><span class="c">Est. 2006 (fmr. Sequoia India)</span></div>
+        <p>One of India &amp; SEA's largest venture firms, backing companies from seed to pre-IPO across fintech, SaaS, consumer and deep-tech. Formerly Sequoia Capital India &amp; SEA.</p>
+        <div class="pmet">
+          <div class="m"><div class="l">Portfolio</div><div class="v">120</div></div>
+          <div class="m"><div class="l">Unicorns</div><div class="v">40+</div></div>
+          <div class="m"><div class="l">Rounds ’26</div><div class="v">18</div></div>
+          <div class="m"><div class="l">Focus</div><div class="v">Multi-stage</div></div>
+        </div>
+      </div>
+      <div class="watch"><button class="b1">+ Track</button></div>
+    </div>
+    <div class="sect">
+      <div class="sh"><span>Portfolio · 120 companies</span><a>Filter by stage / industry →</a></div>
+      <div class="pfgrid">
+        <div class="pf"><div class="lg" style="background:#c2410c">Z</div><div class="nm">Zomato</div><div class="st">Food-tech · exited</div></div>
+        <div class="pf"><div class="lg" style="background:#1e3a8a">R</div><div class="nm">Razorpay</div><div class="st">Fintech · Series F</div></div>
+        <div class="pf"><div class="lg" style="background:#6d28d9">C</div><div class="nm">Cred</div><div class="st">Fintech · growth</div></div>
+        <div class="pf"><div class="lg" style="background:#0f766e">M</div><div class="nm">Mamaearth</div><div class="st">Consumer · listed</div></div>
+        <div class="pf"><div class="lg" style="background:#b45309">G</div><div class="nm">Groww</div><div class="st">Fintech · growth</div></div>
+        <div class="pf"><div class="lg" style="background:#7c3aed">P</div><div class="nm">Pine Labs</div><div class="st">Fintech · pre-IPO</div></div>
+        <div class="pf"><div class="lg" style="background:#dc2626">U</div><div class="nm">Unacademy</div><div class="st">Edtech · Series H</div></div>
+        <div class="pf"><div class="lg" style="background:#16a34a">P</div><div class="nm">Porter</div><div class="st">Logistics · Series F</div></div>
+      </div>
+    </div>
+    <div class="sect" style="padding-top:0">
+      <div class="sh"><span>Recent rounds participated</span></div>
+      <div class="lrow"><div class="logo-badge" style="background:#1e3a8a;width:36px;height:36px;font-size:15px">R</div><div><div class="nm">Razorpay</div><div class="mt">Series F · co-investor</div></div><div class="amt"><div class="a">$160M</div><div class="s">2024</div></div></div>
+      <div class="lrow"><div class="logo-badge" style="background:#b45309;width:36px;height:36px;font-size:15px">G</div><div><div class="nm">Groww</div><div class="mt">Growth · lead</div></div><div class="amt"><div class="a">$251M</div><div class="s">2023</div></div></div>
+    </div>
+  </div>
+
+  <!-- ░░░ FUNDING & M&A ░░░ -->
+  <div class="view" id="view-funding">
+    <div class="hd"><div class="logo">Finance<i>Digest</i><b>Intelligence</b></div><nav><a>News</a><a>Markets</a><a class="act">Intelligence</a></nav><div class="tools"><div class="ic">👤</div></div></div>
+    <div class="subhd"><h1>Funding &amp; M&amp;A</h1><div class="tl">Every disclosed round and deal — auto-captured from the news pipeline, linked to companies &amp; investors.</div>
+      <div class="subnav"><button class="on">Funding rounds</button><button>Acquisitions</button><button>IPOs</button></div>
+    </div>
+    <div class="filters"><span class="f on">Stage <span class="cv">All ▾</span></span><span class="f">Industry <span class="cv">All ▾</span></span><span class="f">Amount <span class="cv">Any ▾</span></span><span class="f">Date <span class="cv">90 days ▾</span></span></div>
+    <div class="sect" style="padding-top:8px">
+      <div class="lrow"><div class="logo-badge" style="background:#6d28d9">Z</div><div><div class="nm">Zepto · <span style="font-weight:400;color:var(--sec)">Quick-commerce</span></div><div class="mt">Lead: Lightspeed, Avenir · Nexus, StepStone · ● source: ET</div></div><div class="amt"><div class="a">$350M</div><div class="s"><span class="stage">Series G</span> · Nov 2026</div></div></div>
+      <div class="lrow"><div class="logo-badge" style="background:#1b5e3f">P</div><div><div class="nm">PhysicsWallah · <span style="font-weight:400;color:var(--sec)">Edtech</span></div><div class="mt">Lead: Hornbill · Lightspeed, GSV · ● source: Mint</div></div><div class="amt"><div class="a">$210M</div><div class="s"><span class="stage">Series C</span> · Oct 2026</div></div></div>
+      <div class="lrow"><div class="logo-badge" style="background:#c2410c">L</div><div><div class="nm">Lenskart · <span style="font-weight:400;color:var(--sec)">Consumer</span></div><div class="mt">Lead: Temasek, Fidelity · ● source: Moneycontrol</div></div><div class="amt"><div class="a">$200M</div><div class="s"><span class="stage">Pre-IPO</span> · Oct 2026</div></div></div>
+      <div class="lrow"><div class="logo-badge" style="background:#1e3a8a">U</div><div><div class="nm">Ultrahuman · <span style="font-weight:400;color:var(--sec)">Health-tech</span></div><div class="mt">Lead: Blume Ventures · Nexus · ● source: YourStory</div></div><div class="amt"><div class="a">$35M</div><div class="s"><span class="stage">Series C</span> · Sep 2026</div></div></div>
+      <div class="lrow"><div class="logo-badge" style="background:#0f766e">N</div><div><div class="nm">Ninjacart · <span style="font-weight:400;color:var(--sec)">Agri-tech</span></div><div class="mt">Lead: Flipkart · ● source: Inc42</div></div><div class="amt"><div class="a">$25M</div><div class="s"><span class="stage">Series D</span> · Sep 2026</div></div></div>
+    </div>
+    <div class="sect" style="padding-top:0">
+      <div class="sh"><span>Recent acquisitions</span></div>
+      <div class="panel" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        <div style="text-align:center"><div class="logo-badge" style="background:#0f766e;margin:0 auto 6px">R</div><div class="nm" style="font-family:var(--fd);font-size:14px">Reliance Retail</div><div class="st" style="font-family:var(--fm);font-size:9px;color:var(--mut)">Acquirer</div></div>
+        <div style="text-align:center;flex:0 0 auto"><div style="font-family:var(--fd);font-size:17px;font-weight:700;color:var(--accent)">₹7,000 cr</div><div style="font-size:18px;color:var(--accent)">→</div><div style="font-family:var(--fm);font-size:9px;color:var(--mut)">all-cash · 2026</div></div>
+        <div style="text-align:center"><div class="logo-badge" style="background:#2563eb;margin:0 auto 6px">B</div><div class="nm" style="font-family:var(--fd);font-size:14px">Bisleri</div><div class="st" style="font-family:var(--fm);font-size:9px;color:var(--mut)">Target</div></div>
+        <div style="margin-left:auto;font-family:var(--fm);font-size:9px;color:var(--mut);max-width:150px">● Illustrative · each deal links to both company profiles + the source story</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ░░░ INDUSTRY ░░░ -->
+  <div class="view" id="view-industry">
+    <div class="hd"><div class="logo">Finance<i>Digest</i><b>Intelligence</b></div><nav><a>News</a><a>Markets</a><a class="act">Intelligence</a></nav><div class="tools"><div class="ic">👤</div></div></div>
+    <div class="ihero">
+      <div class="ic">⚡</div>
+      <h1>Electric Vehicles</h1>
+      <p>India's EV industry spans two-wheelers, passenger cars, commercial vehicles, batteries and charging. Two-wheelers lead adoption, with policy support (FAME, PLI) and falling battery costs driving growth.</p>
+      <div class="istats">
+        <div class="s"><div class="l">Companies tracked</div><div class="v">142</div></div>
+        <div class="s"><div class="l">Raised in ’26</div><div class="v">$4.2B</div></div>
+        <div class="s"><div class="l">Listed players</div><div class="v">6</div></div>
+        <div class="s"><div class="l">Unicorns</div><div class="v">4</div></div>
+        <div class="s"><div class="l">Sector today</div><div class="v" style="color:var(--up)">+0.2%</div></div>
+      </div>
+    </div>
+    <div class="sect">
+      <div class="twocol">
+        <div>
+          <div class="sh"><span>Major companies</span></div>
+          <div class="lrow"><div class="logo-badge" style="background:#1b5e3f;width:36px;height:36px;font-size:15px">A</div><div><div class="nm">Ather Energy</div><div class="mt">Two-wheelers · Listed</div></div><div class="amt"><div class="a">₹1,790cr</div><div class="s">FY rev</div></div></div>
+          <div class="lrow"><div class="logo-badge" style="background:#111;width:36px;height:36px;font-size:15px">O</div><div><div class="nm">Ola Electric</div><div class="mt">Two-wheelers · Listed</div></div><div class="amt"><div class="a">₹5,010cr</div><div class="s">FY rev</div></div></div>
+          <div class="lrow"><div class="logo-badge" style="background:#dc2626;width:36px;height:36px;font-size:15px">T</div><div><div class="nm">Tata Motors EV</div><div class="mt">Passenger cars · Div.</div></div><div class="amt"><div class="a">#1</div><div class="s">e-car share</div></div></div>
+          <div class="sh" style="margin-top:20px"><span>Emerging companies</span></div>
+          <div class="lrow"><div class="logo-badge" style="background:#6d28d9;width:36px;height:36px;font-size:15px">R</div><div><div class="nm">River Mobility</div><div class="mt">Series B · scooters</div></div><div class="amt"><div class="a">$40M</div><div class="s">raised</div></div></div>
+          <div class="lrow"><div class="logo-badge" style="background:#0f766e;width:36px;height:36px;font-size:15px">E</div><div><div class="nm">Euler Motors</div><div class="mt">Series C · 3-wheelers</div></div><div class="amt"><div class="a">$60M</div><div class="s">raised</div></div></div>
+        </div>
+        <div>
+          <div class="panel"><div class="ph">Funding activity · last 8 quarters ($M)</div>
+            <div class="barchart" style="height:120px">
+              <div class="bc"><div class="bar" style="height:40%"></div><div class="xl">Q1</div></div>
+              <div class="bc"><div class="bar" style="height:55%"></div><div class="xl">Q2</div></div>
+              <div class="bc"><div class="bar" style="height:48%"></div><div class="xl">Q3</div></div>
+              <div class="bc"><div class="bar" style="height:70%"></div><div class="xl">Q4</div></div>
+              <div class="bc"><div class="bar" style="height:85%"></div><div class="xl">Q1</div></div>
+              <div class="bc"><div class="bar" style="height:62%"></div><div class="xl">Q2</div></div>
+              <div class="bc"><div class="bar" style="height:92%"></div><div class="xl">Q3</div></div>
+              <div class="bc"><div class="bar" style="height:100%;background:var(--accent2)"></div><div class="xl">Q4</div></div>
+            </div>
+          </div>
+          <div class="panel"><div class="ph">Latest industry news</div>
+            <div class="nrow"><div class="nd">1d</div><div><div class="nt">EV two-wheeler sales hit monthly record</div><div class="ns">Mint · ● linked to 6 companies</div></div></div>
+            <div class="nrow"><div class="nd">3d</div><div><div class="nt">Government extends FAME subsidy window</div><div class="ns">ET · Policy · ● linked to sector</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const $=s=>document.querySelector(s);
+  document.querySelectorAll('#vseg button').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('#vseg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('show'));
+    $('#view-'+b.dataset.v).classList.add('show');window.scrollTo({top:0,behavior:'smooth'});
+  });
+  document.querySelectorAll('#wseg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#wseg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#canvas').classList.toggle('mobile',b.dataset.w==='mobile');});
+  document.querySelectorAll('#tseg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tseg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.documentElement.setAttribute('data-theme',b.dataset.t);});
+  document.querySelectorAll('#ptabs button').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('#ptabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+    document.querySelectorAll('.ptab').forEach(p=>p.classList.remove('show'));$('#p-'+b.dataset.p).classList.add('show');
+  });
+</script>
+</body>
+</html>

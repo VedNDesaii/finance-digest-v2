@@ -6,19 +6,24 @@ import DetailReader from '../components/DetailReader'
 import { useAuth, useVisitorTracking } from '../hooks/useAuth'
 import { registerPushNotification, touchLastSeen } from '../lib/pushNotifications'
 import { highlight } from '../lib/highlight'
-
-// Tap-to-open live chart + the gold/FX strip. Browser-only (lightweight-charts),
-// so load them client-side.
-const IndexChartModal = dynamic(() => import('../components/IndexChartModal'), { ssr: false })
-const GoldFxStrip = dynamic(() => import('../components/GoldFxStrip'), { ssr: false })
+import { syncLiveProse } from '../lib/liveProse'
 
 // Index label → /api/chart symbol key, and a short descriptor for the modal header.
 const IX_KEY = { 'Sensex': 'sensex', 'Nifty 50': 'nifty', 'Bank Nifty': 'banknifty', 'S&P 500': 'sp500', 'Nasdaq': 'nasdaq', 'Dow Jones': 'dow' }
 const IX_TAG = { 'Sensex': 'BSE · 30 large-caps', 'Nifty 50': 'NSE · 50 large-caps', 'Bank Nifty': 'NSE · 12 banks', 'S&P 500': 'US · 500 large-caps', 'Nasdaq': 'US · tech-heavy', 'Dow Jones': 'US · 30 blue-chips' }
+// Index label → TradingView symbol for the tap-to-open chart.
+const TV_SYMBOL = { 'Sensex': 'BSE:SENSEX', 'Nifty 50': 'NSE:NIFTY', 'Bank Nifty': 'NSE:BANKNIFTY', 'S&P 500': 'TVC:SPX', 'Nasdaq': 'NASDAQ:IXIC', 'Dow Jones': 'TVC:DJI' }
 
-// Live index quotes — same Yahoo source as the tap-to-open chart, so the strip
-// never shows a stale AI-pipeline snapshot. Polls /api/quotes every 30 s while
-// mounted and refreshes when the tab regains focus. Keyed by friendly key.
+// Yahoo's feed is reliable for the US indices but NOT for the Indian ones — its
+// BSE/NSE previous-close (and sometimes the Sensex price itself) is wrong, so
+// Sensex/Nifty/Bank Nifty come out disagreeing with TradingView. We therefore
+// overlay live Yahoo prices on the US indices only; Indian index numbers come
+// straight from the pipeline snapshot, which matches TradingView.
+const LIVE_OVERLAY_KEYS = new Set(['sp500', 'nasdaq', 'dow'])
+
+// Live index quotes — same Yahoo source as the tap-to-open chart. Polls
+// /api/quotes every 30 s while mounted and refreshes when the tab regains
+// focus. Keyed by friendly key.
 function useLiveQuotes(keys = ['nifty', 'sensex', 'banknifty', 'nasdaq', 'sp500']) {
   const [quotes, setQuotes] = useState(null)
   const [liveAt, setLiveAt] = useState(null)
@@ -43,11 +48,14 @@ function useLiveQuotes(keys = ['nifty', 'sensex', 'banknifty', 'nasdaq', 'sp500'
 // came from the AI snapshot, so value/pct/up reflect the real market. Falls back
 // to the snapshot fields when a live quote isn't available for that label.
 function liveIx(ix, quotes) {
-  const q = quotes && quotes[IX_KEY[ix.label]]
+  const key = IX_KEY[ix.label]
+  if (!LIVE_OVERLAY_KEYS.has(key)) return ix   // Indian indices: trust the snapshot
+  const q = quotes && quotes[key]
   if (!q) return ix
   return {
     ...ix,
     value: Math.round(q.price).toLocaleString('en-IN'),
+    change: (q.change >= 0 ? '▲ ' : '▼ ') + Math.round(Math.abs(q.change)).toLocaleString('en-IN'),
     pct: (q.pct >= 0 ? '+' : '') + q.pct.toFixed(2) + '%',
     up: q.pct >= 0,
   }
@@ -60,6 +68,9 @@ const MyPortfolio = dynamic(() => import('../components/MyPortfolio'), {
   ssr: false,
   loading: () => null,
 })
+
+// TradingView chart modal — loaded on demand when an index is tapped.
+const TradingViewChartModal = dynamic(() => import('../components/TradingViewChartModal'), { ssr: false })
 
 // Market data — read the LIVE Supabase row first (updated by the pipeline with
 // no git push / deploy), and fall back to the committed static file if that
@@ -699,7 +710,6 @@ function MarketSummaryCard({ market, dark, isMobile }) {
   const [showReport, setShowReport] = useState(false)
   const [summaryData, setSummaryData] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [chartItem, setChartItem] = useState(null)   // tapped index → live chart
   const { quotes: liveQ } = useLiveQuotes(isIndia ? ['nifty', 'sensex', 'banknifty'] : ['sp500', 'nasdaq', 'dow'])
 
   useEffect(() => {
@@ -735,8 +745,10 @@ function MarketSummaryCard({ market, dark, isMobile }) {
   const sectors   = (d.sectors && d.sectors.length) ? d.sectors : FB.sectors
   const tiles     = d.tiles || FB.tiles
   const lead      = d.lead || d.headline || FB.lead
-  const brief     = d.brief || ''
-  const narrative = d.narrative || ''
+  // Indian prose already matches the (authoritative) snapshot tiles; only the US
+  // card overlays live Yahoo, so only its prose is rewritten to agree with it.
+  const brief     = isIndia ? (d.brief || '') : syncLiveProse(d.brief || '', liveQ)
+  const narrative = isIndia ? (d.narrative || '') : syncLiveProse(d.narrative || '', liveQ)
   const watch     = d.watch || FB.watch
   const updatedAt = d.updated_at
     ? new Date(d.updated_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }) + ' IST'
@@ -766,15 +778,14 @@ function MarketSummaryCard({ market, dark, isMobile }) {
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', borderTop: '1px solid var(--border-main)', borderBottom: '1px solid var(--border-main)' }}>
         {indices.map((idx, i) => (
-          <div key={i} onClick={() => IX_KEY[idx.label] && setChartItem({ key: IX_KEY[idx.label], name: idx.label, tag: IX_TAG[idx.label] || '', reason: (d.indexReasons || {})[idx.label] })}
-            style={{ padding: '11px 12px', borderLeft: i ? '1px solid var(--border-main)' : 'none', cursor: IX_KEY[idx.label] ? 'pointer' : 'default' }}>
+          <div key={i}
+            style={{ padding: '11px 12px', borderLeft: i ? '1px solid var(--border-main)' : 'none' }}>
             <div style={{ fontFamily: mono, fontSize: '9.5px', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)' }}>{idx.label}</div>
             <div style={{ fontFamily: mono, fontWeight: 600, fontSize: '15px', color: 'var(--text-primary)', margin: '3px 0 1px' }}>{loading ? '—' : idx.value}</div>
             <div style={{ fontFamily: mono, fontSize: '10.5px', color: idx.up ? 'var(--up)' : 'var(--down)' }}>{idx.pct}</div>
           </div>
         ))}
       </div>
-      {chartItem && <IndexChartModal item={chartItem} reason={chartItem.reason} onClose={() => setChartItem(null)} />}
 
       {sectors.length > 0 && (
         <div style={{ padding: '12px 16px', display: 'flex', flexWrap: 'wrap', gap: '7px 14px', borderBottom: '1px solid var(--border-main)' }}>
@@ -1062,8 +1073,9 @@ function hiliteDek(text) {
 function TodayView({ articles, dark, isMobile, loading, prediction, handlePrediction, predictOpen, afterClose, weekend, predCorrect, rank, iqScore, rankIdx, onShowRanks }) {
   const [sel, setSel] = useState(null)
   const [j, setJ] = useState(null)
-  const [chartItem, setChartItem] = useState(null)   // tapped index → live chart
-  const { quotes: liveQ, liveAt } = useLiveQuotes()   // live index prices (Yahoo)
+  const [chartItem, setChartItem] = useState(null)   // tapped index → TradingView chart
+  const openChart = (label) => setChartItem({ name: label, tag: IX_TAG[label], symbol: TV_SYMBOL[label] })
+  const { quotes: liveQ, liveAt } = useLiveQuotes(['nasdaq', 'sp500', 'dow'])   // live US prices (Yahoo); Indian come from the snapshot
   useEffect(() => {
     let ok = true
     fetchMarketData().then(d => { if (ok && d) setJ(d) }).catch(() => {})
@@ -1087,9 +1099,11 @@ function TodayView({ articles, dark, isMobile, loading, prediction, handlePredic
   // brand value), de-duplicated so the same event/company never repeats — the
   // same ranking + dedup rule used across the app. #1 leads; #2–5 fill the grid.
   const ranked = [...(articles || [])].sort((a, b) => importanceScore(b) - importanceScore(a))
-  const topFive = reviewDedup(ranked).slice(0, 5)
+  const deduped = reviewDedup(ranked)
+  const topFive = deduped.slice(0, 5)
   const top = topFive[0] || null
   const cards = topFive.slice(1, 5)
+  const rest = deduped.slice(5)   // everything after the top 5 → listed under "More news"
 
   const dateEyebrow = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase()
   const mono = 'var(--font-mono)'
@@ -1102,8 +1116,9 @@ function TodayView({ articles, dark, isMobile, loading, prediction, handlePredic
       {indexStrip.length > 0 && (
         <div style={{ display: 'flex', overflowX: 'auto', borderTop: '1px solid var(--border-main)', borderBottom: '1px solid var(--border-main)', margin: '0 0 6px', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}>
           {indexStrip.map((ix, k) => (
-            <div key={k} onClick={() => IX_KEY[ix.label] && setChartItem({ key: IX_KEY[ix.label], name: ix.label, tag: IX_TAG[ix.label] || '', reason: (indian.indexReasons || {})[ix.label] || (us.indexReasons || {})[ix.label] })}
-              style={{ flex: '1 0 auto', minWidth: isMobile ? '116px' : '0', padding: '13px 16px', borderRight: k < indexStrip.length - 1 ? '1px solid var(--border-main)' : 'none', cursor: IX_KEY[ix.label] ? 'pointer' : 'default' }}>
+            <div key={k} onClick={() => openChart(ix.label)} role="button" tabIndex={0}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openChart(ix.label) } }}
+              style={{ flex: '1 0 auto', minWidth: isMobile ? '116px' : '0', padding: '13px 16px', borderRight: k < indexStrip.length - 1 ? '1px solid var(--border-main)' : 'none', cursor: 'pointer' }}>
               <div style={{ fontFamily: mono, fontSize: '9.5px', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>{ix.label}</div>
               <div style={{ fontFamily: mono, fontWeight: 600, fontSize: '16px', marginTop: '3px', color: ix.up ? 'var(--up)' : 'var(--down)' }}>{ix.value}</div>
               <div style={{ fontFamily: mono, fontSize: '11px', marginTop: '1px', color: ix.up ? 'var(--up)' : 'var(--down)' }}>{ix.pct}</div>
@@ -1111,12 +1126,13 @@ function TodayView({ articles, dark, isMobile, loading, prediction, handlePredic
           ))}
         </div>
       )}
-      {chartItem && <IndexChartModal item={chartItem} reason={chartItem.reason} onClose={() => setChartItem(null)} />}
       <div style={{ fontFamily: mono, fontSize: '9.5px', letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-muted)', margin: '0 0 22px', display: 'flex', alignItems: 'center', gap: '6px' }}>
         {liveAt
-          ? <><span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--up)', display: 'inline-block', boxShadow: '0 0 0 3px var(--up-bg)' }} />Live prices · {new Date(liveAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' })} IST · Yahoo Finance</>
+          ? <><span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--up)', display: 'inline-block', boxShadow: '0 0 0 3px var(--up-bg)' }} />Prices · {new Date(liveAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' })} IST · US live (Yahoo) · India via NSE pipeline</>
           : (updatedAt ? <>Prices as of {updatedAt} · AI-assisted</> : null)}
       </div>
+
+      {chartItem && <TradingViewChartModal item={chartItem} onClose={() => setChartItem(null)} />}
 
       {/* Desktop: 2-column (main stories | sidebar heat+movers). Mobile: stacked. */}
       <div style={{ display: isMobile ? 'block' : 'grid', gridTemplateColumns: isMobile ? undefined : 'minmax(0,1.62fr) minmax(0,1fr)', gap: isMobile ? undefined : '44px', alignItems: 'start' }}>
@@ -1236,6 +1252,16 @@ function TodayView({ articles, dark, isMobile, loading, prediction, handlePredic
 
         </aside>{/* end sidebar */}
       </div>{/* end 2-col */}
+
+      {/* ── More news — every story beyond the top 5, newest-ranked ── */}
+      {rest.length > 0 && (
+        <div style={{ marginTop: isMobile ? '34px' : '48px', borderTop: '2px solid var(--head-ink)', paddingTop: '16px' }}>
+          <div className="fd2-eyebrow" style={{ marginBottom: '8px' }}>More news today <span className="ln" /></div>
+          <div style={{ maxWidth: isMobile ? '100%' : '820px' }}>
+            {rest.map((a, i) => <Fd2Story key={a.id || i} a={a} onOpen={setSel} />)}
+          </div>
+        </div>
+      )}
 
       <div className="fd2-disc" style={{ marginTop: '30px' }}>AI-assisted summaries, sourced from Mint, Economic Times, Business Standard, CNBC &amp; Reuters. Not investment advice.</div>
 
@@ -1387,35 +1413,6 @@ function DiscoverView({ dark, isMobile }) {
 // The Markets tab, matched to the prototype: verdict hero + a merged
 // India/US indices list + India sector-pulse bars, all from market-data.json.
 // ── Market-dashboard graphs (matched to the design deck) ─────────────────────
-// Deterministic intraday-style wiggle when the pipeline hasn't supplied a real
-// series yet, so the cards always render a chart.
-function synthSpark(up, n = 26) {
-  const a = []; let v = 50
-  for (let i = 0; i < n; i++) { v += Math.sin(i * 0.85) * 1.6 + Math.cos(i * 0.37) * 0.9 + (up ? 0.9 : -0.9); a.push(v) }
-  return a
-}
-function sparkGeom(pts, w, h, pad = 4) {
-  const min = Math.min(...pts), max = Math.max(...pts), span = (max - min) || 1
-  const X = i => (i / (pts.length - 1)) * w
-  const Y = v => h - pad - ((v - min) / span) * (h - pad * 2)
-  const line = pts.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(' ')
-  return { line, area: `${line} L${w.toFixed(1)} ${h} L0 ${h} Z`, ex: X(pts.length - 1), ey: Y(pts[pts.length - 1]) }
-}
-function IdxSpark({ series, up, gid, w = 260, h = 68 }) {
-  const pts = (Array.isArray(series) && series.length > 2) ? series.map(Number) : synthSpark(up)
-  const col = up ? 'var(--up)' : 'var(--down)'
-  const g = sparkGeom(pts, w, h)
-  return (
-    <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" style={{ width: '100%', height: h, display: 'block' }} aria-hidden="true">
-      <defs><linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor={col} stopOpacity="0.30" /><stop offset="100%" stopColor={col} stopOpacity="0" />
-      </linearGradient></defs>
-      <path d={g.area} fill={`url(#${gid})`} />
-      <path d={g.line} fill="none" stroke={col} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-      <circle cx={g.ex} cy={g.ey} r="3" fill={col} />
-    </svg>
-  )
-}
 function heatStyle(p) {
   const v = Number(p) || 0
   const a = Math.min(0.62, 0.14 + Math.abs(v) / 2.2 * 0.46)
@@ -1444,72 +1441,78 @@ function SentimentDonut({ score, label }) {
 
 function MarketsView({ isMobile }) {
   const [j, setJ] = useState(null)
-  const [chartItem, setChartItem] = useState(null)   // the index/gold/FX whose live chart is open
-  const { quotes: liveQ } = useLiveQuotes()          // live index prices (Yahoo)
   useEffect(() => {
     let ok = true
     fetchMarketData().then(d => { if (ok && d) setJ(d) }).catch(() => {})
     return () => { ok = false }
   }, [])
   const ind = (j && j.indian) || {}
-  const us = (j && j.us) || {}
-  const indices = [...((ind.indices) || []), ...((us.indices) || [])].map(ix => liveIx(ix, liveQ))
-  const cards = (ind.indices || []).slice(0, 3).map(ix => liveIx(ix, liveQ))   // Nifty / Sensex / Bank Nifty, with intraday charts
-  const sectors = (ind.sectors) || []
-  const verdict = ind.verdict || 'mixed'
+  const usd = (j && j.us) || {}
+
+  // Index LEVELS only, from the market pipeline (NSE data — the level matches
+  // TradingView). No live Yahoo polling, no tap-to-open chart, and no exact % —
+  // Yahoo's Indian previous-close is unreliable, so any % built off it never
+  // agreed with TradingView. The pipeline now sources the Indian indices from a
+  // reliable feed (NSE/BSE close), so the level + % + change are shown and match
+  // the exchange / TradingView. Still no live auto-refresh ticker and no charts.
+  const toLevel = x => ({
+    label: x.label,
+    value: (x.value && x.value !== 'N/A' && x.value !== '—') ? x.value : '—',
+    pct: (x.pct && x.pct !== 'N/A') ? x.pct : '',
+    change: (x.change && x.change !== 'N/A') ? x.change : '',
+    up: !!x.up,
+    has: !!(x.value && x.value !== 'N/A' && x.value !== '—'),
+  })
+  const inLevels = (ind.indices || []).map(toLevel)
+  const levels = [...inLevels, ...((usd.indices || []).map(toLevel))]
+
+  // Market open? (IST) — labels the levels "intraday" vs "latest close".
+  const nowIst = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }))
+  const istMins = nowIst.getHours() * 60 + nowIst.getMinutes()
+  const weekend = nowIst.getDay() === 0 || nowIst.getDay() === 6
+  const indiaOpen = !weekend && istMins >= 555 && istMins <= 930
+
+  // Verdict: trust the pipeline's own call; fall back to the direction breadth
+  // of the Indian index levels.
+  const upCt = inLevels.filter(c => c.has && c.up).length
+  const haveCt = inLevels.filter(c => c.has).length
+  const verdict = ind.verdict || (haveCt === 0 ? 'mixed' : upCt === haveCt ? 'up' : upCt === 0 ? 'down' : 'mixed')
   const V = verdict === 'up' ? { c: 'up', a: '▲', l: 'Up day' }
     : verdict === 'down' ? { c: 'dn', a: '▼', l: 'Down day' }
     : { c: 'mixed', a: '◑', l: 'Mixed day' }
-  const lead = ind.lead || ind.headline || 'Market summary updates after the next close.'
-  const brief = ind.brief || ''
+  const lead = ind.lead || ind.headline || ''
   const watch = ind.watch || ''
-  const why = Array.isArray(ind.why) ? ind.why : []
-  const narrative = ind.narrative || ''
-  const tiles = Array.isArray(ind.tiles) ? ind.tiles : []
-  // Market sentiment: prefer a pipeline value, else breadth = share of sectors advancing.
-  const upCt = sectors.filter(s => Number(s.pct) >= 0).length
+  const whyLive = Array.isArray(ind.why) ? ind.why : []
+  const narrativeLive = ind.narrative || ''
+
+  // Sector heatmap + sentiment (kept) — from the pipeline snapshot.
+  const sectors = (ind.sectors) || []
+  const upSec = sectors.filter(s => Number(s.pct) >= 0).length
   const senti = ind.sentiment || {}
-  const sScore = Number.isFinite(senti.score) ? senti.score : (sectors.length ? Math.round(100 * upCt / sectors.length) : 50)
+  const sScore = Number.isFinite(senti.score) ? senti.score : (sectors.length ? Math.round(100 * upSec / sectors.length) : 50)
   const sLabel = senti.label || (sScore >= 60 ? 'Bullish' : sScore <= 40 ? 'Bearish' : 'Neutral')
   const sMood = sScore >= 60 ? 'leaning greed' : sScore <= 40 ? 'leaning fear' : 'balanced'
 
   return (
     <div>
-      <div className="fd2-eyebrow" style={{ marginTop: '8px' }}>Market dashboard · latest close <span className="ln" /></div>
+      <div className="fd2-eyebrow" style={{ marginTop: '8px' }}>Market dashboard · {indiaOpen ? 'intraday' : 'latest close'} <span className="ln" /></div>
 
-      {/* Index cards with intraday area charts */}
-      {cards.length > 0 && (
-        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3, 1fr)', gap: '12px', marginBottom: '6px' }}>
-          {cards.map((m, i) => (
-            <div key={i} onClick={() => setChartItem({ key: IX_KEY[m.label] || 'nifty', name: m.label, tag: IX_TAG[m.label] || '', reason: (ind.indexReasons || {})[m.label] })}
-              style={{ border: '1px solid var(--border-main)', borderRadius: '14px', padding: '14px 14px 8px', background: 'var(--bg-card)', cursor: 'pointer' }}>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9.5px', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>{m.label}</div>
-              <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, fontSize: '23px', letterSpacing: '-0.01em', color: 'var(--head-ink)', marginTop: '4px' }}>{m.value}</div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: '2px' }}>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: m.up ? 'var(--up)' : 'var(--down)' }}>{m.pct}</span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-faint)' }}>intraday</span>
-              </div>
-              <div style={{ marginTop: '6px' }}><IdxSpark series={m.spark} up={!!m.up} gid={'spk' + i} /></div>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', color: 'var(--accent)', marginTop: '3px' }}>Tap for live chart →</div>
+      {/* Index levels — a static "where it closed" list: level + % + direction from
+          the pipeline's reliable close feed. No live auto-refresh ticker, no chart. */}
+      {levels.some(l => l.has) && (
+        <div style={{ border: '1px solid var(--border-main)', borderRadius: '14px', background: 'var(--bg-card)', padding: '2px 16px 0', marginBottom: '16px' }}>
+          {levels.filter(l => l.has).map((m, i, arr) => (
+            <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '11px 0', borderBottom: i < arr.length - 1 ? '1px solid var(--border-main)' : 'none' }}>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12.5px', letterSpacing: '0.02em', color: 'var(--text-secondary)' }}>{m.label}</span>
+              <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: '12px' }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, fontSize: '16px', color: 'var(--head-ink)' }}>{m.value}</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12.5px', minWidth: '58px', textAlign: 'right', color: m.up ? 'var(--up)' : 'var(--down)' }}>{m.pct ? `${m.up ? '▲' : '▼'} ${m.pct.replace(/[+-]/, '')}` : (m.up ? '▲' : '▼')}</span>
+              </span>
             </div>
           ))}
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.05em', textTransform: 'uppercase', color: 'var(--text-faint)', padding: '8px 0 10px' }}>{indiaOpen ? 'Intraday' : 'Latest close'} · NSE/BSE close via the market pipeline (matches TradingView)</div>
         </div>
       )}
-
-      <div className="fd2-eyebrow">Gold, commodities &amp; currencies <span className="ln" /></div>
-      <div style={{ marginBottom: '6px' }}>
-        <GoldFxStrip onOpen={setChartItem} isMobile={isMobile} />
-      </div>
-
-      <div className="fd2-eyebrow">Indices <span className="ln" /></div>
-      <div>
-        {indices.map((m, i) => (
-          <div className="fd2-mrow" key={i} onClick={() => setChartItem({ key: IX_KEY[m.label] || 'nifty', name: m.label, tag: IX_TAG[m.label] || '', reason: (ind.indexReasons || {})[m.label] })} style={{ cursor: 'pointer' }}>
-            <div className="nm">{m.label}</div>
-            <div className="px"><div className="p">{m.value}</div><div className={'c ' + (m.up ? 'fd2-up' : 'fd2-dn')}>{m.pct}</div></div>
-          </div>
-        ))}
-      </div>
 
       {sectors.length > 0 && (
         <>
@@ -1542,15 +1545,14 @@ function MarketsView({ isMobile }) {
       <div className="fd2-verdict">
         <span className={'fd2-vtag ' + V.c}>{V.a} {V.l}</span>
         <h2>{lead}</h2>
-        {brief && <p>{brief}</p>}
         {watch && <div className="watch"><span className="w">Watch</span> {watch}</div>}
       </div>
 
-      {why.length > 0 && (
+      {whyLive.length > 0 && (
         <>
           <div className="fd2-eyebrow">Why it moved <span className="ln" /></div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '11px' }}>
-            {why.map((r, i) => (
+            {whyLive.map((r, i) => (
               <div key={i} style={{ display: 'flex', gap: '11px', alignItems: 'flex-start' }}>
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', fontWeight: 600, color: 'var(--accent)', flexShrink: 0, marginTop: '3px' }}>{i + 1}</span>
                 <p style={{ margin: 0, fontSize: '14.5px', lineHeight: 1.55, color: 'var(--text-primary)' }} dangerouslySetInnerHTML={{ __html: highlight(r) }} />
@@ -1560,47 +1562,18 @@ function MarketsView({ isMobile }) {
         </>
       )}
 
-      {narrative && (
+      {narrativeLive && (
         <>
           <div className="fd2-eyebrow">The day in full <span className="ln" /></div>
           <div>
-            {narrative.split(/\n\n+/).filter(Boolean).map((p, i) => (
+            {narrativeLive.split(/\n\n+/).filter(Boolean).map((p, i) => (
               <p key={i} style={{ fontSize: '14px', lineHeight: 1.65, color: 'var(--text-secondary)', margin: '0 0 10px' }} dangerouslySetInnerHTML={{ __html: highlight(p) }} />
             ))}
           </div>
         </>
       )}
 
-      {tiles.length > 0 && (
-        <>
-          <div className="fd2-eyebrow">The bigger picture <span className="ln" /></div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '11px' }}>
-            {tiles.map((t, i) => (
-              <div key={i} style={{ display: 'flex', gap: '11px' }}>
-                <span style={{ fontSize: '17px', flexShrink: 0 }}>{t.icon}</span>
-                <div>
-                  <b style={{ color: 'var(--text-primary)', fontSize: '13.5px' }}>{t.label}{t.value ? `: ${t.value}` : ''}</b>
-                  {t.sub && <span style={{ display: 'block', color: 'var(--text-muted)', fontSize: '12.5px', marginTop: '2px', lineHeight: 1.5 }}>{t.sub}</span>}
-                </div>
-              </div>
-            ))}
-          </div>
-        </>
-      )}
-
-      <div className="fd2-eyebrow">Sources · where every number comes from <span className="ln" /></div>
-      <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', lineHeight: 1.8, color: 'var(--text-muted)' }}>
-        <div>· <b style={{ color: 'var(--text-secondary)' }}>Index levels &amp; charts</b> (Sensex, Nifty 50, Bank Nifty, S&amp;P 500, Nasdaq, Dow) — Yahoo Finance</div>
-        <div>· <b style={{ color: 'var(--text-secondary)' }}>Gold, crude &amp; FX</b> (USD/INR, EUR/INR, Brent) — Yahoo Finance</div>
-        <div>· <b style={{ color: 'var(--text-secondary)' }}>Top movers</b> (stock gainers/losers) — Yahoo Finance · NSE</div>
-        <div>· <b style={{ color: 'var(--text-secondary)' }}>Sector moves &amp; breadth</b> — NSE sector indices via Yahoo Finance</div>
-        <div>· <b style={{ color: 'var(--text-secondary)' }}>FII / DII flows</b> — NSE provisional daily data</div>
-        <div>· <b style={{ color: 'var(--text-secondary)' }}>News context</b> — GNews</div>
-        <div>· <b style={{ color: 'var(--text-secondary)' }}>Commentary</b> — AI-written (Claude) from the data above; figures are never invented</div>
-      </div>
-      <div className="fd2-disc">Real market data · as of latest close / live intraday · AI-assisted commentary.</div>
-
-      {chartItem && <IndexChartModal item={chartItem} reason={chartItem.reason} onClose={() => setChartItem(null)} />}
+      <div className="fd2-disc">Index levels &amp; changes come from the market pipeline&apos;s reliable close feed (NSE/BSE, matching TradingView) and show the {indiaOpen ? 'intraday level' : 'latest close'}. No live auto-refresh ticker and no price charts here. Sector moves, sentiment &amp; the written context come from the pipeline.</div>
     </div>
   )
 }
@@ -2234,49 +2207,10 @@ export default function Home() {
           data = fb.data
         }
 
-        const categoryLimits = {
-          'indian-markets': 3,
-          'us-markets': 2,
-          'global-economy': 2,
-          'macro-policy': 2,
-          'banking-finance': 2,
-          'investment-banking': 2,
-          'technology-it': 2,
-          'pharma-health': 2,
-          'auto-ev': 2,
-          'energy-oil': 2,
-          'metals-mining': 1,
-          'renewables': 1,
-          'real-estate': 1,
-          'infrastructure': 1,
-          'fmcg-consumer': 1,
-          'telecom-media': 1,
-          'crypto': 1,
-        }
-
-        const grouped = {}
-        ;(data || []).forEach(article => {
-          if (!article.category) return
-          if (!grouped[article.category]) grouped[article.category] = []
-          grouped[article.category].push(article)
-        })
-
-        let briefing = []
-        Object.entries(categoryLimits).forEach(([category, limit]) => {
-          if (grouped[category]) briefing.push(...grouped[category].slice(0, limit))
-        })
-
-        if (briefing.length < 25) {
-          const usedIds = new Set(briefing.map(a => a.id))
-          const remaining = (data || []).filter(article => !usedIds.has(article.id))
-          briefing.push(...remaining.slice(0, 25 - briefing.length))
-        }
-
-        briefing = briefing
-          .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
-          .slice(0, 25)
-
-        setArticles(briefing)
+        // Show the full day's feed on the home page. TodayView ranks by
+        // importance, features the top 5, and lists everything else (near-
+        // duplicate events collapsed) under "More news today".
+        setArticles(data || [])
 
       } else {
         // "Investment Banking" is a combined view: it also pulls in
@@ -2420,6 +2354,7 @@ export default function Home() {
                 { id: 'markets', label: 'Markets' },
                 { id: 'discover', label: 'News' },
                 { id: 'review', label: 'In Review' },
+                { id: 'portfolio', label: 'Portfolio' },
               ].map(t => {
                 const on = (t.id === 'review' || t.id === 'discover') ? activeSection === t.id : navTab === t.id
                 return (
@@ -2446,6 +2381,7 @@ export default function Home() {
           { id: 'markets',   label: 'Markets',  d: 'M4 19V5M4 15l5-5 4 3 7-8' },
           { id: 'discover',  label: 'News', d: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM15.5 8.5l-2 5-5 2 2-5z' },
           { id: 'review',    label: 'Review',   d: 'M7 3v3M17 3v3M4 8h16M5 6h14v14H5zM8 12h3M8 16h6' },
+          { id: 'portfolio', label: 'Portfolio', d: 'M3 7h18v13H3zM8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18' },
         ].map(t => {
           const on = (t.id === 'review' || t.id === 'discover') ? activeSection === t.id : navTab === t.id
           return (
@@ -2591,7 +2527,9 @@ export default function Home() {
             ...(isMobile ? {} : { minHeight: `calc(100vh - ${headerH}px)` }),
           }}>
 
-            {activeSection === 'headlines' ? (
+            {isPortfolio ? (
+              <MyPortfolio />
+            ) : activeSection === 'headlines' ? (
               <TodayView articles={articles} dark={dark} isMobile={isMobile} loading={loading}
                 prediction={prediction} handlePrediction={handlePrediction} predictOpen={predictOpen}
                 afterClose={afterClose} weekend={weekend} predCorrect={predCorrect}

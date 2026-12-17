@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinanceDigest — Design Directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,900&family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800;900&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&family=Space+Grotesk:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { background:#0e0e11; font-family:'Hanken Grotesk',system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
+  img { max-width:100%; display:block; }
+
+  /* ───────── Switcher shell ───────── */
+  .shell-bar { position:sticky; top:0; z-index:100; background:rgba(18,18,22,.92); backdrop-filter:blur(14px); border-bottom:1px solid #2a2a33; padding:11px 18px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  .shell-brand { font-family:'Fraunces',serif; font-weight:700; font-size:16px; color:#fff; letter-spacing:-.01em; white-space:nowrap; }
+  .shell-brand span { color:#7c8cff; }
+  .shell-sub { font-family:'IBM Plex Mono',monospace; font-size:10px; color:#8a8a99; letter-spacing:.08em; text-transform:uppercase; }
+  .pills { display:flex; gap:6px; margin-left:auto; flex-wrap:wrap; }
+  .pill { font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:500; color:#b8b8c6; background:#20202a; border:1px solid #30303c; border-radius:20px; padding:7px 13px; cursor:pointer; white-space:nowrap; transition:all .18s; }
+  .pill:hover { border-color:#55556a; color:#fff; }
+  .pill.on { background:#7c8cff; border-color:#7c8cff; color:#14141a; font-weight:600; }
+  .pill b { font-weight:700; }
+
+  .stage { max-width:1180px; margin:0 auto; padding:22px 16px 80px; }
+  .concept { display:none; }
+  .concept.show { display:block; animation:fade .4s ease; }
+  @keyframes fade { from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+
+  .cmeta { display:flex; align-items:flex-start; gap:14px; margin-bottom:18px; padding:14px 16px; background:#16161c; border:1px solid #2a2a33; border-radius:14px; }
+  .cmeta .tag { font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:600; letter-spacing:.1em; color:#14141a; background:#7c8cff; padding:4px 9px; border-radius:6px; white-space:nowrap; margin-top:2px; }
+  .cmeta h2 { font-family:'Fraunces',serif; font-size:19px; color:#fff; font-weight:600; margin-bottom:3px; }
+  .cmeta p { font-size:12.5px; color:#9a9aa8; line-height:1.5; }
+  .device { border-radius:18px; overflow:hidden; border:1px solid #2a2a33; box-shadow:0 30px 80px rgba(0,0,0,.5); }
+
+  /* ════════════════════════════════════════════════════════════
+     CONCEPT A — PREMIUM FINANCIAL NEWSPAPER (broadsheet)
+     ════════════════════════════════════════════════════════════ */
+  .ca { background:#f7f3e9; color:#1a1712; font-family:'Newsreader',serif; padding:0; }
+  .ca .masthead { text-align:center; padding:22px 24px 14px; border-bottom:3px double #1a1712; }
+  .ca .mh-top { display:flex; justify-content:space-between; font-family:'Newsreader',serif; font-size:11px; letter-spacing:.04em; color:#6b5f4a; text-transform:uppercase; }
+  .ca .mh-title { font-family:'Fraunces',serif; font-weight:900; font-size:52px; letter-spacing:-.02em; line-height:1; margin:6px 0; }
+  .ca .mh-rule { font-size:11px; letter-spacing:.3em; text-transform:uppercase; color:#8c1d1d; font-weight:600; }
+  .ca .nav { display:flex; justify-content:center; gap:24px; padding:9px; border-bottom:1px solid #1a1712; font-size:13px; letter-spacing:.03em; text-transform:uppercase; }
+  .ca .nav a { color:#1a1712; text-decoration:none; }
+  .ca .nav a.act { color:#8c1d1d; font-weight:600; }
+  .ca .grid { display:grid; grid-template-columns:1.6fr 1fr; gap:0; }
+  .ca .lead { padding:24px 26px; border-right:1px solid #cabf a6; border-right:1px solid #c9bfa6; }
+  .ca .kicker { font-size:12px; letter-spacing:.15em; text-transform:uppercase; color:#8c1d1d; font-weight:600; margin-bottom:8px; }
+  .ca .lead h1 { font-family:'Fraunces',serif; font-weight:700; font-size:40px; line-height:1.05; letter-spacing:-.015em; margin-bottom:10px; }
+  .ca .lead .sub { font-size:18px; font-style:italic; color:#4a4336; line-height:1.4; margin-bottom:14px; }
+  .ca .lead p { font-size:15px; line-height:1.6; columns:2; column-gap:22px; text-align:justify; }
+  .ca .lead p::first-letter { font-family:'Fraunces',serif; font-size:52px; font-weight:700; float:left; line-height:.8; padding:4px 8px 0 0; color:#8c1d1d; }
+  .ca .rail { padding:24px 26px; }
+  .ca .rail .rail-h { font-size:12px; letter-spacing:.15em; text-transform:uppercase; border-bottom:2px solid #1a1712; padding-bottom:6px; margin-bottom:14px; font-weight:600; }
+  .ca .story { padding:12px 0; border-bottom:1px solid #d8cfb a; border-bottom:1px solid #d8cfba; }
+  .ca .story:last-child { border:none; }
+  .ca .story h3 { font-family:'Fraunces',serif; font-weight:600; font-size:19px; line-height:1.15; margin-bottom:4px; }
+  .ca .story p { font-size:13.5px; color:#5a5141; line-height:1.45; }
+  .ca .story .byl { font-size:11px; letter-spacing:.05em; text-transform:uppercase; color:#8c7c5e; margin-top:5px; }
+  .ca .markets { border-top:3px double #1a1712; padding:18px 26px; }
+  .ca .markets .mh { font-size:12px; letter-spacing:.15em; text-transform:uppercase; font-weight:600; margin-bottom:12px; }
+  .ca .mrow { display:flex; gap:28px; flex-wrap:wrap; }
+  .ca .mrow .m { }
+  .ca .mrow .m .k { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:#6b5f4a; }
+  .ca .mrow .m .v { font-family:'Fraunces',serif; font-size:24px; font-weight:700; }
+  .ca .up { color:#1a6b3a; } .ca .dn { color:#8c1d1d; }
+
+  /* ════════════════════════════════════════════════════════════
+     CONCEPT B — FINANCIAL INTELLIGENCE DASHBOARD (dark, data)
+     ════════════════════════════════════════════════════════════ */
+  .cb { background:#0b0e17; color:#e6e8ef; font-family:'Space Grotesk',sans-serif; padding:0; }
+  .cb .top { display:flex; align-items:center; gap:14px; padding:13px 18px; border-bottom:1px solid #1b2130; background:#0d1120; }
+  .cb .logo { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:16px; color:#fff; }
+  .cb .logo i { color:#4ade80; font-style:normal; }
+  .cb .tnav { display:flex; gap:4px; margin-left:8px; }
+  .cb .tnav a { font-size:12px; color:#8b93a7; padding:6px 11px; border-radius:7px; text-decoration:none; }
+  .cb .tnav a.act { background:#1a2235; color:#fff; }
+  .cb .live { margin-left:auto; display:flex; align-items:center; gap:6px; font-family:'IBM Plex Mono',monospace; font-size:11px; color:#4ade80; }
+  .cb .dot { width:7px; height:7px; border-radius:50%; background:#4ade80; box-shadow:0 0 0 0 rgba(74,222,128,.5); animation:pulse 1.8s infinite; }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(74,222,128,.5);} 70%{box-shadow:0 0 0 7px rgba(74,222,128,0);} 100%{box-shadow:0 0 0 0 rgba(74,222,128,0);} }
+  .cb .ticker { display:flex; gap:0; border-bottom:1px solid #1b2130; overflow:hidden; }
+  .cb .ticker .t { flex:1; padding:11px 14px; border-right:1px solid #1b2130; }
+  .cb .ticker .t .k { font-family:'IBM Plex Mono',monospace; font-size:10px; color:#6b7governing; color:#6b7488; text-transform:uppercase; letter-spacing:.05em; }
+  .cb .ticker .t .v { font-family:'Space Grotesk',sans-serif; font-size:19px; font-weight:600; margin-top:2px; }
+  .cb .ticker .t .c { font-family:'IBM Plex Mono',monospace; font-size:11px; }
+  .cb .body { display:grid; grid-template-columns:1.5fr 1fr; gap:14px; padding:16px; }
+  .cb .panel { background:#121829; border:1px solid #1e2639; border-radius:12px; padding:15px; }
+  .cb .ph { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .cb .ph h3 { font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:#8b93a7; font-weight:600; }
+  .cb .brk { font-family:'IBM Plex Mono',monospace; font-size:9px; font-weight:600; color:#0b0e17; background:#f87171; padding:3px 7px; border-radius:5px; letter-spacing:.06em; }
+  .cb .feat h2 { font-family:'Space Grotesk',sans-serif; font-size:25px; font-weight:700; line-height:1.12; color:#fff; margin-bottom:8px; letter-spacing:-.01em; }
+  .cb .feat p { font-size:13px; color:#a6adbf; line-height:1.55; margin-bottom:14px; }
+  .cb .kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; }
+  .cb .kpi { background:#0d1322; border:1px solid #1e2639; border-radius:9px; padding:10px; }
+  .cb .kpi .kl { font-family:'IBM Plex Mono',monospace; font-size:9px; color:#6b7488; text-transform:uppercase; }
+  .cb .kpi .kv { font-family:'Space Grotesk',sans-serif; font-size:20px; font-weight:700; color:#fff; margin-top:3px; }
+  .cb .kpi .kc { font-family:'IBM Plex Mono',monospace; font-size:10px; margin-top:2px; }
+  .cb .feedrow { display:flex; gap:10px; padding:10px 0; border-bottom:1px solid #1a2132; }
+  .cb .feedrow:last-child { border:none; padding-bottom:0; }
+  .cb .feedrow .spark { width:54px; height:28px; flex-shrink:0; align-self:center; }
+  .cb .feedrow .fx h4 { font-size:13.5px; color:#dde1ea; font-weight:500; line-height:1.3; }
+  .cb .feedrow .fx .fm { font-family:'IBM Plex Mono',monospace; font-size:10px; color:#6b7488; margin-top:3px; }
+  .cb .feedrow .chg { margin-left:auto; align-self:center; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px; }
+  .cb .heat { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+  .cb .heat .hc { border-radius:8px; padding:11px 8px; text-align:center; }
+  .cb .heat .hc .hn { font-size:11px; font-weight:500; }
+  .cb .heat .hc .hp { font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600; margin-top:3px; }
+  .cb .pos { color:#4ade80; } .cb .posbg { background:rgba(74,222,128,.14); border:1px solid rgba(74,222,128,.3); color:#4ade80; }
+  .cb .neg { color:#f87171; } .cb .negbg { background:rgba(248,113,113,.13); border:1px solid rgba(248,113,113,.28); color:#f87171; }
+  .cb .why { font-size:12.5px; color:#a6adbf; line-height:1.6; background:#0d1322; border-left:2px solid #4ade80; border-radius:6px; padding:10px 12px; }
+
+  /* ════════════════════════════════════════════════════════════
+     CONCEPT C — MINIMALIST READING PLATFORM (airy, light)
+     ════════════════════════════════════════════════════════════ */
+  .cc { background:#fff; color:#15161a; font-family:'Inter',sans-serif; padding:0; }
+  .cc .top { display:flex; align-items:center; padding:22px 40px; max-width:900px; margin:0 auto; }
+  .cc .lg { font-family:'Inter',sans-serif; font-weight:800; font-size:17px; letter-spacing:-.02em; }
+  .cc .lg i { color:#2f6f4f; font-style:normal; }
+  .cc .top nav { margin-left:auto; display:flex; gap:26px; }
+  .cc .top nav a { font-size:13.5px; color:#6b6f78; text-decoration:none; font-weight:500; }
+  .cc .top nav a.act { color:#15161a; }
+  .cc .wrap { max-width:720px; margin:0 auto; padding:30px 40px 40px; }
+  .cc .date { font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:#9aa0ab; margin-bottom:28px; font-weight:600; }
+  .cc .lead { padding-bottom:34px; margin-bottom:30px; border-bottom:1px solid #ededf0; }
+  .cc .lead .cat { font-size:12px; font-weight:700; color:#2f6f4f; letter-spacing:.04em; text-transform:uppercase; margin-bottom:12px; }
+  .cc .lead h1 { font-size:38px; line-height:1.14; letter-spacing:-.025em; font-weight:800; margin-bottom:14px; }
+  .cc .lead p { font-size:17px; line-height:1.6; color:#51555e; }
+  .cc .lead .meta { font-size:13px; color:#9aa0ab; margin-top:16px; }
+  .cc .item { padding:22px 0; border-bottom:1px solid #f1f1f4; display:block; text-decoration:none; color:inherit; }
+  .cc .item:last-child { border:none; }
+  .cc .item .cat { font-size:11px; font-weight:700; color:#9aa0ab; letter-spacing:.06em; text-transform:uppercase; margin-bottom:7px; }
+  .cc .item h3 { font-size:21px; line-height:1.25; letter-spacing:-.015em; font-weight:700; margin-bottom:6px; }
+  .cc .item p { font-size:15px; line-height:1.55; color:#6b6f78; }
+  .cc .item .meta { font-size:12.5px; color:#b0b4bd; margin-top:9px; }
+  .cc .mkt { margin:34px 0; padding:22px 24px; background:#fafafa; border-radius:16px; }
+  .cc .mkt .mh { font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:#9aa0ab; font-weight:700; margin-bottom:14px; }
+  .cc .mkt .row { display:flex; gap:30px; margin-bottom:14px; }
+  .cc .mkt .m .k { font-size:12px; color:#9aa0ab; }
+  .cc .mkt .m .v { font-size:20px; font-weight:700; letter-spacing:-.01em; }
+  .cc .mkt .expl { font-size:14px; color:#51555e; line-height:1.6; }
+  .cc .up { color:#2f6f4f; } .cc .dn { color:#c0392b; }
+
+  /* ════════════════════════════════════════════════════════════
+     CONCEPT D — VISUAL STORYTELLING (infographic, bold)
+     ════════════════════════════════════════════════════════════ */
+  .cd { background:#fbf7f2; color:#1c1a24; font-family:'Hanken Grotesk',sans-serif; padding:0; }
+  .cd .top { display:flex; align-items:center; gap:12px; padding:14px 18px; }
+  .cd .lg { font-family:'Fraunces',serif; font-weight:900; font-size:19px; }
+  .cd .lg i { color:#f25f3a; font-style:normal; }
+  .cd .top nav { margin-left:auto; display:flex; gap:7px; }
+  .cd .top nav a { font-size:12px; font-weight:600; color:#5a5668; background:#fff; border:1.5px solid #1c1a24; border-radius:20px; padding:6px 13px; text-decoration:none; box-shadow:2px 2px 0 #1c1a24; }
+  .cd .top nav a.act { background:#ffd84d; }
+  .cd .stage2 { padding:8px 18px 18px; }
+  .cd .hero { background:#111018; color:#fff; border-radius:22px; padding:26px; margin-bottom:16px; position:relative; overflow:hidden; }
+  .cd .hero .ribbon { display:inline-block; font-size:11px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; background:#ffd84d; color:#111018; padding:5px 11px; border-radius:20px; margin-bottom:14px; }
+  .cd .hero h1 { font-family:'Fraunces',serif; font-size:34px; font-weight:900; line-height:1.05; margin-bottom:16px; max-width:80%; }
+  .cd .hero .ba { display:flex; align-items:center; gap:14px; }
+  .cd .hero .bx { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16); border-radius:14px; padding:12px 18px; text-align:center; }
+  .cd .hero .bx.new { background:#f25f3a; border-color:#f25f3a; }
+  .cd .hero .bx .l { font-size:10px; text-transform:uppercase; letter-spacing:.06em; opacity:.7; }
+  .cd .hero .bx .n { font-family:'Fraunces',serif; font-size:34px; font-weight:900; line-height:1; margin-top:2px; }
+  .cd .hero .arr { font-size:26px; color:#ffd84d; }
+  .cd .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .cd .vc { background:#fff; border:2px solid #1c1a24; border-radius:18px; padding:16px; box-shadow:4px 4px 0 #1c1a24; }
+  .cd .vc.wide { grid-column:span 2; }
+  .cd .vc .emoji { font-size:26px; margin-bottom:8px; }
+  .cd .vc .tp { font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:#f25f3a; margin-bottom:5px; }
+  .cd .vc h3 { font-family:'Fraunces',serif; font-size:19px; font-weight:700; line-height:1.15; margin-bottom:8px; }
+  .cd .vc .big { font-family:'Fraunces',serif; font-size:40px; font-weight:900; line-height:1; }
+  .cd .vc .cap { font-size:12px; color:#6a6676; margin-top:4px; }
+  .cd .bars { display:flex; align-items:flex-end; gap:8px; height:70px; margin-top:8px; }
+  .cd .bars .b { flex:1; background:#ffd84d; border:1.5px solid #1c1a24; border-radius:6px 6px 0 0; }
+  .cd .barlbl { display:flex; gap:8px; margin-top:5px; }
+  .cd .barlbl span { flex:1; text-align:center; font-size:10px; color:#6a6676; font-family:'IBM Plex Mono',monospace; }
+  .cd .sectors { display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; }
+  .cd .chip { font-size:12px; font-weight:700; padding:7px 12px; border-radius:20px; border:1.5px solid #1c1a24; }
+  .cd .up { color:#16794a; } .cd .dn { color:#d63b2a; }
+  .cd .upc { background:#d6f3e4; } .cd .dnc { background:#ffe0dc; }
+
+  /* ════════════════════════════════════════════════════════════
+     CONCEPT E — PREMIUM MODERN EDITORIAL (synthesis, recommended)
+     ════════════════════════════════════════════════════════════ */
+  .ce { background:#fcfbf7; color:#17150f; font-family:'Hanken Grotesk',sans-serif; padding:0; --ink:#17150f; --accent:#1b5e3f; --accent2:#c2410c; --paper:#fcfbf7; --line:#e9e4d6; }
+  .ce .top { display:flex; align-items:center; gap:16px; padding:15px 24px; border-bottom:1px solid var(--line); }
+  .ce .lg { font-family:'Fraunces',serif; font-weight:700; font-size:20px; letter-spacing:-.01em; }
+  .ce .lg i { color:var(--accent); font-style:normal; }
+  .ce .top nav { display:flex; gap:22px; margin-left:10px; }
+  .ce .top nav a { font-size:13.5px; color:#6a6555; text-decoration:none; font-weight:500; }
+  .ce .top nav a.act { color:var(--ink); font-weight:600; }
+  .ce .top .srch { margin-left:auto; font-family:'IBM Plex Mono',monospace; font-size:11px; color:#8c8674; border:1px solid var(--line); border-radius:20px; padding:7px 14px; }
+  .ce .ribbon { display:flex; gap:22px; padding:9px 24px; background:#17150f; color:#f3efe4; overflow:hidden; font-family:'IBM Plex Mono',monospace; font-size:11px; }
+  .ce .ribbon .ti .k { color:#9c9684; } .ce .ribbon .ti .v { font-weight:600; margin-left:6px; }
+  .ce .up { color:#2a8a5c; } .ce .dn { color:#d4552e; }
+  .ce .ribbon .up { color:#6ee7a8; } .ce .ribbon .dn { color:#fb9b6f; }
+  .ce .main { display:grid; grid-template-columns:1.7fr 1fr; gap:26px; padding:26px 24px; }
+  .ce .lead .kick { display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); border:1px solid var(--accent); border-radius:5px; padding:3px 8px; margin-bottom:14px; }
+  .ce .lead h1 { font-family:'Fraunces',serif; font-weight:700; font-size:42px; line-height:1.04; letter-spacing:-.02em; margin-bottom:14px; }
+  .ce .lead .dek { font-size:17px; line-height:1.5; color:#55503f; margin-bottom:18px; max-width:92%; }
+  .ce .lead .viz { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin-bottom:16px; }
+  .ce .lead .viz .vh { font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; color:#8c8674; margin-bottom:12px; }
+  .ce .ba { display:flex; align-items:center; gap:14px; }
+  .ce .ba .bx { flex:1; text-align:center; }
+  .ce .ba .bx .l { font-family:'IBM Plex Mono',monospace; font-size:9px; text-transform:uppercase; color:#8c8674; }
+  .ce .ba .bx .n { font-family:'Fraunces',serif; font-size:30px; font-weight:700; }
+  .ce .ba .bx.new .n { color:var(--accent); }
+  .ce .ba .ar { font-size:20px; color:var(--accent); }
+  .ce .lead .byl { font-family:'IBM Plex Mono',monospace; font-size:11px; color:#8c8674; }
+  .ce .rail .rh { font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#8c8674; padding-bottom:9px; border-bottom:2px solid var(--ink); margin-bottom:4px; }
+  .ce .st { padding:15px 0; border-bottom:1px solid var(--line); display:flex; gap:12px; }
+  .ce .st:last-child { border:none; }
+  .ce .st .num { font-family:'Fraunces',serif; font-size:16px; font-weight:700; color:#c3bca8; line-height:1; }
+  .ce .st h3 { font-family:'Fraunces',serif; font-size:16.5px; font-weight:600; line-height:1.18; margin-bottom:4px; }
+  .ce .st .m { font-family:'IBM Plex Mono',monospace; font-size:10px; color:#8c8674; }
+  .ce .st .pill2 { font-size:10px; font-weight:600; padding:1px 6px; border-radius:4px; }
+  .ce .desks { padding:0 24px 20px; }
+  .ce .dh { font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#8c8674; margin-bottom:12px; padding-top:18px; border-top:1px solid var(--line); }
+  .ce .dgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .ce .card { background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; transition:transform .18s, box-shadow .18s; }
+  .ce .card:hover { transform:translateY(-3px); box-shadow:0 14px 34px rgba(23,21,15,.1); }
+  .ce .card .cband { height:4px; }
+  .ce .card .cin { padding:15px; }
+  .ce .card .cat { font-family:'IBM Plex Mono',monospace; font-size:9.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; margin-bottom:8px; }
+  .ce .card h4 { font-family:'Fraunces',serif; font-size:18px; font-weight:600; line-height:1.18; margin-bottom:7px; }
+  .ce .card p { font-size:13px; color:#6a6555; line-height:1.5; margin-bottom:10px; }
+  .ce .card .kn { display:flex; gap:10px; }
+  .ce .card .kn .k { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:6px 9px; }
+  .ce .card .kn .k .kl { font-family:'IBM Plex Mono',monospace; font-size:8px; color:#8c8674; text-transform:uppercase; }
+  .ce .card .kn .k .kv { font-family:'Fraunces',serif; font-size:16px; font-weight:700; }
+  .ce .mktblk { padding:0 24px 28px; }
+  .ce .mkt2 { background:#17150f; color:#f3efe4; border-radius:18px; padding:22px; display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  .ce .mkt2 .mh { font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#9c9684; margin-bottom:14px; }
+  .ce .mkt2 .idx { display:flex; gap:26px; margin-bottom:16px; }
+  .ce .mkt2 .idx .k { font-family:'IBM Plex Mono',monospace; font-size:10px; color:#9c9684; }
+  .ce .mkt2 .idx .v { font-family:'Fraunces',serif; font-size:26px; font-weight:700; }
+  .ce .mkt2 .expl { font-size:14px; line-height:1.65; color:#d8d3c5; }
+  .ce .mkt2 .expl b { color:#fff; }
+  .ce .mkt2 .heat { display:grid; grid-template-columns:repeat(4,1fr); gap:7px; }
+  .ce .mkt2 .hc { border-radius:9px; padding:10px 7px; text-align:center; }
+  .ce .mkt2 .hc .hn { font-size:10.5px; } .ce .mkt2 .hc .hp { font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:600; margin-top:3px; }
+  .ce .mkt2 .posbg { background:rgba(110,231,168,.14); color:#6ee7a8; }
+  .ce .mkt2 .negbg { background:rgba(251,155,111,.14); color:#fb9b6f; }
+
+  /* Article reading preview (shared frame, concept-styled label) */
+  .artnote { margin-top:16px; padding:12px 16px; background:#16161c; border:1px dashed #3a3a46; border-radius:12px; font-size:12px; color:#9a9aa8; line-height:1.5; }
+  .artnote b { color:#cfcfe0; }
+
+  @media (max-width:820px){
+    .ca .grid,.cb .body,.ce .main,.ce .mkt2 { grid-template-columns:1fr; }
+    .ca .lead { border-right:none; border-bottom:1px solid #c9bfa6; }
+    .ca .mh-title { font-size:34px; } .ca .lead h1{font-size:28px;} .ca .lead p{columns:1;}
+    .cd .cards,.ce .dgrid { grid-template-columns:1fr 1fr; }
+    .cd .vc.wide{grid-column:span 2;} .cd .hero h1{max-width:100%; font-size:26px;}
+    .ce .lead h1{font-size:30px;} .cb .kpis{grid-template-columns:1fr 1fr 1fr;}
+    .cc .wrap,.cc .top{padding-left:22px; padding-right:22px;} .cc .lead h1{font-size:30px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="shell-bar">
+  <div class="shell-brand">Finance<span>Digest</span></div>
+  <div class="shell-sub">Design Directions · click to compare</div>
+  <div class="pills">
+    <div class="pill on" data-c="ca"><b>A</b> · Newspaper</div>
+    <div class="pill" data-c="cb"><b>B</b> · Dashboard</div>
+    <div class="pill" data-c="cc"><b>C</b> · Minimalist</div>
+    <div class="pill" data-c="cd"><b>D</b> · Visual Story</div>
+    <div class="pill" data-c="ce"><b>E</b> · Premium Editorial</div>
+  </div>
+</div>
+
+<div class="stage">
+
+  <!-- ============ CONCEPT A ============ -->
+  <div class="concept show" id="ca">
+    <div class="cmeta"><span class="tag">A</span><div><h2>Premium Financial Newspaper</h2><p>Classic broadsheet authority — double-rule masthead, serif throughout, drop caps, justified multi-column copy. Feels like a trusted print publication. For readers who equate serif + restraint with credibility.</p></div></div>
+    <div class="device ca">
+      <div class="masthead">
+        <div class="mh-top"><span>Thursday, 11 December 2026</span><span>Mumbai Edition · ₹ Markets</span></div>
+        <div class="mh-title">Finance Digest</div>
+        <div class="mh-rule">— India's Daily Business Brief —</div>
+      </div>
+      <div class="nav"><a class="act">Front Page</a><a>Markets</a><a>Companies</a><a>Economy</a><a>Opinion</a></div>
+      <div class="grid">
+        <div class="lead">
+          <div class="kicker">Monetary Policy</div>
+          <h1>RBI Cuts Rate for First Time in Two Years</h1>
+          <div class="sub">Repo lowered 25 bps to 6.25% as inflation cools to 4.8%; Governor signals room for one more cut.</div>
+          <p>The Reserve Bank of India lowered its benchmark repo rate by a quarter point on Thursday, the first reduction since early 2023, citing a durable easing in consumer price inflation. The six-member Monetary Policy Committee voted 5–1 in favour, with one member preferring to hold. Home- and auto-loan borrowers stand to benefit as banks pass on cheaper funding, while depositors face softer returns on fixed deposits over the coming quarters.</p>
+        </div>
+        <div class="rail">
+          <div class="rail-h">Also on the Front Page</div>
+          <div class="story"><h3>Reliance Q3 Profit Climbs 12% to ₹21,804 cr</h3><p>Retail and Jio offset a softer refining margin; capex guidance held.</p><div class="byl">Companies · 4 min read</div></div>
+          <div class="story"><h3>Nifty Ends at Record 25,963</h3><p>IT and pharma lead a broad advance as rate-cut hopes build.</p><div class="byl">Markets · 2 min read</div></div>
+          <div class="story"><h3>TCS Wins $1.5 bn Cloud Deal</h3><p>Seven-year contract to migrate a European bank's core systems.</p><div class="byl">Technology · 3 min read</div></div>
+        </div>
+      </div>
+      <div class="markets">
+        <div class="mh">Markets at the Close</div>
+        <div class="mrow">
+          <div class="m"><div class="k">Nifty 50</div><div class="v up">25,963 <span style="font-size:13px">▲ 0.11%</span></div></div>
+          <div class="m"><div class="k">Sensex</div><div class="v up">84,512 <span style="font-size:13px">▲ 0.13%</span></div></div>
+          <div class="m"><div class="k">Bank Nifty</div><div class="v up">64,296 <span style="font-size:13px">▲ 0.22%</span></div></div>
+          <div class="m"><div class="k">Gold / 10g</div><div class="v dn">₹78,400 <span style="font-size:13px">▼ 0.3%</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="artnote"><b>Article experience:</b> stacked serif headline → italic standfirst → justified body with drop caps and inline pull-quotes. Simple vs Analytical = "Brief" and "In Depth" editions of the same column.</div>
+  </div>
+
+  <!-- ============ CONCEPT B ============ -->
+  <div class="concept" id="cb">
+    <div class="cmeta"><span class="tag">B</span><div><h2>Financial Intelligence Dashboard</h2><p>Data-forward and dark. Live ticker, sparklines, a sector heatmap and colour-coded moves — a modern terminal feel kept readable for ordinary users, not a Bloomberg wall.</p></div></div>
+    <div class="device cb">
+      <div class="top">
+        <div class="logo">Finance<i>Digest</i></div>
+        <div class="tnav"><a class="act">Pulse</a><a>Markets</a><a>News</a><a>Sectors</a><a>Portfolio</a></div>
+        <div class="live"><span class="dot"></span>LIVE · 11:04 IST</div>
+      </div>
+      <div class="ticker">
+        <div class="t"><div class="k">NIFTY 50</div><div class="v">25,963</div><div class="c pos">▲ 0.11%</div></div>
+        <div class="t"><div class="k">SENSEX</div><div class="v">84,512</div><div class="c pos">▲ 0.13%</div></div>
+        <div class="t"><div class="k">BANK NIFTY</div><div class="v">64,296</div><div class="c pos">▲ 0.22%</div></div>
+        <div class="t"><div class="k">USD/INR</div><div class="v">83.21</div><div class="c neg">▼ 0.08%</div></div>
+        <div class="t"><div class="k">GOLD</div><div class="v">78,400</div><div class="c neg">▼ 0.30%</div></div>
+      </div>
+      <div class="body">
+        <div class="panel feat">
+          <div class="ph"><h3>Top Story</h3><span class="brk">● BREAKING</span></div>
+          <h2>RBI cuts repo rate 25 bps to 6.25%</h2>
+          <p>First cut in two years as CPI cools to 4.8%. MPC voted 5–1; one more cut on the table this cycle.</p>
+          <div class="kpis">
+            <div class="kpi"><div class="kl">Repo rate</div><div class="kv">6.25%</div><div class="kc neg">▼ 25 bps</div></div>
+            <div class="kpi"><div class="kl">CPI</div><div class="kv">4.8%</div><div class="kc neg">▼ 0.4pp</div></div>
+            <div class="kpi"><div class="kl">MPC vote</div><div class="kv">5–1</div><div class="kc" style="color:#6b7488">for cut</div></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="ph"><h3>Top Movers</h3></div>
+          <div class="feedrow"><svg class="spark" viewBox="0 0 54 28"><polyline points="0,22 12,18 24,20 36,10 54,3" fill="none" stroke="#4ade80" stroke-width="2"/></svg><div class="fx"><h4>HCL Technologies</h4><div class="fm">NSE · IT</div></div><div class="chg pos">+3.19%</div></div>
+          <div class="feedrow"><svg class="spark" viewBox="0 0 54 28"><polyline points="0,20 12,21 24,14 36,12 54,6" fill="none" stroke="#4ade80" stroke-width="2"/></svg><div class="fx"><h4>Power Grid</h4><div class="fm">NSE · Utilities</div></div><div class="chg pos">+2.44%</div></div>
+          <div class="feedrow"><svg class="spark" viewBox="0 0 54 28"><polyline points="0,8 12,12 24,10 36,18 54,24" fill="none" stroke="#f87171" stroke-width="2"/></svg><div class="fx"><h4>Adani Enterprises</h4><div class="fm">NSE · Infra</div></div><div class="chg neg">−2.06%</div></div>
+          <div class="feedrow"><svg class="spark" viewBox="0 0 54 28"><polyline points="0,10 12,9 24,15 36,16 54,22" fill="none" stroke="#f87171" stroke-width="2"/></svg><div class="fx"><h4>ONGC</h4><div class="fm">NSE · Energy</div></div><div class="chg neg">−1.52%</div></div>
+        </div>
+        <div class="panel" style="grid-column:span 2">
+          <div class="ph"><h3>Sector Heatmap · Today</h3></div>
+          <div class="heat">
+            <div class="hc posbg"><div class="hn">Pharma</div><div class="hp">+1.4%</div></div>
+            <div class="hc posbg"><div class="hn">Banking</div><div class="hp">+0.3%</div></div>
+            <div class="hc posbg"><div class="hn">Auto</div><div class="hp">+0.2%</div></div>
+            <div class="hc negbg"><div class="hn">Metal</div><div class="hp">−0.5%</div></div>
+            <div class="hc negbg"><div class="hn">Energy</div><div class="hp">−0.5%</div></div>
+            <div class="hc negbg"><div class="hn">FMCG</div><div class="hp">−0.6%</div></div>
+            <div class="hc negbg"><div class="hn">Realty</div><div class="hp">−1.2%</div></div>
+            <div class="hc posbg"><div class="hn">IT</div><div class="hp">+0.9%</div></div>
+          </div>
+        </div>
+        <div class="panel" style="grid-column:span 2">
+          <div class="ph"><h3>Why the market moved</h3></div>
+          <div class="why">Rate-cut optimism and heavy <b style="color:#dde1ea">IT buying</b> (HCLTECH, INFY) outweighed weakness in energy and metals. Breadth was positive but thin — Nifty's +0.11% close masks a sharp divergence between defensives and commodity-linked names.</div>
+        </div>
+      </div>
+    </div>
+    <div class="artnote"><b>Article experience:</b> headline + a KPI strip up top, charts inline, a collapsible "data drawer." Analytical mode surfaces more panels (trend, comparison, timeline); Simple mode hides them behind one tap.</div>
+  </div>
+
+  <!-- ============ CONCEPT C ============ -->
+  <div class="concept" id="cc">
+    <div class="cmeta"><span class="tag">C</span><div><h2>Minimalist Reading Platform</h2><p>Medium-calm. One column, enormous whitespace, one restrained accent, type that does all the work. The most comfortable pure read — fewest distractions, least "financial-product" noise.</p></div></div>
+    <div class="device cc">
+      <div class="top"><div class="lg">Finance<i>Digest</i></div><nav><a class="act">Today</a><a>Markets</a><a>Explore</a><a>Saved</a></nav></div>
+      <div class="wrap">
+        <div class="date">Thursday · 11 December 2026</div>
+        <div class="lead">
+          <div class="cat">Economy &amp; Policy</div>
+          <h1>RBI cuts rate for the first time in two years</h1>
+          <p>The central bank lowered its repo rate by a quarter point to 6.25% as inflation cooled to 4.8% — a signal that cheaper loans may be on the way.</p>
+          <div class="meta">5 min read · Reuters, Mint</div>
+        </div>
+        <a class="item"><div class="cat">Companies</div><h3>Reliance Q3 profit climbs 12% to ₹21,804 crore</h3><p>Retail and Jio carried the quarter as refining margins softened.</p><div class="meta">4 min read · Economic Times</div></a>
+        <a class="item"><div class="cat">Markets</div><h3>Nifty closes at a record 25,963</h3><p>A broad advance led by IT and pharma as rate-cut hopes built through the session.</p><div class="meta">2 min read · Business Standard</div></a>
+        <a class="item"><div class="cat">Technology</div><h3>TCS wins a $1.5 billion cloud contract</h3><p>A seven-year deal to migrate a European bank's core banking systems.</p><div class="meta">3 min read · Moneycontrol</div></a>
+        <div class="mkt">
+          <div class="mh">Markets today</div>
+          <div class="row">
+            <div class="m"><div class="k">Nifty 50</div><div class="v up">25,963 ▲ 0.11%</div></div>
+            <div class="m"><div class="k">Sensex</div><div class="v up">84,512 ▲ 0.13%</div></div>
+            <div class="m"><div class="k">Bank Nifty</div><div class="v up">64,296 ▲ 0.22%</div></div>
+          </div>
+          <div class="expl">A quiet, positive day. IT and pharma did the lifting while energy and realty slipped — leaving the headline indices up only slightly despite a firmer tone beneath the surface.</div>
+        </div>
+        <a class="item"><div class="cat">Commodities</div><h3>Gold eases to ₹78,400 per 10 grams</h3><p>A stronger rupee and calmer global cues pulled prices back from recent highs.</p><div class="meta">2 min read · Mint</div></a>
+      </div>
+    </div>
+    <div class="artnote"><b>Article experience:</b> a single measured column (~680px), generous line-height, quiet inline charts. Simple/Analytical is a subtle top toggle; nothing competes with the words.</div>
+  </div>
+
+  <!-- ============ CONCEPT D ============ -->
+  <div class="concept" id="cd">
+    <div class="cmeta"><span class="tag">D</span><div><h2>Visual Storytelling Platform</h2><p>News as infographics. Big numbers, before/after blocks, mini-charts and an icon system carry each story so you grasp it at a glance. Boldest, most differentiated — and the most work to produce well.</p></div></div>
+    <div class="device cd">
+      <div class="top"><div class="lg">Finance<i>Digest</i></div><nav><a class="act">Today</a><a>Markets</a><a>Sectors</a><a>Learn</a></nav></div>
+      <div class="stage2">
+        <div class="hero">
+          <span class="ribbon">● Breaking · Policy</span>
+          <h1>RBI cuts the repo rate for the first time in 2 years</h1>
+          <div class="ba">
+            <div class="bx"><div class="l">Was</div><div class="n">6.50%</div></div>
+            <div class="arr">→</div>
+            <div class="bx new"><div class="l">Now</div><div class="n">6.25%</div></div>
+            <div class="bx" style="background:transparent;border:none;text-align:left;margin-left:6px"><div class="l">Why</div><div style="font-size:13px;max-width:200px;line-height:1.4;margin-top:3px">Inflation cooled to 4.8%, giving room to make loans cheaper.</div></div>
+          </div>
+        </div>
+        <div class="cards">
+          <div class="vc"><div class="emoji">🏢</div><div class="tp">Results</div><h3>Reliance Q3 profit</h3><div class="big up">+12%</div><div class="cap">₹21,804 cr · retail &amp; Jio led</div></div>
+          <div class="vc"><div class="emoji">📈</div><div class="tp">Markets</div><h3>Nifty record close</h3><div class="big">25,963</div><div class="cap up">▲ 0.11% · all-time high</div></div>
+          <div class="vc"><div class="emoji">💻</div><div class="tp">Deal</div><h3>TCS cloud win</h3><div class="big">$1.5B</div><div class="cap">7-yr European bank contract</div></div>
+          <div class="vc wide"><div class="tp">Sector performance · today</div><h3 style="margin-bottom:6px">Pharma leads, realty lags</h3>
+            <div class="bars"><div class="b" style="height:100%"></div><div class="b" style="height:42%"></div><div class="b" style="height:36%"></div><div class="b" style="height:60%;background:#ffd0c8"></div><div class="b" style="height:66%;background:#ffd0c8"></div></div>
+            <div class="barlbl"><span>Pharma<br>+1.4</span><span>Bank<br>+0.3</span><span>Auto<br>+0.2</span><span>Energy<br>−0.5</span><span>Realty<br>−1.2</span></div>
+          </div>
+          <div class="vc"><div class="emoji">🥇</div><div class="tp">Commodity</div><h3>Gold slips</h3><div class="big dn">₹78.4k</div><div class="cap dn">▼ 0.3% · per 10g</div></div>
+        </div>
+        <div class="sectors" style="margin-top:14px">
+          <span class="chip upc up">Pharma +1.4%</span><span class="chip upc up">Banking +0.3%</span><span class="chip upc up">Auto +0.2%</span><span class="chip dnc dn">Metal −0.5%</span><span class="chip dnc dn">Energy −0.5%</span><span class="chip dnc dn">Realty −1.2%</span>
+        </div>
+      </div>
+    </div>
+    <div class="artnote"><b>Article experience:</b> scroll-driven — each section is a visual (before/after, timeline, animated bars, stakeholder map). Simple mode = the visuals + one line each; Analytical = the same visuals with full prose between them.</div>
+  </div>
+
+  <!-- ============ CONCEPT E ============ -->
+  <div class="concept" id="ce">
+    <div class="cmeta"><span class="tag">E</span><div><h2>Premium Modern Editorial — recommended</h2><p>The synthesis: A's serif authority + C's whitespace + B's data panels + D's key-number visuals, under one distinctive brand (ink + forest-green + ember). Elevates what you already have rather than replacing it.</p></div></div>
+    <div class="device ce">
+      <div class="top">
+        <div class="lg">Finance<i>Digest</i></div>
+        <nav><a class="act">Today</a><a>Markets</a><a>Companies</a><a>Economy</a><a>Sectors</a></nav>
+        <div class="srch">⌕ Search</div>
+      </div>
+      <div class="ribbon">
+        <span class="ti"><span class="k">NIFTY</span><span class="v up">25,963 ▲0.11%</span></span>
+        <span class="ti"><span class="k">SENSEX</span><span class="v up">84,512 ▲0.13%</span></span>
+        <span class="ti"><span class="k">BANKNIFTY</span><span class="v up">64,296 ▲0.22%</span></span>
+        <span class="ti"><span class="k">USD/INR</span><span class="v dn">83.21 ▼0.08%</span></span>
+        <span class="ti"><span class="k">GOLD</span><span class="v dn">78,400 ▼0.30%</span></span>
+      </div>
+      <div class="main">
+        <div class="lead">
+          <span class="kick">Monetary Policy · Breaking</span>
+          <h1>RBI cuts rate for the first time in two years</h1>
+          <div class="dek">The repo rate falls 25 bps to 6.25% as inflation cools to 4.8%. Borrowers win, savers give a little back — and the Governor hints at one more cut.</div>
+          <div class="viz">
+            <div class="vh">The change · source: RBI</div>
+            <div class="ba"><div class="bx"><div class="l">Previous</div><div class="n">6.50%</div></div><div class="ar">→</div><div class="bx new"><div class="l">Now</div><div class="n">6.25%</div></div><div class="bx"><div class="l">CPI</div><div class="n up" style="font-size:24px">4.8%</div></div></div>
+          </div>
+          <div class="byl">Reuters, Mint · 5 min read · Simple / Analytical</div>
+        </div>
+        <div class="rail">
+          <div class="rh">Top Stories</div>
+          <div class="st"><div class="num">01</div><div><h3>Reliance Q3 profit climbs 12% to ₹21,804 cr</h3><div class="m"><span class="pill2" style="background:var(--up-bg,#e6f6f0);color:#2a8a5c">▲ Positive</span> Companies · 4 min</div></div></div>
+          <div class="st"><div class="num">02</div><div><h3>Nifty closes at record 25,963</h3><div class="m"><span class="pill2" style="background:#e6f6f0;color:#2a8a5c">▲ Positive</span> Markets · 2 min</div></div></div>
+          <div class="st"><div class="num">03</div><div><h3>TCS wins $1.5bn cloud deal</h3><div class="m"><span class="pill2" style="background:#e6f6f0;color:#2a8a5c">▲ Positive</span> Technology · 3 min</div></div></div>
+          <div class="st"><div class="num">04</div><div><h3>Gold eases to ₹78,400 per 10g</h3><div class="m"><span class="pill2" style="background:#fcecec;color:#d4552e">▼ Softer</span> Commodities · 2 min</div></div></div>
+        </div>
+      </div>
+      <div class="desks">
+        <div class="dh">By the desk</div>
+        <div class="dgrid">
+          <div class="card"><div class="cband" style="background:#2a8a5c"></div><div class="cin"><div class="cat" style="color:#2a8a5c">Banking &amp; Finance</div><h4>Lenders set to reprice home loans lower</h4><p>Floating-rate EMIs should ease within a quarter as banks pass on the cut.</p><div class="kn"><div class="k"><div class="kl">Repo</div><div class="kv">6.25%</div></div><div class="k"><div class="kl">Impact</div><div class="kv up">EMIs ↓</div></div></div></div></div>
+          <div class="card"><div class="cband" style="background:#c2410c"></div><div class="cin"><div class="cat" style="color:#c2410c">Technology</div><h4>IT majors ride a fresh deal wave</h4><p>TCS's $1.5bn win follows a run of large multi-year contracts.</p><div class="kn"><div class="k"><div class="kl">Deal</div><div class="kv">$1.5B</div></div><div class="k"><div class="kl">Term</div><div class="kv">7 yrs</div></div></div></div></div>
+          <div class="card"><div class="cband" style="background:#1b5e3f"></div><div class="cin"><div class="cat" style="color:#1b5e3f">Energy</div><h4>Oil &amp; gas names drag on the index</h4><p>ONGC and refiners slipped as crude held range-bound.</p><div class="kn"><div class="k"><div class="kl">ONGC</div><div class="kv dn">−1.5%</div></div><div class="k"><div class="kl">Sector</div><div class="kv dn">−0.5%</div></div></div></div></div>
+        </div>
+      </div>
+      <div class="mktblk">
+        <div class="mkt2">
+          <div>
+            <div class="mh">Market Reasoning · Today</div>
+            <div class="idx"><div><div class="k">NIFTY 50</div><div class="v up">25,963</div></div><div><div class="k">SENSEX</div><div class="v up">84,512</div></div><div><div class="k">BANK NIFTY</div><div class="v up">64,296</div></div></div>
+            <div class="expl"><b>Why it moved:</b> rate-cut optimism plus heavy IT buying offset weakness in energy and metals. Breadth was positive but narrow — a quiet green close that hides a real split between defensives and commodity names.</div>
+          </div>
+          <div>
+            <div class="mh">Sectors</div>
+            <div class="heat">
+              <div class="hc posbg"><div class="hn">Pharma</div><div class="hp">+1.4%</div></div>
+              <div class="hc posbg"><div class="hn">Banking</div><div class="hp">+0.3%</div></div>
+              <div class="hc posbg"><div class="hn">Auto</div><div class="hp">+0.2%</div></div>
+              <div class="hc posbg"><div class="hn">IT</div><div class="hp">+0.9%</div></div>
+              <div class="hc negbg"><div class="hn">Metal</div><div class="hp">−0.5%</div></div>
+              <div class="hc negbg"><div class="hn">Energy</div><div class="hp">−0.5%</div></div>
+              <div class="hc negbg"><div class="hn">FMCG</div><div class="hp">−0.6%</div></div>
+              <div class="hc negbg"><div class="hn">Realty</div><div class="hp">−1.2%</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="artnote"><b>Article experience:</b> serif headline + dek → the Simple/Analytical toggle you just shipped → tap-to-explore number cards, inline viz, stakeholder explorer. This concept <b>reuses your new reader almost as-is</b> and dresses the homepage to match it.</div>
+  </div>
+
+</div>
+
+<script>
+  const pills = document.querySelectorAll('.pill');
+  const panels = document.querySelectorAll('.concept');
+  pills.forEach(p => p.addEventListener('click', () => {
+    pills.forEach(x => x.classList.remove('on'));
+    panels.forEach(x => x.classList.remove('show'));
+    p.classList.add('on');
+    document.getElementById(p.dataset.c).classList.add('show');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }));
+</script>
+</body>
+</html>

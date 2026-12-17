@@ -436,6 +436,50 @@ def validate_and_fix(prompt: str, max_tokens: int, allowed: set) -> dict:
     return ai
 
 
+# ── Index prev-close baseline: durable store ─────────────────────────────────
+# The carry-forward baseline must survive across runs AND machines. The pipeline
+# + its local .index_prevclose.json otherwise live on a single Mac (no CI), so a
+# fresh checkout / a run from elsewhere lost the chain and produced a stale "two
+# sessions ago" %. We now persist the baseline in Supabase (a dedicated row in the
+# SAME market_data table the site already uses — no new migration; the frontend
+# only ever reads id='latest', so this row is invisible to it) and keep the local
+# JSON as a cache/fallback. Supabase is authoritative on read.
+PREVCLOSE_FILE = ".index_prevclose.json"
+PREVCLOSE_ROW  = "index_prevclose"
+
+
+def load_prevclose() -> dict:
+    """Baseline load: Supabase first (durable), local JSON as fallback. Never raises."""
+    try:
+        res = supabase.table("market_data").select("data").eq("id", PREVCLOSE_ROW).limit(1).execute()
+        rows = res.data or []
+        if rows and isinstance(rows[0].get("data"), dict):
+            return rows[0]["data"]
+    except Exception as e:
+        print(f"  ⚠️  prev-close: Supabase read failed ({str(e)[:70]}); using local cache")
+    try:
+        with open(PREVCLOSE_FILE) as f:
+            return json.load(f) or {}
+    except Exception:
+        return {}
+
+
+def save_prevclose(new_pc: dict):
+    """Persist the baseline to BOTH Supabase (durable) and the local file (cache).
+    Never raises — a failed persist just means the next run re-derives from a store."""
+    try:
+        supabase.table("market_data").upsert({
+            "id": PREVCLOSE_ROW, "data": new_pc, "updated_at": datetime.utcnow().isoformat(),
+        }).execute()
+    except Exception as e:
+        print(f"  ⚠️  prev-close: Supabase persist skipped ({str(e)[:70]})")
+    try:
+        with open(PREVCLOSE_FILE, "w") as f:
+            json.dump(new_pc, f)
+    except Exception as e:
+        print(f"  ⚠️  prev-close: local cache write skipped ({e})")
+
+
 def generate_indian_summary(light: bool = False) -> dict:
     print("  Fetching live Indian prices...")
     prices   = fetch_prices({"Sensex": "^BSESN", "Nifty 50": "^NSEI", "Bank Nifty": "^NSEBANK"})
@@ -466,6 +510,95 @@ def generate_indian_summary(light: bool = False) -> dict:
         sym = spark_syms.get(idx["label"])
         if sym:
             idx["spark"] = fetch_intraday(sym)
+
+    # ── Reliable Indian index % via prior-day-close carry-forward ────────────
+    # Yahoo's Indian daily *closes* are unreliable (phantom prev-closes → wrong %s
+    # like Bank Nifty -6.47% / Sensex -1.26% vs the real -1.09%), but its latest
+    # *level* matches TradingView. So we never trust Yahoo's prev-close: we compute
+    # the day change against the PRIOR TRADING DAY's close, which we persist
+    # ourselves in .index_prevclose.json (chaining each day's reliable level).
+    # Net: level + % that match TradingView. If no clean baseline exists we publish
+    # the level with NO % (the site shows level + direction) rather than a Yahoo-
+    # derived number we can't stand behind.
+    # The baseline file is seeded with the verified 15–16 Dec closes; going forward
+    # it rolls automatically. To get exchange-exact %s even on the first run of a
+    # new source, this can later be swapped for NSE allIndices / BSE (reliable from
+    # a residential IP) — the carry-forward then just becomes the fallback.
+    import datetime as _dt
+    _UP, _DN = "▲", "▼"
+    def _num(v):
+        try: return float(str(v).replace(",", "").strip())
+        except Exception: return None
+    def _pdate(s):                                           # "YYYY-MM-DD" -> date | None
+        try: return _dt.datetime.strptime(str(s), "%Y-%m-%d").date()
+        except Exception: return None
+    def _weekday_gap(d0, d1):
+        """Trading weekdays (Mon–Fri) strictly between d0 and d1. A healthy daily
+        chain has gap 0 (Fri→Mon included); a single mid-week/Monday holiday gives 1.
+        A gap of ≥2 means ≥2 sessions were skipped, so the stored close is NOT
+        yesterday's — a 'daily' % off it is a multi-session move mislabeled as today."""
+        n, cur = 0, d0 + _dt.timedelta(days=1)
+        while cur < d1:
+            if cur.weekday() < 5: n += 1
+            cur += _dt.timedelta(days=1)
+        return n
+    today_str  = _dt.datetime.now().strftime("%Y-%m-%d")  # pipeline runs in IST
+    today_date = _dt.datetime.now().date()
+    try:
+        _pc = load_prevclose()                                # Supabase-first, file fallback
+        curr_levels = {i["label"]: _num(i.get("value")) for i in indices if _num(i.get("value"))}
+        c = _pc.get("curr") or {}
+        if c.get("date") == today_str:                       # same day: baseline = prior day's close
+            baseline      = (_pc.get("prev") or {}).get("levels") or {}
+            baseline_date = (_pc.get("prev") or {}).get("date")
+            new_pc = {"prev": _pc.get("prev") or {}, "curr": {"date": today_str, "levels": curr_levels or c.get("levels", {})}}
+        elif c.get("levels"):                                # new day: yesterday's close becomes the baseline
+            baseline      = c.get("levels") or {}
+            baseline_date = c.get("date")
+            new_pc = {"prev": {"date": c.get("date"), "levels": c.get("levels")}, "curr": {"date": today_str, "levels": curr_levels}}
+        else:                                                # first run / no history
+            baseline, baseline_date = {}, None
+            new_pc = {"prev": _pc.get("prev") or {}, "curr": {"date": today_str, "levels": curr_levels}}
+        # ── Freshness guard (the "compared to two sessions ago" fix) ─────────────
+        # The baseline is a valid "yesterday's close" ONLY if it is the most recent
+        # prior trading session. If a run was missed (Mac off / a scraper day / a
+        # skipped morning), the stored close can be 2+ sessions old and a % off it is
+        # exactly the wrong multi-session number. When that's detected, publish level
+        # + direction only (never a wrong %); the chain self-heals on the next run
+        # (today's close becomes tomorrow's baseline). A missing/future date is also
+        # untrusted. Rare long exchange holidays (≥2 sessions) suppress the % for one
+        # day — a safe, correct trade for never showing a bogus %.
+        _bd = _pdate(baseline_date)
+        if baseline and (_bd is None or _bd >= today_date or _weekday_gap(_bd, today_date) >= 2):
+            print(f"  ⚠️  prev-close baseline looks stale (dated {baseline_date}, today {today_str}): "
+                  "≥2 trading sessions skipped, so it isn't yesterday's close. Publishing "
+                  "level + direction only (no %); re-run next trading day to re-chain.")
+            baseline = {}
+        for i in indices:
+            curr = _num(i.get("value")); pc = baseline.get(i["label"]) if baseline else None
+            if curr is not None and pc and pc > 0:
+                chg = curr - pc; pctv = chg / pc * 100.0
+                i["change"] = f"{_UP if chg >= 0 else _DN} {abs(chg):,.0f}"
+                i["pct"]    = f"{'+' if chg >= 0 else ''}{pctv:.2f}%"
+                i["up"]     = bool(chg >= 0)
+            else:
+                i["change"] = ""; i["pct"] = ""              # safe: level + direction only, never a wrong %
+        save_prevclose(new_pc)                                # durable (Supabase) + local cache
+    except Exception as _e:
+        print(f"  ⚠️  index carry-forward failed ({_e}); publishing level + direction only")
+        for i in indices:
+            i["change"] = ""; i["pct"] = ""
+    verdict = compute_verdict(indices)   # recompute from the corrected up/down
+    _dir = lambda x: "higher" if x.get("up", True) else "lower"
+    index_dir = ", ".join(f"{i['label']} {_dir(i)}" for i in indices)
+    # Feed the real (carry-forward) index %s when we have them; fall back to
+    # direction for any index we couldn't price. build_allowed() whitelists these
+    # pct/change, so the LLM may cite them and sanitize_numbers won't strip them.
+    def _ixbit(i):
+        p = i.get("pct")
+        return f"{i['label']} {p}" if p else f"{i['label']} {_dir(i)}"
+    index_live = ", ".join(_ixbit(i) for i in indices)
+
     # Market-sentiment breadth: share of sectors advancing.
     up_sec = sum(1 for x in sectors if x.get("pct", 0) >= 0)
     s_score = round(100 * up_sec / len(sectors)) if sectors else 50
@@ -483,7 +616,7 @@ def generate_indian_summary(light: bool = False) -> dict:
         # Skips the heavy narrative/tiles to stay fast + cheap — the full report is
         # written once by the end-of-day run.
         light_prompt = f"""Today is {today}. Intraday update — the Indian market is "{verdict}" so far.
-LIVE INDEX DATA: Sensex {s.get('pct')}, Nifty 50 {n.get('pct')}, Bank Nifty {b.get('pct')}.
+LIVE INDEX DATA (cite these EXACT index %s where a % is given — they match TradingView; any entry shown as "higher/lower" has no reliable % this run, so state its direction only and never invent a number): {index_live}.
 REAL SECTOR MOVES (reference, do NOT invent): {sector_txt}
 TOP STOCK MOVES (reference, do NOT invent): {movers_txt}
 
@@ -514,7 +647,7 @@ Return ONLY this JSON:
 
     prompt = f"""Today is {today}. The Indian market had an overall "{verdict}" day.
 
-LIVE INDEX DATA: Sensex {s.get('pct')}, Nifty 50 {n.get('pct')}, Bank Nifty {b.get('pct')}.
+LIVE INDEX DATA (cite these EXACT index %s where a % is given — they match TradingView; any entry shown as "higher/lower" has no reliable % this run, so state its direction only and never invent a number): {index_live}.
 REAL SECTOR MOVES (already computed — reference these, do NOT invent numbers): {sector_txt}
 COMMODITIES & CURRENCY (today, REAL — these are the ONLY oil/gold/rupee figures you may cite; they match the live on-site widgets): {cfx_txt}
 RECENT NEWS HEADLINES:
@@ -525,7 +658,7 @@ NUMBERS RULE — every price, level or % you write MUST come verbatim from a dat
 Write a market summary. Return ONLY this JSON:
 {{
   "lead": "<ONE short sentence, max 22 words: the day's verdict + the single biggest driver, plain English>",
-  "brief": "<1 sentence with the key index moves in words, e.g. 'Sensex rose 0.8% and Nifty 0.6% on ...'>",
+  "brief": "<1 sentence on the day's move — lead with the index %s from the LIVE INDEX DATA line when they are given (e.g. 'The Sensex fell 1.09% and the Nifty 0.90%, with Bank Nifty down 1.30%'), and/or name the sector drivers with their %s. Use ONLY figures from the data above; if an index shows no %, state its direction in words>",
   "why": ["<2 to 4 short cause→effect reasons the market moved TODAY. Each names a concrete driver AND its effect on the index, in that order, plain English. Ground every one in the data/news above; NEVER invent numbers. Only mention oil or the rupee if it is in the COMMODITIES & CURRENCY line, and then use that exact figure. e.g. 'A closing-auction recovery lifted the Sensex in the final hour', 'Banking gains offset weakness in IT'>"],
   "indexReasons": {{
     "Sensex":     {{"drivers": ["<2 short, plain-English reasons the SENSEX specifically moved today, EACH naming a real stock or sector and its % move from the data above>"]}},
