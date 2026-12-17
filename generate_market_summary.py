@@ -436,6 +436,50 @@ def validate_and_fix(prompt: str, max_tokens: int, allowed: set) -> dict:
     return ai
 
 
+# ── Index prev-close baseline: durable store ─────────────────────────────────
+# The carry-forward baseline must survive across runs AND machines. The pipeline
+# + its local .index_prevclose.json otherwise live on a single Mac (no CI), so a
+# fresh checkout / a run from elsewhere lost the chain and produced a stale "two
+# sessions ago" %. We now persist the baseline in Supabase (a dedicated row in the
+# SAME market_data table the site already uses — no new migration; the frontend
+# only ever reads id='latest', so this row is invisible to it) and keep the local
+# JSON as a cache/fallback. Supabase is authoritative on read.
+PREVCLOSE_FILE = ".index_prevclose.json"
+PREVCLOSE_ROW  = "index_prevclose"
+
+
+def load_prevclose() -> dict:
+    """Baseline load: Supabase first (durable), local JSON as fallback. Never raises."""
+    try:
+        res = supabase.table("market_data").select("data").eq("id", PREVCLOSE_ROW).limit(1).execute()
+        rows = res.data or []
+        if rows and isinstance(rows[0].get("data"), dict):
+            return rows[0]["data"]
+    except Exception as e:
+        print(f"  ⚠️  prev-close: Supabase read failed ({str(e)[:70]}); using local cache")
+    try:
+        with open(PREVCLOSE_FILE) as f:
+            return json.load(f) or {}
+    except Exception:
+        return {}
+
+
+def save_prevclose(new_pc: dict):
+    """Persist the baseline to BOTH Supabase (durable) and the local file (cache).
+    Never raises — a failed persist just means the next run re-derives from a store."""
+    try:
+        supabase.table("market_data").upsert({
+            "id": PREVCLOSE_ROW, "data": new_pc, "updated_at": datetime.utcnow().isoformat(),
+        }).execute()
+    except Exception as e:
+        print(f"  ⚠️  prev-close: Supabase persist skipped ({str(e)[:70]})")
+    try:
+        with open(PREVCLOSE_FILE, "w") as f:
+            json.dump(new_pc, f)
+    except Exception as e:
+        print(f"  ⚠️  prev-close: local cache write skipped ({e})")
+
+
 def generate_indian_summary(light: bool = False) -> dict:
     print("  Fetching live Indian prices...")
     prices   = fetch_prices({"Sensex": "^BSESN", "Nifty 50": "^NSEI", "Bank Nifty": "^NSEBANK"})
@@ -481,28 +525,55 @@ def generate_indian_summary(light: bool = False) -> dict:
     # new source, this can later be swapped for NSE allIndices / BSE (reliable from
     # a residential IP) — the carry-forward then just becomes the fallback.
     import datetime as _dt
-    PCF = ".index_prevclose.json"
     _UP, _DN = "▲", "▼"
     def _num(v):
         try: return float(str(v).replace(",", "").strip())
         except Exception: return None
-    today_str = _dt.datetime.now().strftime("%Y-%m-%d")   # pipeline runs in IST
+    def _pdate(s):                                           # "YYYY-MM-DD" -> date | None
+        try: return _dt.datetime.strptime(str(s), "%Y-%m-%d").date()
+        except Exception: return None
+    def _weekday_gap(d0, d1):
+        """Trading weekdays (Mon–Fri) strictly between d0 and d1. A healthy daily
+        chain has gap 0 (Fri→Mon included); a single mid-week/Monday holiday gives 1.
+        A gap of ≥2 means ≥2 sessions were skipped, so the stored close is NOT
+        yesterday's — a 'daily' % off it is a multi-session move mislabeled as today."""
+        n, cur = 0, d0 + _dt.timedelta(days=1)
+        while cur < d1:
+            if cur.weekday() < 5: n += 1
+            cur += _dt.timedelta(days=1)
+        return n
+    today_str  = _dt.datetime.now().strftime("%Y-%m-%d")  # pipeline runs in IST
+    today_date = _dt.datetime.now().date()
     try:
-        try:
-            with open(PCF) as _f: _pc = json.load(_f) or {}
-        except Exception:
-            _pc = {}
+        _pc = load_prevclose()                                # Supabase-first, file fallback
         curr_levels = {i["label"]: _num(i.get("value")) for i in indices if _num(i.get("value"))}
         c = _pc.get("curr") or {}
         if c.get("date") == today_str:                       # same day: baseline = prior day's close
-            baseline = (_pc.get("prev") or {}).get("levels") or {}
+            baseline      = (_pc.get("prev") or {}).get("levels") or {}
+            baseline_date = (_pc.get("prev") or {}).get("date")
             new_pc = {"prev": _pc.get("prev") or {}, "curr": {"date": today_str, "levels": curr_levels or c.get("levels", {})}}
         elif c.get("levels"):                                # new day: yesterday's close becomes the baseline
-            baseline = c.get("levels") or {}
+            baseline      = c.get("levels") or {}
+            baseline_date = c.get("date")
             new_pc = {"prev": {"date": c.get("date"), "levels": c.get("levels")}, "curr": {"date": today_str, "levels": curr_levels}}
         else:                                                # first run / no history
-            baseline = {}
+            baseline, baseline_date = {}, None
             new_pc = {"prev": _pc.get("prev") or {}, "curr": {"date": today_str, "levels": curr_levels}}
+        # ── Freshness guard (the "compared to two sessions ago" fix) ─────────────
+        # The baseline is a valid "yesterday's close" ONLY if it is the most recent
+        # prior trading session. If a run was missed (Mac off / a scraper day / a
+        # skipped morning), the stored close can be 2+ sessions old and a % off it is
+        # exactly the wrong multi-session number. When that's detected, publish level
+        # + direction only (never a wrong %); the chain self-heals on the next run
+        # (today's close becomes tomorrow's baseline). A missing/future date is also
+        # untrusted. Rare long exchange holidays (≥2 sessions) suppress the % for one
+        # day — a safe, correct trade for never showing a bogus %.
+        _bd = _pdate(baseline_date)
+        if baseline and (_bd is None or _bd >= today_date or _weekday_gap(_bd, today_date) >= 2):
+            print(f"  ⚠️  prev-close baseline looks stale (dated {baseline_date}, today {today_str}): "
+                  "≥2 trading sessions skipped, so it isn't yesterday's close. Publishing "
+                  "level + direction only (no %); re-run next trading day to re-chain.")
+            baseline = {}
         for i in indices:
             curr = _num(i.get("value")); pc = baseline.get(i["label"]) if baseline else None
             if curr is not None and pc and pc > 0:
@@ -512,10 +583,7 @@ def generate_indian_summary(light: bool = False) -> dict:
                 i["up"]     = bool(chg >= 0)
             else:
                 i["change"] = ""; i["pct"] = ""              # safe: level + direction only, never a wrong %
-        try:
-            with open(PCF, "w") as _f: json.dump(new_pc, _f)
-        except Exception as _e:
-            print(f"  ⚠️  could not persist prev-close baseline: {_e}")
+        save_prevclose(new_pc)                                # durable (Supabase) + local cache
     except Exception as _e:
         print(f"  ⚠️  index carry-forward failed ({_e}); publishing level + direction only")
         for i in indices:
