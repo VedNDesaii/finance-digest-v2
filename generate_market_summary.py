@@ -6,6 +6,7 @@ import yfinance as yf
 from supabase import create_client
 from dotenv import load_dotenv
 from datetime import datetime
+import datetime as _dt
 import os
 import sys
 
@@ -34,6 +35,65 @@ Never use jargon without explaining it. Keep every field concise.
 Always return ONLY valid JSON — no markdown, no explanation, nothing else."""
 
 
+# ── Trading calendar (weekends + known NSE holidays) ─────────────────────────
+# Weekends alone fix the "lists tomorrow (Saturday)" bug. We additionally skip the
+# fixed-date NATIONAL holidays that NSE reliably closes for (safe to hardcode —
+# their dates don't move year to year). Moveable festival holidays (Holi, Diwali,
+# etc.) shift annually and are intentionally NOT guessed here: omitting one only
+# treats a closed day as open (the prior behaviour), whereas a wrong date would
+# mislabel a real session as closed. Fill in the moveable days each year from the
+# official NSE holiday list if you want "next session" exact across them too.
+NSE_HOLIDAYS = {
+    f"{y}-{md}"
+    for y in (2025, 2026, 2027)
+    for md in ("01-26", "05-01", "08-15", "10-02", "12-25")  # Republic Day, Maharashtra Day, Independence Day, Gandhi Jayanti, Christmas
+}
+
+
+def _is_trading_day(d: _dt.date) -> bool:
+    return d.weekday() < 5 and d.isoformat() not in NSE_HOLIDAYS
+
+
+def _next_trading_day(d: _dt.date) -> _dt.date:
+    nd = d + _dt.timedelta(days=1)
+    while not _is_trading_day(nd):
+        nd += _dt.timedelta(days=1)
+    return nd
+
+
+def _prev_trading_day(d: _dt.date) -> _dt.date:
+    pd = d - _dt.timedelta(days=1)
+    while not _is_trading_day(pd):
+        pd -= _dt.timedelta(days=1)
+    return pd
+
+
+def _sessions_between(d0: _dt.date, d1: _dt.date):
+    """Count of trading sessions strictly between d0 and d1 (None if unknown/reversed).
+    0 ⇒ d0 and d1 are consecutive trading sessions; ≥1 ⇒ a session was skipped."""
+    if not d0 or not d1 or d1 < d0:
+        return None
+    n, cur = 0, d0 + _dt.timedelta(days=1)
+    while cur < d1:
+        if _is_trading_day(cur):
+            n += 1
+        cur += _dt.timedelta(days=1)
+    return n
+
+
+def date_context() -> dict:
+    """Weekday-aware date facts for the prompts, so the model never guesses the day
+    of week, invents a prior-day narrative, or says 'tomorrow' for a weekend/holiday."""
+    now = _dt.datetime.now()                       # pipeline runs in IST
+    d = now.date()
+    return {
+        "weekday":   now.strftime("%A"),
+        "today":     now.strftime("%A, %d %B %Y"),
+        "prev_sess": _prev_trading_day(d).strftime("%A, %d %B"),
+        "next_sess": _next_trading_day(d).strftime("%A, %d %B"),
+    }
+
+
 def _recent_closes(symbol: str, tries: int = 6):
     """Return (prev_close, last_close) from the last two *valid* trading days.
 
@@ -56,6 +116,28 @@ def _recent_closes(symbol: str, tries: int = 6):
     if last_err:
         print(f"  ⚠️  fetch failed for {symbol}: {last_err}")
     return None, None
+
+
+def _recent_closes_dated(symbol: str, tries: int = 6):
+    """Like _recent_closes but also returns the two close DATES, so a caller can tell
+    a clean consecutive-session move from a stale one. Returns
+    (prev, curr, prev_date, curr_date); any unknown part is None."""
+    last_err = None
+    for attempt in range(tries):
+        try:
+            hist = yf.Ticker(symbol).history(period="7d")
+            closes = hist["Close"].dropna() if hist is not None and not hist.empty else None
+            if closes is not None and len(closes) >= 2:
+                return (float(closes.iloc[-2]), float(closes.iloc[-1]),
+                        closes.index[-2].date(), closes.index[-1].date())
+            if closes is not None and len(closes) == 1:
+                return None, float(closes.iloc[-1]), None, closes.index[-1].date()
+        except Exception as e:
+            last_err = e
+        time.sleep(1.5 * (attempt + 1))
+    if last_err:
+        print(f"  ⚠️  fetch failed for {symbol}: {last_err}")
+    return None, None, None, None
 
 
 def fetch_prices(tickers: dict) -> dict:
@@ -82,42 +164,64 @@ def fetch_prices(tickers: dict) -> dict:
 
 
 def fetch_commodities_fx() -> dict:
-    """Real Brent, USD/INR and gold levels from Yahoo — the SAME source the on-site
-    Gold/FX widgets use — so AI prose can cite exact figures that match the widgets
-    instead of inventing them. Decimals matter here (unlike the whole-number indices)."""
-    specs = {  # name: (symbol, prefix, suffix, decimals)
-        "Brent crude": ("BZ=F",  "$", "/bbl", 2),
-        "USD/INR":     ("INR=X", "₹", "/$",   2),
-        "Gold":        ("GC=F",  "$", "/oz",  0),
+    """Real Brent, USD/INR and gold LEVELS from Yahoo — the SAME source the on-site
+    Gold/FX widgets use — so AI prose cites figures that match the widgets.
+
+    The daily %/direction is attached ONLY when Yahoo's two closes are a clean,
+    consecutive pair whose LATEST close is actually today's, and the move is within
+    a sane daily cap. Otherwise the % is withheld (level only, no direction) — Yahoo
+    throttles/lags commodity closes on server IPs exactly like the index closes did,
+    and a stale prior close is what produced a phantom "Brent fell 2.74%" while the
+    live level had in fact risen. Withholding a % we can't stand behind beats
+    publishing a wrong direction — the same call the carry-forward index %s make."""
+    specs = {  # name: (symbol, prefix, suffix, decimals, sane daily-move cap %)
+        "Brent crude": ("BZ=F",  "$", "/bbl", 2, 8.0),
+        "USD/INR":     ("INR=X", "₹", "/$",   2, 3.0),
+        "Gold":        ("GC=F",  "$", "/oz",  0, 6.0),
     }
+    today = _dt.datetime.now().date()
     out = {}
-    for name, (sym, pfx, sfx, dp) in specs.items():
-        prev, curr = _recent_closes(sym)
+    for name, (sym, pfx, sfx, dp, cap) in specs.items():
+        prev, curr, d_prev, d_curr = _recent_closes_dated(sym)
         if curr is None:
             continue
-        change = (curr - prev) if prev is not None else 0.0
-        pct    = (change / prev * 100) if prev else 0.0
-        out[name] = {
-            "value": f"{pfx}{curr:,.{dp}f}{sfx}",
-            "pct":   f"{'+' if change >= 0 else ''}{pct:.2f}%",
-            "up":    bool(change >= 0),
-        }
+        pct_str, up = None, None
+        if prev and prev > 0 and d_prev and d_curr:
+            raw = (curr - prev) / prev * 100.0
+            consecutive = _sessions_between(d_prev, d_curr) == 0   # no session skipped between the two closes
+            current     = (d_curr == today)                        # the latest close is today's (not a lagging one)
+            if consecutive and current and abs(raw) <= cap:
+                pct_str = f"{'+' if raw >= 0 else ''}{raw:.2f}%"
+                up      = bool(raw >= 0)
+            else:
+                print(f"  ⚠️  {name}: withholding daily % — closes {d_prev}→{d_curr}, today {today}, "
+                      f"move {raw:+.2f}% (clean current-session pair? {consecutive and current}). Level only.")
+        out[name] = {"value": f"{pfx}{curr:,.{dp}f}{sfx}", "pct": pct_str, "up": up}
     return out
 
 
 def commodities_fx_text(cfx: dict) -> str:
-    """One unambiguous line for the prompt. Phrases the rupee by its OWN direction
-    (USD/INR up = rupee weaker), so the model can't flip it."""
+    """One unambiguous line for the prompt. When a reliable daily move exists, phrase
+    the rupee by its OWN direction (USD/INR up = rupee weaker) so the model can't flip
+    it. When the % was withheld (unreliable this run), give the LEVEL only and tell the
+    model not to assign a direction/% — so no phantom 'Brent fell' can slip back in."""
+    NO_MOVE = "latest level; no reliable daily change this run — state the level only, no direction or %"
     parts = []
     b = cfx.get("Brent crude")
     if b:
-        parts.append(f"Brent crude {'rose' if b['up'] else 'fell'} to {b['value']} ({b['pct']} today)")
+        parts.append(f"Brent crude {'rose' if b['up'] else 'fell'} to {b['value']} ({b['pct']} today)"
+                     if b.get("pct") and b.get("up") is not None
+                     else f"Brent crude is around {b['value']} ({NO_MOVE})")
     g = cfx.get("Gold")
     if g:
-        parts.append(f"gold {'rose' if g['up'] else 'fell'} to {g['value']} ({g['pct']})")
+        parts.append(f"gold {'rose' if g['up'] else 'fell'} to {g['value']} ({g['pct']})"
+                     if g.get("pct") and g.get("up") is not None
+                     else f"gold is around {g['value']} ({NO_MOVE})")
     u = cfx.get("USD/INR")
     if u:
-        parts.append(f"the rupee {'weakened' if u['up'] else 'strengthened'} to {u['value']} (USD/INR {u['pct']})")
+        parts.append(f"the rupee {'weakened' if u['up'] else 'strengthened'} to {u['value']} (USD/INR {u['pct']})"
+                     if u.get("pct") and u.get("up") is not None
+                     else f"the rupee is around {u['value']} ({NO_MOVE})")
     return "; ".join(parts) or "n/a"
 
 
@@ -493,7 +597,8 @@ def generate_indian_summary(light: bool = False) -> dict:
         print(f"  ⚠️  recent-news fetch failed: {str(e)[:60]} — using market data only.")
         articles = []
     news     = "\n".join(f"- {a['title']}: {a['simplified_article'][:180]}" for a in articles) or "n/a"
-    today    = datetime.now().strftime("%d %B %Y")
+    dc       = date_context()
+    today    = dc["today"]            # "Friday, 18 December 2026" — weekday-aware so the model can't guess the day
 
     s = prices.get("Sensex",    {})
     n = prices.get("Nifty 50",  {})
@@ -615,7 +720,7 @@ def generate_indian_summary(light: bool = False) -> dict:
         # Small intraday update: live numbers + a short per-index "why" only.
         # Skips the heavy narrative/tiles to stay fast + cheap — the full report is
         # written once by the end-of-day run.
-        light_prompt = f"""Today is {today}. Intraday update — the Indian market is "{verdict}" so far.
+        light_prompt = f"""Today is {today} (refer to it only as "today" — do NOT name any other weekday or describe a specific prior day's move; you have no prior-day data). Intraday update — the Indian market is "{verdict}" so far.
 LIVE INDEX DATA (cite these EXACT index %s where a % is given — they match TradingView; any entry shown as "higher/lower" has no reliable % this run, so state its direction only and never invent a number): {index_live}.
 REAL SECTOR MOVES (reference, do NOT invent): {sector_txt}
 TOP STOCK MOVES (reference, do NOT invent): {movers_txt}
@@ -647,13 +752,16 @@ Return ONLY this JSON:
 
     prompt = f"""Today is {today}. The Indian market had an overall "{verdict}" day.
 
+DATE CONTEXT — today is {today}. The previous trading session was {dc['prev_sess']}; the next trading session is {dc['next_sess']}.
+DAY RULES — refer to today only as "today"; do NOT name any other weekday, and do NOT describe a specific prior day's move (e.g. "Friday's sell-off") — you have no prior-day index data. For anything to watch, say "the next session ({dc['next_sess']})", NEVER "tomorrow" (the next trading day is {dc['next_sess']}, not the calendar tomorrow). Give a date for a scheduled event (IPO listing, results, data release) ONLY if that date appears in the news below; otherwise describe it with no day.
+
 LIVE INDEX DATA (cite these EXACT index %s where a % is given — they match TradingView; any entry shown as "higher/lower" has no reliable % this run, so state its direction only and never invent a number): {index_live}.
 REAL SECTOR MOVES (already computed — reference these, do NOT invent numbers): {sector_txt}
-COMMODITIES & CURRENCY (today, REAL — these are the ONLY oil/gold/rupee figures you may cite; they match the live on-site widgets): {cfx_txt}
+COMMODITIES & CURRENCY (REAL, match the on-site widgets — the ONLY oil/gold/rupee figures you may cite): {cfx_txt}
 RECENT NEWS HEADLINES:
 {news}
 
-NUMBERS RULE — every price, level or % you write MUST come verbatim from a data block above (indices, sectors, commodities & currency, or the news). If a figure isn't listed above, describe the move in words with NO number. Never state a Brent, gold, rupee or stock price that isn't given above — do not recall or estimate one.
+NUMBERS RULE — every price, level or % you write MUST come verbatim from a data block above (indices, sectors, commodities & currency, or the news). If a figure isn't listed above, describe the move in words with NO number. Never state a Brent, gold, rupee or stock price that isn't given above — do not recall or estimate one. For any commodity/currency the line above gives as a level with "no reliable daily change", cite only its level and do NOT state a direction (rose/fell/up/down) or a %.
 
 Write a market summary. Return ONLY this JSON:
 {{
@@ -669,9 +777,9 @@ Write a market summary. Return ONLY this JSON:
   "tiles": [
     {{"icon":"🌍","label":"Global cues",  "value":"<Weak/Mixed/Strong>","sub":"<1 line context>","subUp":false}},
     {{"icon":"🏦","label":"FII activity", "value":"<Buying/Selling/Mixed>","sub":"<1 line, only if the news mentions it, else 'No fresh data'>","subUp":null}},
-    {{"icon":"🛢","label":"Crude oil",    "value":"<Rising/Falling/Steady — match the Brent direction in COMMODITIES & CURRENCY>","sub":"<1 line; cite the exact Brent figure from that line, e.g. 'Brent at $91.89/bbl (+1.4%)'>","subUp":false}}
+    {{"icon":"🛢","label":"Crude oil",    "value":"<Rising/Falling if COMMODITIES & CURRENCY gives a Brent %, otherwise 'Steady'>","sub":"<1 line citing the Brent LEVEL from that line; include the % ONLY if one is given there (e.g. 'Brent $91.89/bbl (+1.4%)', or just 'Brent around $87/bbl' when no % is given)>","subUp":false}}
   ],
-  "watch": "<one sentence, max 22 words, the key thing to watch tomorrow>"
+  "watch": "<one sentence, max 22 words, the key thing to watch on the next trading session ({dc['next_sess']}); never say 'tomorrow'>"
 }}"""
 
     allowed = build_allowed(indices, sectors, movers, cfx)
@@ -703,7 +811,8 @@ def generate_us_summary() -> dict:
         print(f"  ⚠️  recent-news fetch failed: {str(e)[:60]} — using market data only.")
         articles = []
     news     = "\n".join(f"- {a['title']}: {a['simplified_article'][:180]}" for a in articles) or "n/a"
-    today    = datetime.now().strftime("%d %B %Y")
+    dc       = date_context()
+    today    = dc["today"]            # weekday-aware so the model can't guess the day
 
     sp = prices.get("S&P 500",  {})
     nq = prices.get("Nasdaq",   {})
@@ -721,13 +830,16 @@ def generate_us_summary() -> dict:
 
     prompt = f"""Today is {today}. US markets had an overall "{verdict}" day.
 
+DATE CONTEXT — today is {today}. The previous trading session was {dc['prev_sess']}; the next trading session is {dc['next_sess']}.
+DAY RULES — refer to today only as "today"; do NOT name any other weekday or describe a specific prior day's move. For anything to watch, say "the next session ({dc['next_sess']})", NEVER "tomorrow". Give a date for a scheduled event only if it appears in the news below; otherwise describe it with no day.
+
 LIVE INDEX DATA: S&P 500 {sp.get('pct')}, Nasdaq {nq.get('pct')}, Dow {dj.get('pct')}.
 REAL SECTOR MOVES (reference these, do NOT invent numbers): {sector_txt}
-COMMODITIES (today, REAL — the ONLY oil/gold figures you may cite): {cfx_txt}
+COMMODITIES (REAL — the ONLY oil/gold figures you may cite): {cfx_txt}
 RECENT NEWS HEADLINES:
 {news}
 
-NUMBERS RULE — every price, level or % you write MUST come verbatim from a data block above. If a figure isn't listed, describe the move in words with NO number. Never state an oil, gold or stock price that isn't given above.
+NUMBERS RULE — every price, level or % you write MUST come verbatim from a data block above. If a figure isn't listed, describe the move in words with NO number. Never state an oil, gold or stock price that isn't given above. For any commodity the line above gives as a level with "no reliable daily change", cite only its level and do NOT state a direction or %.
 
 Write a market summary. Return ONLY this JSON:
 {{
@@ -740,7 +852,7 @@ Write a market summary. Return ONLY this JSON:
     {{"icon":"💰","label":"Key data",   "value":"<data point from news or 'None today'>","sub":"<context>","subUp":true}},
     {{"icon":"🏛","label":"Backdrop",   "value":"<Risk-on/Risk-off/Mixed>","sub":"<1 line>","subUp":true}}
   ],
-  "watch": "<one sentence, max 22 words, key thing to watch tomorrow>"
+  "watch": "<one sentence, max 22 words, key thing to watch on the next trading session ({dc['next_sess']}); never say 'tomorrow'>"
 }}"""
 
     allowed = build_allowed(indices, sectors, None, cfx)

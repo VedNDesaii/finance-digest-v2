@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 import os
 import time
 
-load_dotenv()
+load_dotenv(override=True)  # .env always wins over a stale shell key
 
 SUPABASE_URL  = os.getenv("SUPABASE_URL")
 SUPABASE_KEY  = os.getenv("SUPABASE_KEY")
@@ -1019,7 +1019,30 @@ def _derive_legacy_from_analytical(p):
         p["background"] = a["background"].strip()
 
 
-def process_strict(title, content, feed_category, deep=False):
+def _sources_block(sources):
+    """A prompt block listing how OTHER outlets reported the SAME event, so the
+    model writes ONE original FinanceDigest account cross-checked across sources
+    (snippets are already harvested — no extra fetch, ~+1k input tokens max).
+    Faithfulness is REINFORCED here: use only facts present across the material,
+    prefer the most consistently reported figure, never invent."""
+    if not sources:
+        return ""
+    lines = []
+    for s in sources[:5]:                       # cap at 5 outlets → bounds input cost
+        src  = (s.get("source") or "another outlet").strip()
+        ttl  = (s.get("title") or "").strip()
+        snip = (s.get("snippet") or "").strip()[:400]
+        lines.append(f'  • {src}: "{ttl}" — {snip}')
+    return f"""
+
+━━━ MANY OUTLETS COVERED THIS — WRITE FINANCEDIGEST'S OWN STORY ━━━
+{len(sources) + 1} outlets reported this same event. The PRIMARY article is given below (Title/Content); here is how OTHER outlets reported the SAME story:
+{chr(10).join(lines)}
+
+Write FinanceDigest's OWN account, in your own plain words — do NOT copy any single outlet's phrasing or structure. Combine only what these sources JOINTLY establish. Use ONLY facts that appear in the primary article or the summaries above; where outlets differ on a figure or detail, use the one reported most consistently and NEVER invent one or split the difference. (This cross-checking across outlets is exactly what makes the story trustworthy — lean on it.)"""
+
+
+def process_strict(title, content, feed_category, deep=False, sources=None):
     category_hint = f"""
 The RSS feed that supplied this article was tagged as: "{feed_category}".
 Treat this ONLY as a weak hint — decide the category from the article's ACTUAL
@@ -1109,6 +1132,7 @@ ACCEPT: {{"verdict":"accept","category":"<str>","is_headline":false,"story_type"
 
     if deep:
         prompt += DEEP_BLOCK
+    prompt += _sources_block(sources)
     prompt += f"\n\nTitle: {title}\nContent: {content[:3500]}"
 
     message = client.messages.create(
@@ -1298,6 +1322,27 @@ def run():
 
     articles.sort(key=sort_priority)
 
+    # ── Pre-cluster this batch so each story is WRITTEN from every outlet that
+    #    carried it (snippets already harvested — $0 extra fetch). articles are
+    #    sorted by priority, so the FIRST member of a cluster is its lead/rep and
+    #    is processed before its siblings (which then match it and credit
+    #    coverage, exactly as today). We just attach the siblings' snippets to the
+    #    rep so the writer synthesises one original account across sources. ──
+    sibs_by_id   = {}   # id(rep article) -> [{"source","title","snippet"}]
+    _clust_index = []   # [(title, fingerprint, id(rep))] — reuses the dedup matcher
+    for ar in articles:
+        m = find_duplicate_match(ar.get("title", ""), _clust_index)
+        if m is not None:
+            lst = sibs_by_id.setdefault(m[2], [])
+            if len(lst) < 5 and (ar.get("content") or "").strip():
+                lst.append({"source": ar.get("source", ""),
+                            "title":  ar.get("title", ""),
+                            "snippet": ar.get("content", "")})
+        else:
+            _clust_index.append((ar.get("title", ""), get_title_fingerprint(ar.get("title", "")), id(ar)))
+    _multi = sum(1 for v in sibs_by_id.values() if v)
+    print(f"🧩 Synthesis: {_multi} stories will be written from 2+ outlets' reports")
+
     accepted = rejected = skipped_full = skipped_dup = skipped_inv = 0
 
     # ── Coverage tally (the "widely discussed" signal, $0) ──────────────
@@ -1341,7 +1386,9 @@ def run():
                 skipped_full += 1
                 continue
 
-            processed = process_strict(title, content, feed_category, deep=(id(article) in deep_ids))
+            processed = process_strict(title, content, feed_category,
+                                        deep=(id(article) in deep_ids),
+                                        sources=sibs_by_id.get(id(article)))
             running_cost = RUN_COST["spent"]
 
             if processed is None:
