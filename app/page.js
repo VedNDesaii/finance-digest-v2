@@ -696,11 +696,10 @@ function MarketSummaryCard({ market, dark, isMobile }) {
   const FB = {
     indices: (isIndia ? ['Sensex', 'Nifty 50', 'Bank Nifty'] : ['S&P 500', 'Nasdaq', 'Dow Jones'])
       .map(label => ({ label, value: '—', pct: '', up: true })),
-    sectors: [], tiles: [], lead: 'Market summary updates after the next close.', watch: '',
+    tiles: [], lead: 'Market summary updates after the next close.', watch: '',
   }
   const d = summaryData || {}
   const indices   = ((d.indices && d.indices.length) ? d.indices : FB.indices).map(ix => liveIx(ix, liveQ))
-  const sectors   = (d.sectors && d.sectors.length) ? d.sectors : FB.sectors
   const tiles     = d.tiles || FB.tiles
   const lead      = d.lead || d.headline || FB.lead
   // Indian prose already matches the (authoritative) snapshot tiles; only the US
@@ -719,7 +718,6 @@ function MarketSummaryCard({ market, dark, isMobile }) {
     : verdict === 'down'
       ? { label: 'Down day', color: 'var(--down)', arrow: '▼' }
       : { label: 'Mixed day', color: 'var(--text-muted)', arrow: '◆' }
-  const secColor = pct => (pct >= 0 ? 'var(--up)' : 'var(--down)')
   const mono = 'var(--font-mono)'
   const Label = ({ children }) => (<div style={{ fontFamily: mono, fontSize: '10px', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--accent)', marginBottom: '9px' }}>{children}</div>)
 
@@ -733,15 +731,6 @@ function MarketSummaryCard({ market, dark, isMobile }) {
 
       <div style={{ padding: '12px 16px 6px', fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: isMobile ? '17px' : '19px', lineHeight: 1.3, letterSpacing: '-0.01em', color: 'var(--text-primary)' }}>{loading ? 'Loading market summary…' : lead}</div>
       {brief && <div style={{ padding: '0 16px 14px', fontSize: '13.5px', lineHeight: 1.6, color: 'var(--text-secondary)' }}>{brief}</div>}
-
-      {sectors.length > 0 && (
-        <div style={{ padding: '12px 16px', display: 'flex', flexWrap: 'wrap', gap: '7px 14px', borderBottom: '1px solid var(--border-main)' }}>
-          {sectors.slice(0, 5).map((s, i) => (
-            <span key={i} style={{ fontFamily: mono, fontSize: '11.5px', color: 'var(--text-secondary)' }}><b style={{ color: 'var(--text-primary)' }}>{s.name}</b> <span style={{ color: secColor(s.pct) }}>{s.pct >= 0 ? '+' : ''}{s.pct}%</span></span>
-          ))}
-          <span style={{ fontFamily: mono, fontSize: '9px', color: 'var(--up)', border: '1px solid var(--border-accent)', borderRadius: '4px', padding: '2px 6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>real NSE data</span>
-        </div>
-      )}
 
       {watch && (
         <div style={{ padding: '11px 16px', fontSize: '12px', color: 'var(--text-secondary)', display: 'flex', gap: '9px', background: 'var(--accent-light)' }}>
@@ -762,7 +751,6 @@ function MarketSummaryCard({ market, dark, isMobile }) {
             <div style={{ maxWidth: '680px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
               <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '21px', lineHeight: 1.25, color: 'var(--text-primary)', margin: 0 }}>{lead}</h1>
               {narrative && (<div><Label>The day in full</Label>{narrative.split(/\n\n+/).map((p, i) => <p key={i} style={{ fontSize: '14px', lineHeight: 1.65, color: 'var(--text-secondary)', margin: '0 0 10px' }}>{p}</p>)}</div>)}
-              {sectors.length > 0 && (<div><Label>Sector scorecard</Label><div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>{sectors.map((s, i) => (<div key={i} style={{ display: 'flex', justifyContent: 'space-between', fontFamily: mono, fontSize: '12px', background: 'var(--bg-gist)', border: '1px solid var(--border-main)', borderRadius: '8px', padding: '8px 10px' }}><span style={{ color: 'var(--text-secondary)' }}>{s.name}</span><span style={{ color: secColor(s.pct) }}>{s.pct >= 0 ? '+' : ''}{s.pct}%</span></div>))}</div></div>)}
               {tiles.length > 0 && (<div><Label>Why today</Label><div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>{tiles.map((t, i) => (<div key={i} style={{ display: 'flex', gap: '10px' }}><span style={{ fontSize: '15px' }}>{t.icon}</span><div><b style={{ color: 'var(--text-primary)', fontSize: '13px' }}>{t.label}: {t.value}</b><span style={{ display: 'block', color: 'var(--text-muted)', fontSize: '12px', marginTop: '2px', lineHeight: 1.5 }}>{t.sub}</span></div></div>))}</div></div>)}
               {watch && (<div><Label>What to watch</Label><p style={{ fontSize: '14px', lineHeight: 1.65, color: 'var(--text-secondary)', margin: 0 }}>{watch}</p></div>)}
             </div>
@@ -1026,7 +1014,6 @@ function TodayView({ articles, dark, isMobile, loading, prediction, handlePredic
   }, [])
 
   const indian = (j && j.indian) || {}
-  const sectors = (indian.sectors || [])
   const movers = indian.movers || { gainers: [], losers: [] }
 
   // The front page opens with the top 5 stories by importance (market impact +
@@ -1042,7 +1029,6 @@ function TodayView({ articles, dark, isMobile, loading, prediction, handlePredic
   const dateEyebrow = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase()
   const mono = 'var(--font-mono)'
   const display = 'var(--font-display)'
-  const secColor = p => (Number(p) >= 0 ? 'var(--up)' : 'var(--down)')
 
   return (
     <div>
@@ -1079,24 +1065,6 @@ function TodayView({ articles, dark, isMobile, loading, prediction, handlePredic
 
         </div>{/* end main column */}
         <aside style={{ minWidth: 0 }}>
-      {/* ── Sector performance (heatmap tiles) ── */}
-      {sectors.length > 0 && (
-        <div style={{ marginTop: isMobile ? '28px' : '0' }}>
-          <div style={{ fontFamily: mono, fontSize: '10.5px', fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-muted)', borderTop: '1px solid var(--border-main)', paddingTop: '18px', marginBottom: '14px' }}>Sector performance · Today</div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-            {sectors.map((s, i) => {
-              const p = Number(s.pct) || 0
-              return (
-                <div key={i} style={{ ...heatStyle(p), borderRadius: '10px', padding: '10px 12px' }}>
-                  <div style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--text-primary)' }}>{s.name}</div>
-                  <div style={{ fontFamily: mono, fontWeight: 600, fontSize: '14px', color: p >= 0 ? 'var(--up)' : 'var(--down)', marginTop: '3px' }}>{p >= 0 ? '+' : ''}{p}%</div>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      )}
-
       {/* ── Top movers ── */}
       {(movers.gainers?.length > 0 || movers.losers?.length > 0) && (
         <div style={{ marginTop: '28px' }}>
@@ -1320,13 +1288,6 @@ function DiscoverView({ dark, isMobile }) {
       <DetailReader article={sel || {}} dark={dark} open={!!sel} onClose={() => setSel(null)} />
     </div>
   )
-}
-
-// ── Market-dashboard helpers ────────────────────────────────────────────────
-function heatStyle(p) {
-  const v = Number(p) || 0
-  const a = Math.min(0.62, 0.14 + Math.abs(v) / 2.2 * 0.46)
-  return { background: `rgba(${v >= 0 ? '14,156,109' : '214,47,69'}, ${a.toFixed(2)})` }
 }
 
 // ── SectorsView (redesign) ──────────────────────────────────────────────────
