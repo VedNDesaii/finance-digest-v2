@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Research · Infosys — FinanceDigest (mock)</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --paper:#FAF8F3; --card:#FFFFFF; --ink:#1B1A16; --ink2:#57534A; --ink3:#8B867A;
+  --line:#E7E2D6; --line2:#F0ECE3;
+  --accent:#1E5B3E; --accent2:#2C7A54; --tint:#EAF1EC;
+  --up:#1A7F54; --down:#B23A3A; --amber:#B07D1E;
+  --up-bg:#E8F2EC; --down-bg:#F7EAE8; --amber-bg:#F6EEDD;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --disp:'Fraunces',Georgia,serif;
+  --sans:'Hanken Grotesk',-apple-system,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px 80px}
+a{color:var(--accent);text-decoration:none}
+h1,h2,h3{font-family:var(--disp);font-weight:600;letter-spacing:-.01em;margin:0}
+.mono{font-family:var(--mono)}
+.tnum{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--ink2)}
+.klabel{font-family:var(--mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3)}
+
+/* top bar */
+.topbar{border-bottom:1px solid var(--line);background:rgba(250,248,243,.9);backdrop-filter:blur(8px);position:sticky;top:0;z-index:20}
+.topbar .in{max-width:1040px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-family:var(--disp);font-weight:700;font-size:19px}
+.brand span{color:var(--accent)}
+.beta{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);padding:3px 8px;border-radius:2px;background:var(--tint)}
+.searchbox{font-family:var(--mono);font-size:12px;color:var(--ink3);border:1px solid var(--line);border-radius:3px;padding:7px 12px;min-width:220px;background:var(--card)}
+
+/* company header */
+.chead{display:flex;justify-content:space-between;gap:28px;padding:34px 0 26px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.chead .name{font-size:40px;line-height:1.04;font-weight:600}
+.chead .sub{margin-top:8px;font-family:var(--mono);font-size:12px;color:var(--ink2);letter-spacing:.02em}
+.chead .sub b{color:var(--ink);font-weight:600}
+.pricebox{text-align:right;min-width:190px}
+.pricebox .px{font-family:var(--mono);font-size:30px;font-weight:600;letter-spacing:-.01em}
+.pricebox .chg{font-family:var(--mono);font-size:13px;margin-top:2px}
+.pricebox .src{font-family:var(--mono);font-size:9.5px;color:var(--ink3);margin-top:6px;letter-spacing:.04em}
+.dn{color:var(--down)} .up{color:var(--up)} .am{color:var(--amber)}
+
+/* key facts strip */
+.facts{display:grid;grid-template-columns:repeat(6,1fr);gap:0;border:1px solid var(--line);border-radius:4px;margin:22px 0 0;overflow:hidden;background:var(--card)}
+.facts .f{padding:13px 15px;border-right:1px solid var(--line2)}
+.facts .f:last-child{border-right:none}
+.facts .f .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3)}
+.facts .f .v{font-family:var(--mono);font-size:16px;font-weight:600;margin-top:5px;font-variant-numeric:tabular-nums}
+.facts .f .n{font-size:11px;color:var(--ink2);margin-top:2px}
+
+/* section */
+section{margin-top:40px}
+.sec-h{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
+.sec-h h2{font-size:21px}
+.sec-h .tag{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.rule{height:1px;background:var(--line);margin:0 0 18px}
+
+/* health check */
+.health{border:1px solid color-mix(in srgb,var(--accent) 28%,transparent);border-radius:6px;overflow:hidden;background:var(--card)}
+.health .hh{background:var(--tint);padding:14px 18px;border-bottom:1px solid color-mix(in srgb,var(--accent) 20%,transparent);display:flex;justify-content:space-between;align-items:center}
+.health .hh .t{font-family:var(--disp);font-weight:600;font-size:17px;color:var(--accent)}
+.health .hh .note{font-family:var(--mono);font-size:10px;color:var(--ink2)}
+.pillars{display:grid;grid-template-columns:repeat(4,1fr)}
+.pillar{padding:18px;border-right:1px solid var(--line2)}
+.pillar:last-child{border-right:none}
+.pillar .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:7px}
+.dot.g{background:var(--up)} .dot.a{background:var(--amber)} .dot.r{background:var(--down)}
+.pillar .pl{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.pillar .rate{font-family:var(--disp);font-size:16px;font-weight:600;margin:6px 0 7px}
+.pillar .why{font-size:12.5px;color:var(--ink2);line-height:1.45}
+.pillar .fig{font-family:var(--mono);font-size:11px;color:var(--ink);margin-top:8px;font-variant-numeric:tabular-nums}
+
+/* AI summary */
+.summary{border:1px solid var(--line);border-radius:6px;background:var(--card);padding:22px 24px}
+.summary .hl{font-family:var(--disp);font-size:22px;font-weight:600;line-height:1.2;max-width:70%}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:20px}
+.slab{font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;padding:2px 7px;border-radius:2px;display:inline-block;margin-bottom:9px}
+.slab.rep{background:#EEF2F5;color:#44607a}
+.slab.read{background:var(--tint);color:var(--accent)}
+.slab.watch{background:var(--amber-bg);color:var(--amber)}
+.sline{font-size:14px;margin:0 0 11px;line-height:1.5}
+.sline .cite{font-family:var(--mono);font-size:9.5px;color:var(--ink3);margin-left:6px;letter-spacing:.03em}
+.summary .foot{margin-top:18px;padding-top:14px;border-top:1px solid var(--line2);font-family:var(--mono);font-size:10.5px;color:var(--ink3)}
+
+/* flags */
+.flags{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.flagcard{border:1px solid var(--line);border-left:3px solid var(--up);border-radius:5px;background:var(--card);padding:15px 17px}
+.flagcard.watch{border-left-color:var(--amber)}
+.flagcard.concern{border-left-color:var(--down)}
+.flagcard .ft{font-family:var(--disp);font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}
+.flagcard .sev{font-family:var(--mono);font-size:9px;letter-spacing:.07em;text-transform:uppercase;padding:2px 6px;border-radius:2px}
+.sev.ok{background:var(--up-bg);color:var(--up)} .sev.wa{background:var(--amber-bg);color:var(--amber)} .sev.co{background:var(--down-bg);color:var(--down)}
+.flagcard .fe{font-size:12.5px;color:var(--ink2);margin-top:8px;line-height:1.45}
+.flagcard .ev{font-family:var(--mono);font-size:11px;color:var(--ink);margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);font-variant-numeric:tabular-nums}
+
+/* chart grid */
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.chart{border:1px solid var(--line);border-radius:6px;background:var(--card);padding:16px 18px}
+.chart .ct{font-family:var(--disp);font-weight:600;font-size:14.5px;line-height:1.25}
+.chart .cs{font-family:var(--mono);font-size:10px;color:var(--ink3);letter-spacing:.04em;margin-top:3px;text-transform:uppercase}
+.chart svg{display:block;width:100%;height:auto;margin-top:12px;overflow:visible}
+.legend{display:flex;gap:16px;margin-top:10px;font-family:var(--mono);font-size:10.5px;color:var(--ink2)}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:5px;vertical-align:-1px}
+
+/* returns / tiles */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tile{border:1px solid var(--line);border-radius:6px;background:var(--card);padding:16px 18px}
+.tile .tk{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.tile .tv{font-family:var(--mono);font-size:26px;font-weight:600;margin:7px 0 4px;font-variant-numeric:tabular-nums}
+.tile .tc{font-size:12px;color:var(--ink2)}
+.tile .tc b{font-family:var(--mono);font-weight:600}
+
+/* price chart */
+.tvbox{border:1px solid var(--line);border-radius:6px;background:var(--card);overflow:hidden}
+.tvbox .tvh{padding:13px 18px;border-bottom:1px solid var(--line2);display:flex;justify-content:space-between;align-items:center}
+.tvbox .tvh .t{font-family:var(--disp);font-weight:600;font-size:15px}
+
+/* peer heatmap */
+.heat{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px}
+.heat th,.heat td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line2);font-variant-numeric:tabular-nums}
+.heat th{font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);font-weight:500}
+.heat td:first-child,.heat th:first-child{text-align:left;font-weight:600}
+.heat tr.me td{background:var(--tint)}
+.heat .cell{padding:3px 7px;border-radius:3px;display:inline-block;min-width:52px}
+
+/* peers & selectable ratios (Screener-style) */
+.ratiopick{margin-bottom:14px}
+.rgrouprow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:8px}
+.rglabel{font-family:var(--mono);font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);min-width:122px;flex-shrink:0}
+[data-tk]{cursor:help}
+.tip{position:fixed;z-index:200;max-width:290px;background:#1B1A16;color:#F3F0E8;font-family:var(--mono);font-size:11px;line-height:1.55;padding:10px 12px;border-radius:5px;box-shadow:0 8px 28px rgba(0,0,0,.25);opacity:0;transition:opacity .12s;pointer-events:none}
+.tip b{color:#fff}
+.tip .ff{color:#7FC79C;display:block;margin-bottom:4px;font-size:9px;letter-spacing:.07em;text-transform:uppercase}
+.rchip{font-family:var(--mono);font-size:11px;padding:6px 11px;border:1px solid var(--line);border-radius:3px;cursor:pointer;background:var(--card);color:var(--ink2);user-select:none;transition:.12s}
+.rchip:hover{border-color:var(--accent2);color:var(--ink)}
+.rchip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.rchip .ck{margin-right:5px;opacity:.85;font-weight:600}
+.peertab{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px}
+.peertab th,.peertab td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.peertab th{font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink3);font-weight:500;cursor:pointer;user-select:none}
+.peertab th:hover{color:var(--accent)}
+.peertab th.sorted{color:var(--accent)}
+.peertab td:first-child,.peertab th:first-child{text-align:left;font-weight:600;position:sticky;left:0;background:var(--card)}
+.peertab tr.me td{background:var(--tint)!important;font-weight:600}
+.peertab tr.me td:first-child{color:var(--accent)}
+.peertab tr.med td{border-top:1px solid var(--line);color:var(--ink2)}
+.peertab tr.med td:first-child{font-weight:600}
+.peerfoot{display:flex;justify-content:space-between;align-items:center;margin-top:11px;font-family:var(--mono);font-size:10.5px;color:var(--ink3);flex-wrap:wrap;gap:8px}
+.shadetog{display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink2)}
+
+/* news */
+.news{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.newsitem{border:1px solid var(--line);border-radius:5px;background:var(--card);padding:15px 17px}
+.newsitem .nmeta{font-family:var(--mono);font-size:10px;color:var(--ink3);letter-spacing:.04em;text-transform:uppercase}
+.newsitem .nh{font-family:var(--disp);font-weight:600;font-size:15px;margin:7px 0;line-height:1.3}
+.newsitem .nlink{font-family:var(--mono);font-size:10.5px;color:var(--accent)}
+.newsitem .nlink b{background:var(--tint);padding:2px 6px;border-radius:2px}
+
+/* statements */
+.stmt{border:1px solid var(--line);border-radius:6px;background:var(--card);overflow:hidden}
+.stmt .sh{display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);background:#fcfbf8}
+.stmt .st{font-family:var(--mono);font-size:11px;padding:6px 12px;border-radius:3px;cursor:pointer;color:var(--ink2);border:1px solid transparent}
+.stmt .st.on{background:var(--ink);color:var(--paper)}
+.fintab{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12.5px}
+.fintab th,.fintab td{padding:9px 14px;text-align:right;border-bottom:1px solid var(--line2);font-variant-numeric:tabular-nums}
+.fintab th{font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink3);font-weight:500}
+.fintab td:first-child,.fintab th:first-child{text-align:left;color:var(--ink2);font-family:var(--sans);font-size:13px}
+.fintab tr.bold td{font-weight:600;color:var(--ink);border-top:1px solid var(--line)}
+.fintab tr.bold td:first-child{color:var(--ink)}
+.fintab tr.sec td{font-family:var(--sans);font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);padding-top:16px;padding-bottom:6px}
+.fintab tr.sub td{font-family:var(--sans);font-weight:600;font-size:12.5px;color:var(--ink2);padding-top:10px}
+.fintab tr.tot td{font-weight:600;color:var(--ink);border-top:1px solid var(--line)}
+.fintab tr.tot td:first-child{color:var(--ink)}
+.fintab tr.gt td{font-weight:700;color:var(--ink);border-top:1px solid var(--ink)}
+.fintab tr.gt td:first-child{color:var(--ink)}
+.fintab .sfn{font-weight:400;color:var(--ink3);font-size:11px}
+.repbadge{font-family:var(--mono);font-size:10px;color:var(--up)}
+.stmtfoot{padding:11px 16px;font-family:var(--mono);font-size:10.5px;color:var(--ink3);border-top:1px solid var(--line2);display:flex;justify-content:space-between}
+
+footer{margin-top:50px;padding-top:22px;border-top:1px solid var(--line);font-size:12px;color:var(--ink2);line-height:1.6}
+footer .dis{font-family:var(--mono);font-size:10.5px;color:var(--ink3);margin-top:10px}
+
+@media(max-width:760px){
+  .wrap{padding:0 16px 60px}
+  .facts{grid-template-columns:repeat(2,1fr)}
+  .facts .f{border-bottom:1px solid var(--line2)}
+  .pillars{grid-template-columns:1fr 1fr}
+  .pillar{border-bottom:1px solid var(--line2)}
+  .charts,.sgrid,.flags,.news{grid-template-columns:1fr}
+  .tiles{grid-template-columns:1fr}
+  .chead .name{font-size:30px}
+  .summary .hl{max-width:100%;font-size:19px}
+  .searchbox{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="in">
+  <div class="brand">Finance<span>Digest</span> · Research <span class="beta" style="margin-left:6px">Beta</span></div>
+  <div class="searchbox">Search 500 companies…  ⌘K</div>
+</div></div>
+
+<div class="wrap">
+
+  <!-- COMPANY HEADER -->
+  <div class="chead">
+    <div>
+      <h1 class="name">Infosys</h1>
+      <div class="sub"><b>INFY</b> · NSE &amp; BSE · <b>IT Services</b> · ISIN INE009A01021 · Incorporated 1981 · Listed 1993</div>
+    </div>
+    <div class="pricebox">
+      <div class="px tnum">₹1,164.10</div>
+      <div class="chg dn tnum" id="chg">▼ 88.70 (-7.08%)</div>
+      <div class="src">Live · delayed · via TradingView / Yahoo</div>
+    </div>
+  </div>
+
+  <div class="facts" id="facts"></div>
+
+  <!-- HEALTH CHECK -->
+  <section>
+    <div class="health">
+      <div class="hh">
+        <div class="t">Health check — is this business healthy?</div>
+        <div class="note">4 pillars · rated from stored numbers · no single score</div>
+      </div>
+      <div class="pillars">
+        <div class="pillar" data-tk="revg" data-tw="1">
+          <div class="pl"><span class="dot a"></span>Growth</div>
+          <div class="rate am">Amber</div>
+          <div class="why">Revenue growth has cooled to ~9%/yr; profit has kept pace.</div>
+          <div class="fig" id="pg"></div>
+        </div>
+        <div class="pillar" data-tk="roe" data-tw="1">
+          <div class="pl"><span class="dot g"></span>Profitability</div>
+          <div class="rate up">Green</div>
+          <div class="why">Operating margin ~24%, ROE 36%, ROCE ~42% — top of Indian IT.</div>
+          <div class="fig" id="pp"></div>
+        </div>
+        <div class="pillar" data-tk="intcov" data-tw="1">
+          <div class="pl"><span class="dot g"></span>Balance sheet</div>
+          <div class="rate up">Green</div>
+          <div class="why">Effectively debt-free; interest cover over 100×.</div>
+          <div class="fig" id="pb"></div>
+        </div>
+        <div class="pillar" data-tk="cfopat" data-tw="1">
+          <div class="pl"><span class="dot g"></span>Cash quality</div>
+          <div class="rate up">Green</div>
+          <div class="why">Operating cash flow equals 105% of profit over two years.</div>
+          <div class="fig" id="pc"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI SUMMARY -->
+  <section>
+    <div class="sec-h"><h2>What changed &amp; why</h2><span class="tag">AI summary · every number traces to a figure below</span></div>
+    <div class="summary">
+      <div class="hl">Top-tier returns and fully cash-backed profit, but revenue growth has cooled.</div>
+      <div class="sgrid">
+        <div>
+          <span class="slab rep">Reported · facts</span>
+          <p class="sline">FY26 revenue ₹1,48,819 cr, up 9.0% on FY25.<span class="cite">revenue</span></p>
+          <p class="sline">Net profit ₹29,211 cr, up 14.2%.<span class="cite">net_profit</span></p>
+          <p class="sline">Operating cash flow ₹28,164 cr — 105% of two-year profit.<span class="cite">cfo · cfo_pat_2y</span></p>
+          <p class="sline">ROE 36%, ROCE ~42%; borrowings negligible.<span class="cite">roe · roce · debt</span></p>
+        </div>
+        <div>
+          <span class="slab read">Our read · interpretation</span>
+          <p class="sline">Margins and returns are among the best in Indian IT, and earnings convert fully into cash.<span class="cite">opm · roe · cfo_pat</span></p>
+          <p class="sline">The one thing to watch is the top line: ~9%/yr is well below Infosys's own history.<span class="cite">rev_cagr_4y</span></p>
+          <div style="margin-top:16px"><span class="slab watch">Watch next</span>
+          <p class="sline">Receivable days edged up to 74 (from 71).<span class="cite">debtor_days</span></p>
+          <p class="sline">Management's FY27 growth guidance and deal commentary.<span class="cite">—</span></p>
+          </div>
+        </div>
+      </div>
+      <div class="foot">Generated by Claude Haiku from computed metrics only — no web search. Validator: every figure above exists in the stored data. Describes, never recommends — no buy/sell/target language.</div>
+    </div>
+  </section>
+
+  <!-- FLAGS -->
+  <section>
+    <div class="sec-h"><h2>Red flags &amp; what to watch</h2><span class="tag">Sector-aware (IT) · each flag names the numbers that fired it</span></div>
+    <div class="flags">
+      <div class="flagcard">
+        <div class="ft"><span class="sev ok">No concern</span> No concern-level flags</div>
+        <div class="fe">None of the sector-aware rules for an IT services firm fired. Bank/NBFC rules (leverage, interest cover, other-income) are skipped — they don't apply here.</div>
+        <div class="ev">Checked: margin trend · cash conversion · receivables vs sales · leverage · dilution</div>
+      </div>
+      <div class="flagcard watch">
+        <div class="ft"><span class="sev wa">Watch</span> Receivables edging up</div>
+        <div class="fe">Debtor days rose ~4 days — below the 15-day flag threshold, so a watch, not a concern. Worth tracking collections.</div>
+        <div class="ev">debtor_days FY25 70.6 → FY26 74.4 · receivables +14.9% vs revenue +9.0%</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICE CHART (TradingView, BSE embeds) -->
+  <section>
+    <div class="sec-h"><h2>Price</h2><span class="tag">TradingView · BSE:INFY</span></div>
+    <div class="tvbox">
+      <div class="tvh"><div class="t">Infosys — price</div><div class="mono" style="font-size:10.5px;color:var(--ink3)">Chart by TradingView</div></div>
+      <div style="height:300px;width:100%"><div class="tradingview-widget-container" id="tv" style="height:100%;width:100%"></div></div>
+    </div>
+  </section>
+
+  <!-- FUNDAMENTAL CHARTS -->
+  <section>
+    <div class="sec-h"><h2>The business, in charts</h2><span class="tag">Each title states its finding — computed by code, not AI</span></div>
+    <div class="charts">
+      <div class="chart">
+        <div class="ct" id="ct1">Revenue grew ~9%/yr; profit kept pace</div>
+        <div class="cs">₹ crore · FY22–FY26 · standalone</div>
+        <svg id="chart1" viewBox="0 0 440 210"></svg>
+        <div class="legend"><span><i style="background:var(--accent)"></i>Revenue</span><span><i style="background:var(--amber)"></i>Net profit</span></div>
+      </div>
+      <div class="chart">
+        <div class="ct" id="ct2">Margins steady — operating ~24%, net ~20%</div>
+        <div class="cs">% of revenue · FY22–FY26</div>
+        <svg id="chart2" viewBox="0 0 440 210"></svg>
+        <div class="legend"><span><i style="background:var(--accent)"></i>Operating margin</span><span><i style="background:var(--amber)"></i>Net margin</span></div>
+      </div>
+      <div class="chart">
+        <div class="ct" id="ct3">Profit turns fully into cash</div>
+        <div class="cs">₹ crore · operating cash vs net profit</div>
+        <svg id="chart3" viewBox="0 0 440 210"></svg>
+        <div class="legend"><span><i style="background:var(--accent)"></i>Operating cash flow</span><span><i style="background:var(--amber)"></i>Net profit</span></div>
+      </div>
+      <div class="chart">
+        <div class="ct">Returns are top-tier</div>
+        <div class="cs">ROE &amp; ROCE · vs IT sector median</div>
+        <div class="tiles" style="grid-template-columns:1fr 1fr;margin-top:14px">
+          <div class="tile" style="padding:14px 15px" data-tk="roe" data-tw="1"><div class="tk">ROE · FY26</div><div class="tv up">36.1%</div><div class="tc">FY25 <b>29.3%</b> · sector median <b>~30%</b></div></div>
+          <div class="tile" style="padding:14px 15px" data-tk="roce" data-tw="1"><div class="tk">ROCE · FY26</div><div class="tv up">~41.6%</div><div class="tc">EBIT ÷ capital · near debt-free</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BALANCE / WORKING CAPITAL TILES -->
+  <section>
+    <div class="tiles">
+      <div class="tile" data-tk="netcash" data-tw="1"><div class="tk">Net cash position</div><div class="tv up">Net cash</div><div class="tc">No borrowings; only lease liabilities (<b>D/E ≈ 0.05</b>)</div></div>
+      <div class="tile" data-tk="intcov" data-tw="1"><div class="tk">Interest cover</div><div class="tv tnum">162×</div><div class="tc">EBIT <b>₹33,619cr</b> ÷ finance cost <b>₹207cr</b></div></div>
+      <div class="tile" data-tk="ccc" data-tw="1"><div class="tk">Cash conversion cycle</div><div class="tv tnum">~74 days</div><div class="tc">Receivables-led; inventory ≈ 0 (services)</div></div>
+    </div>
+  </section>
+
+  <!-- PEERS & RATIOS -->
+  <section>
+    <div class="sec-h"><h2>Peers &amp; ratios</h2><span class="tag">Pick the ratios to compare · sort by any column · <span class="am">peers illustrative; Infosys live</span></span></div>
+    <div class="ratiopick" id="ratiopick"></div>
+    <div class="chart" style="padding:0;overflow-x:auto">
+      <table class="peertab" id="peertab"></table>
+    </div>
+    <div class="peerfoot">
+      <label class="shadetog"><input type="checkbox" id="shadeTog" checked> Shade by rank</label>
+      <span>Click a ratio to add/remove its column · click a header to sort</span>
+    </div>
+  </section>
+
+  <!-- NEWS -->
+  <section>
+    <div class="sec-h"><h2>In the news</h2><span class="tag">Your articles, tagged to INFY · linked to the number each moves · <span class="am">sample</span></span></div>
+    <div class="news">
+      <div class="newsitem"><div class="nmeta">2 days ago · Earnings</div><div class="nh">Infosys lifts FY27 revenue guidance to 4–6% in constant currency</div><div class="nlink">Moves → <b>Revenue growth</b></div></div>
+      <div class="newsitem"><div class="nmeta">5 days ago · Deals</div><div class="nh">Large-deal TCV at $2.6bn for the quarter, led by financial services</div><div class="nlink">Moves → <b>Revenue pipeline</b></div></div>
+      <div class="newsitem"><div class="nmeta">2 weeks ago · Capital</div><div class="nh">Board approves ₹18,000 cr buyback at ₹1,800/share</div><div class="nlink">Moves → <b>Share count · equity</b></div></div>
+      <div class="newsitem"><div class="nmeta">3 weeks ago · Margins</div><div class="nh">Management guides operating margin band of 20–22% for FY27</div><div class="nlink">Moves → <b>Operating margin</b></div></div>
+    </div>
+  </section>
+
+  <!-- STATEMENTS -->
+  <section>
+    <div class="sec-h"><h2>Statements</h2><span class="tag">As filed · primary source · for people who want the detail</span></div>
+    <div class="stmt">
+      <div class="sh">
+        <div class="st on" data-s="pl">Profit &amp; Loss</div>
+        <div class="st" data-s="bs">Balance Sheet</div>
+        <div class="st" data-s="cf">Cash Flow</div>
+      </div>
+      <div style="overflow-x:auto"><table class="fintab" id="fintab"></table></div>
+      <div class="stmtfoot"><span><span class="repbadge">● Reported</span> — from BSE filings · P&amp;L full detail; BS &amp; cash flow condensed for the 5-year view</span><span><a href="#">FY26 filing ↗</a> · standalone · ₹ crore</span></div>
+    </div>
+  </section>
+
+  <footer>
+    <div><b>Infosys figures:</b> standalone, ₹ crore, from BSE filings. P&amp;L shown FY22–FY26 in full line-item detail. Balance sheet &amp; cash flow shown FY22–FY26 in a standardised condensed view (a filing prints the full line-item statement two years at a time). Prices are live/delayed via Yahoo. Metrics are computed from these stored figures — nothing is estimated; a missing input shows "—", never zero.</div>
+    <div class="dis">Broad coverage (500 companies) launches on yfinance with the source named on every page, moving to a licensed feed before monetisation. Beta. This is information, not investment advice — it describes a business and never recommends buying, selling or holding. No ratings, targets or "under/overvalued" language (SEBI Research Analyst rules).</div>
+  </footer>
+
+</div>
+
+<script>
+// ---- Real Infosys data (from lib/seed.js — as filed with BSE) ----
+const FY = [
+ {y:'FY22', rev:103940, oi:3224, emp:51664, dep:2429, fin:128, oexp:24448, pbt:28495, tax:7260, pat:21235, eps:50.21},
+ {y:'FY23', rev:124014, oi:3859, emp:62764, dep:2753, fin:157, oexp:30556, pbt:31643, tax:8375, pat:23268, eps:55.42},
+ {y:'FY24', rev:128933, oi:7417, emp:65139, dep:2944, fin:277, oexp:32037, pbt:35953, tax:8719, pat:27234, eps:65.56},
+ {y:'FY25', rev:136592, oi:4782, emp:67466, dep:2619, fin:221, oexp:35627, pbt:35441, tax:9873, pat:25568, eps:61.46, cfo:29409, capex:1587, equity:87332, recv:26413},
+ {y:'FY26', rev:148819, oi:6491, emp:73239, dep:2394, fin:207, oexp:39567, pbt:38757, tax:9546, pat:29211, eps:70.78, cfo:28164, capex:2170, equity:80874, recv:30337, cash:8727, curinv:12039, debt:3749},
+];
+const PRICE=1164.10, SHARES=405.4; // shares = paid-up capital 2027cr / FV 5 (cr)
+const F=FY[FY.length-1], P=FY[FY.length-2];
+const ebitda=d=>d.rev-d.emp-d.oexp, ebit=d=>ebitda(d)-d.dep;
+const opm=d=>ebitda(d)/d.rev*100, npm=d=>d.pat/d.rev*100;
+const cagr=(a,b,n)=>((Math.pow(b/a,1/n)-1)*100);
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const cr=n=>Math.round(n).toLocaleString('en-IN');
+
+// key facts
+const pe=PRICE/F.eps, bvps=F.equity/SHARES, pb=PRICE/bvps, mcap=PRICE*SHARES/100; // mcap in ₹ '000cr→ convert: PRICE*SHARES(cr)=₹cr; /100000 for lakh cr
+const mcapLcr=(PRICE*SHARES)/100000;
+document.getElementById('facts').innerHTML=[
+ ['Market cap','₹'+mcapLcr.toFixed(2)+'L cr','derived','mcap'],
+ ['P / E',pe.toFixed(1),'price ÷ FY26 EPS','pe'],
+ ['P / B',pb.toFixed(1),'BVPS ₹'+Math.round(bvps),'pb'],
+ ['ROE',npmROE()+'%','FY26','roe'],
+ ['ROCE','~41.6%','FY26','roce'],
+ ['52-wk range','980–1,728','₹',null],
+].map(f=>`<div class="f"${f[3]?` data-tk="${f[3]}" data-tw="1"`:''}><div class="k">${f[0]}</div><div class="v">${f[1]}</div><div class="n">${f[2]}</div></div>`).join('');
+function npmROE(){return (F.pat/F.equity*100).toFixed(1)}
+
+// pillar figures
+document.getElementById('pg').textContent='Rev CAGR '+cagr(FY[0].rev,F.rev,4).toFixed(1)+'% · PAT CAGR '+cagr(FY[0].pat,F.pat,4).toFixed(1)+'% (4y)';
+document.getElementById('pp').textContent='OPM '+opm(F).toFixed(1)+'% · ROE '+(F.pat/F.equity*100).toFixed(1)+'%';
+document.getElementById('pb').textContent='Interest cover '+(ebit(F)/F.fin).toFixed(0)+'× · D/E ≈ 0.05';
+document.getElementById('pc').textContent='CFO/PAT '+(((F.cfo+P.cfo)/(F.pat+P.pat))*100).toFixed(0)+'% (2y) · FCF '+inr(F.cfo-F.capex)+'cr';
+
+// chart titles with live numbers
+document.getElementById('ct1').textContent='Revenue grew ~'+cagr(FY[0].rev,F.rev,4).toFixed(0)+'%/yr; profit kept pace';
+
+// ---- tiny SVG chart helpers ----
+const NS='http://www.w3.org/2000/svg';
+function el(t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e}
+function pairedBars(id,labels,s1,s2,fmt){
+  const svg=document.getElementById(id);svg.innerHTML='';
+  const W=440,H=210,pad=34,bw=18,gap=6;const max=Math.max(...s1,...s2)*1.1;
+  const n=labels.length,slot=(W-pad*2)/n;
+  // gridlines
+  for(let g=0;g<=3;g++){const y=H-24-((H-50)*g/3);svg.appendChild(el('line',{x1:pad,y1:y,x2:W-6,y2:y,stroke:'#EFEBE2','stroke-width':1}));
+    svg.appendChild(el('text',{x:4,y:y+3,'font-family':'IBM Plex Mono','font-size':9,fill:'#8B867A'})).textContent=Math.round(max*g/3/1000)+'k';}
+  labels.forEach((lb,i)=>{
+    const cx=pad+slot*i+slot/2;
+    const h1=(s1[i]/max)*(H-50),h2=(s2[i]/max)*(H-50);
+    svg.appendChild(el('rect',{x:cx-bw-gap/2,y:H-24-h1,width:bw,height:h1,fill:'#1E5B3E',rx:1}));
+    svg.appendChild(el('rect',{x:cx+gap/2,y:H-24-h2,width:bw,height:h2,fill:'#B07D1E',rx:1}));
+    svg.appendChild(el('text',{x:cx,y:H-9,'text-anchor':'middle','font-family':'IBM Plex Mono','font-size':10,fill:'#57534A'})).textContent=lb;
+    const t=el('text',{x:cx-bw/2-gap/2,y:H-28-h1,'text-anchor':'middle','font-family':'IBM Plex Mono','font-size':8.5,fill:'#1E5B3E'});t.textContent=fmt(s1[i]);svg.appendChild(t);
+  });
+}
+function lineChart(id,labels,series){
+  const svg=document.getElementById(id);svg.innerHTML='';
+  const W=440,H=210,pad=34;const all=series.flatMap(s=>s.data);const max=Math.max(...all)*1.12,min=Math.min(...all)*0.6;
+  const n=labels.length,step=(W-pad-10)/(n-1);
+  for(let g=0;g<=3;g++){const y=H-28-((H-54)*g/3);svg.appendChild(el('line',{x1:pad,y1:y,x2:W-6,y2:y,stroke:'#EFEBE2','stroke-width':1}));
+    svg.appendChild(el('text',{x:4,y:y+3,'font-family':'IBM Plex Mono','font-size':9,fill:'#8B867A'})).textContent=Math.round(min+(max-min)*g/3)+'%';}
+  labels.forEach((lb,i)=>svg.appendChild(el('text',{x:pad+step*i,y:H-9,'text-anchor':'middle','font-family':'IBM Plex Mono','font-size':10,fill:'#57534A'})).textContent=lb);
+  const Y=v=>H-28-((v-min)/(max-min))*(H-54);
+  series.forEach(s=>{
+    let d='';s.data.forEach((v,i)=>{d+=(i?'L':'M')+(pad+step*i)+' '+Y(v)});
+    svg.appendChild(el('path',{d,fill:'none',stroke:s.color,'stroke-width':2.2}));
+    s.data.forEach((v,i)=>{svg.appendChild(el('circle',{cx:pad+step*i,cy:Y(v),r:3,fill:s.color}));
+      const t=el('text',{x:pad+step*i,y:Y(v)-8,'text-anchor':'middle','font-family':'IBM Plex Mono','font-size':8.5,fill:s.color});t.textContent=v.toFixed(1);svg.appendChild(t);});
+  });
+}
+pairedBars('chart1',FY.map(d=>d.y),FY.map(d=>d.rev),FY.map(d=>d.pat),v=>Math.round(v/1000)+'k');
+lineChart('chart2',FY.map(d=>d.y),[{data:FY.map(opm),color:'#1E5B3E'},{data:FY.map(npm),color:'#B07D1E'}]);
+pairedBars('chart3',[P.y,F.y],[P.cfo,F.cfo],[P.pat,F.pat],v=>Math.round(v/1000)+'k');
+
+// ---- Peers & selectable ratios (Screener-style, grouped) ----
+// hi:1 → higher is better (greener); hi:0 → lower is better (cheaper).
+const mult=v=>v.toFixed(1)+'×', pct=v=>v.toFixed(1)+'%', pct0=v=>v.toFixed(0)+'%';
+const RATIOS=[
+ {key:'cmp',   label:'CMP',       fmt:v=>'₹'+v.toLocaleString('en-IN'),    hi:1},
+ {key:'mcap',  label:'Mkt Cap',   fmt:v=>'₹'+(v/100000).toFixed(2)+'L cr', hi:1},
+ {key:'pe',    label:'P/E',       fmt:v=>v.toFixed(1), hi:0},
+ {key:'pb',    label:'P/B',       fmt:v=>v.toFixed(1), hi:0},
+ {key:'ps',    label:'P/S',       fmt:mult,  hi:0},
+ {key:'evebitda',label:'EV/EBITDA',fmt:mult, hi:0},
+ {key:'evsales',label:'EV/Sales', fmt:mult,  hi:0},
+ {key:'pfcf',  label:'P/FCF',     fmt:mult,  hi:0},
+ {key:'peg',   label:'PEG',       fmt:v=>v.toFixed(1), hi:0},
+ {key:'divy',  label:'Div Yld',   fmt:pct, hi:1},
+ {key:'eyield',label:'Earn yld',  fmt:pct, hi:1},
+ {key:'fcfyield',label:'FCF yld', fmt:pct, hi:1},
+ {key:'payout',label:'Payout',    fmt:pct0, hi:1},
+ {key:'opm',   label:'Op margin', fmt:pct, hi:1},
+ {key:'npm',   label:'Net margin',fmt:pct, hi:1},
+ {key:'roe',   label:'ROE',       fmt:pct, hi:1},
+ {key:'roce',  label:'ROCE',      fmt:pct, hi:1},
+ {key:'revg',  label:'Rev growth',fmt:pct, hi:1},
+ {key:'cfopat',label:'CFO/PAT',   fmt:pct0, hi:1},
+ {key:'de',    label:'D/E',       fmt:v=>v.toFixed(2), hi:0},
+ {key:'intcov',label:'Int cover', fmt:v=>v.toFixed(0)+'×', hi:1},
+ {key:'eps',   label:'EPS',       fmt:v=>'₹'+v.toFixed(1), hi:1},
+];
+const GROUPS=[
+ ['Price','cmp','mcap'],
+ ['Valuation multiples','pe','pb','ps','evebitda','evsales','pfcf','peg'],
+ ['Yield','divy','eyield','fcfyield','payout'],
+ ['Returns & margin','opm','npm','roe','roce'],
+ ['Growth · cash · leverage','revg','cfopat','de','intcov','eps'],
+];
+// Infosys = real/computed; every finance multiple derived from the stored figures.
+const MCAP=PRICE*SHARES, ENTV=MCAP+(F.debt||0)-(F.cash||0)-(F.curinv||0), FCF=F.cfo-F.capex, gP=cagr(FY[0].pat,F.pat,4);
+const INFY={name:'Infosys', me:1, cmp:Math.round(PRICE), mcap:Math.round(MCAP),
+ pe:+pe.toFixed(1), pb:+pb.toFixed(1), ps:+(MCAP/F.rev).toFixed(1), evebitda:+(ENTV/ebitda(F)).toFixed(1),
+ evsales:+(ENTV/F.rev).toFixed(1), pfcf:+(MCAP/FCF).toFixed(1), peg:+(pe/gP).toFixed(1),
+ divy:2.8, eyield:+(100/pe).toFixed(1), fcfyield:+(FCF/MCAP*100).toFixed(1), payout:65,
+ opm:+opm(F).toFixed(1), npm:+npm(F).toFixed(1), roe:+(F.pat/F.equity*100).toFixed(1), roce:41.6,
+ revg:+cagr(FY[0].rev,F.rev,4).toFixed(1), cfopat:105, de:0.05, intcov:Math.round(ebit(F)/F.fin), eps:F.eps};
+const PEERDATA=[ INFY,
+ {name:'TCS',          cmp:3190, mcap:1154000, pe:24.5, pb:12.4, ps:6.5, evebitda:18.0, evsales:6.3, pfcf:25.0, peg:3.6, divy:3.3, eyield:4.1, fcfyield:3.5, payout:75, opm:26.5, npm:19.0, roe:51.0, roce:58.0, revg:6.8, cfopat:98,  de:0.08, intcov:300, eps:130.2},
+ {name:'HCLTech',      cmp:1480, mcap:401000,  pe:23.0, pb:5.6,  ps:3.7, evebitda:14.0, evsales:3.5, pfcf:20.0, peg:2.8, divy:3.6, eyield:4.3, fcfyield:4.5, payout:70, opm:22.0, npm:16.5, roe:23.5, roce:27.0, revg:8.1, cfopat:96,  de:0.10, intcov:120, eps:64.3},
+ {name:'Wipro',        cmp:245,  mcap:256000,  pe:20.0, pb:3.1,  ps:2.8, evebitda:12.0, evsales:2.6, pfcf:16.0, peg:8.0, divy:0.5, eyield:5.0, fcfyield:5.5, payout:45, opm:17.5, npm:14.0, roe:15.8, roce:17.0, revg:2.5, cfopat:110, de:0.18, intcov:45,  eps:12.3},
+ {name:'LTIMindtree',  cmp:5100, mcap:151000,  pe:30.0, pb:6.2,  ps:3.8, evebitda:19.0, evsales:3.6, pfcf:26.0, peg:4.3, divy:1.3, eyield:3.3, fcfyield:3.4, payout:40, opm:16.0, npm:12.5, roe:21.0, roce:25.0, revg:7.0, cfopat:88,  de:0.04, intcov:90,  eps:170.0},
+ {name:'Tech Mahindra',cmp:1550, mcap:151000,  pe:35.0, pb:4.3,  ps:2.0, evebitda:16.0, evsales:1.9, pfcf:22.0, peg:11.7,divy:2.7, eyield:2.9, fcfyield:3.0, payout:85, opm:11.0, npm:7.5,  roe:12.0, roce:13.5, revg:3.0, cfopat:80,  de:0.12, intcov:30,  eps:44.3},
+];
+let selected=new Set(['cmp','mcap','pe','evebitda','roce','opm','revg']);  // defaults incl a finance multiple
+let sortKey='mcap', sortDir=-1;
+
+// ---- formulas (generic) + worked calc with Infosys's real numbers ----
+const LABEL=Object.fromEntries(RATIOS.map(r=>[r.key,r.label]));
+LABEL.ccc='Cash conversion cycle'; LABEL.netcash='Net cash';
+const FORMULA={
+ cmp:'Live market price (delayed)', mcap:'Price × number of shares',
+ pe:'Price ÷ EPS', pb:'Price ÷ book value per share', ps:'Market cap ÷ revenue',
+ evebitda:'Enterprise value ÷ EBITDA · EV = mkt cap + debt − cash & investments',
+ evsales:'Enterprise value ÷ revenue', pfcf:'Market cap ÷ free cash flow (CFO − capex)',
+ peg:'P/E ÷ profit growth %', divy:'Dividend per share ÷ price',
+ eyield:'Net profit ÷ market cap (= 1 ÷ P/E)', fcfyield:'Free cash flow ÷ market cap',
+ payout:'Dividends ÷ net profit', opm:'EBITDA ÷ revenue', npm:'Net profit ÷ revenue',
+ roe:'Net profit ÷ equity', roce:'EBIT ÷ capital employed (equity + debt)',
+ revg:'4-year revenue CAGR', cfopat:'Operating cash flow ÷ net profit',
+ de:'Total debt ÷ equity', intcov:'EBIT ÷ finance cost', eps:'Net profit ÷ number of shares',
+ ccc:'Receivable days + inventory days − payable days', netcash:'Cash & investments − total debt',
+};
+const WORK={
+ mcap:`Price × shares<br>₹${cr(PRICE)} × ${SHARES}cr = <b>₹${(MCAP/100000).toFixed(2)}L cr</b>`,
+ pe:`Price ÷ EPS<br>₹${PRICE} ÷ ₹${F.eps} = <b>${pe.toFixed(1)}</b>`,
+ pb:`Price ÷ book value/share<br>₹${PRICE} ÷ ₹${cr(F.equity/SHARES)} = <b>${pb.toFixed(1)}</b>`,
+ ps:`Market cap ÷ revenue<br>₹${cr(MCAP)}cr ÷ ₹${cr(F.rev)}cr = <b>${(MCAP/F.rev).toFixed(1)}×</b>`,
+ evebitda:`EV ÷ EBITDA · EV = mcap + debt − cash & investments<br>₹${cr(ENTV)}cr ÷ ₹${cr(ebitda(F))}cr = <b>${(ENTV/ebitda(F)).toFixed(1)}×</b>`,
+ evsales:`Enterprise value ÷ revenue<br>₹${cr(ENTV)}cr ÷ ₹${cr(F.rev)}cr = <b>${(ENTV/F.rev).toFixed(1)}×</b>`,
+ pfcf:`Mkt cap ÷ free cash flow · FCF = CFO − capex<br>₹${cr(MCAP)}cr ÷ ₹${cr(FCF)}cr = <b>${(MCAP/FCF).toFixed(1)}×</b>`,
+ peg:`P/E ÷ profit growth<br>${pe.toFixed(1)} ÷ ${gP.toFixed(1)}% = <b>${(pe/gP).toFixed(1)}</b>`,
+ eyield:`Net profit ÷ mkt cap (= 1 ÷ P/E)<br>= <b>${(100/pe).toFixed(1)}%</b>`,
+ fcfyield:`Free cash flow ÷ market cap<br>₹${cr(FCF)}cr ÷ ₹${cr(MCAP)}cr = <b>${(FCF/MCAP*100).toFixed(1)}%</b>`,
+ opm:`EBITDA ÷ revenue · EBITDA = revenue − employee − other opex<br>₹${cr(ebitda(F))}cr ÷ ₹${cr(F.rev)}cr = <b>${opm(F).toFixed(1)}%</b>`,
+ npm:`Net profit ÷ revenue<br>₹${cr(F.pat)}cr ÷ ₹${cr(F.rev)}cr = <b>${npm(F).toFixed(1)}%</b>`,
+ roe:`Net profit ÷ equity<br>₹${cr(F.pat)}cr ÷ ₹${cr(F.equity)}cr = <b>${(F.pat/F.equity*100).toFixed(1)}%</b>`,
+ roce:`EBIT ÷ capital employed (≈ equity; near debt-free)<br>₹${cr(ebit(F))}cr ÷ ₹${cr(F.equity)}cr ≈ <b>41.6%</b>`,
+ revg:`4-yr revenue CAGR<br>(₹${cr(F.rev)} ÷ ₹${cr(FY[0].rev)})^¼ − 1 = <b>${cagr(FY[0].rev,F.rev,4).toFixed(1)}%</b>`,
+ cfopat:`Operating cash ÷ net profit (2-yr)<br>(${cr(F.cfo)}+${cr(P.cfo)}) ÷ (${cr(F.pat)}+${cr(P.pat)}) = <b>105%</b>`,
+ de:`Total debt ÷ equity · only lease liabilities<br>₹${cr(F.debt)}cr ÷ ₹${cr(F.equity)}cr ≈ <b>0.05</b>`,
+ intcov:`EBIT ÷ finance cost<br>₹${cr(ebit(F))}cr ÷ ₹${cr(F.fin)}cr = <b>${Math.round(ebit(F)/F.fin)}×</b>`,
+ eps:`Net profit ÷ shares<br>= <b>₹${F.eps}</b> (FY26, diluted)`,
+ ccc:`Receivable + inventory − payable days<br>Receivables ₹${cr(F.recv)}cr ÷ revenue × 365 ≈ <b>74 days</b> (inventory ≈ 0)`,
+ netcash:`Cash & investments − debt<br>(₹${cr(F.cash)}+₹${cr(F.curinv)}) − ₹${cr(F.debt)}cr = <b>₹${cr(F.cash+F.curinv-F.debt)}cr net cash</b>`,
+};
+function tipHTML(k,worked){const body=(worked&&WORK[k])?WORK[k]:(FORMULA[k]||'');return `<span class="ff">${LABEL[k]||k}</span>${body}`}
+// floating tooltip engine
+const tipEl=document.createElement('div');tipEl.className='tip';document.body.appendChild(tipEl);
+function bindTips(){
+  document.querySelectorAll('[data-tk]').forEach(el=>{
+    if(el._tb)return; el._tb=1;
+    el.addEventListener('mouseenter',()=>{tipEl.innerHTML=tipHTML(el.dataset.tk, el.dataset.tw==='1');tipEl.style.opacity='1'});
+    el.addEventListener('mousemove',e=>{tipEl.style.left=Math.min(e.clientX+14,window.innerWidth-304)+'px';tipEl.style.top=Math.min(e.clientY+16,window.innerHeight-130)+'px'});
+    el.addEventListener('mouseleave',()=>{tipEl.style.opacity='0'});
+  });
+}
+
+function renderChips(){
+  document.getElementById('ratiopick').innerHTML=GROUPS.map(g=>{
+    const lab=g[0], keys=g.slice(1);
+    return `<div class="rgrouprow"><span class="rglabel">${lab}</span>`+keys.map(k=>`<span class="rchip ${selected.has(k)?'on':''}" data-k="${k}" data-tk="${k}"><span class="ck">${selected.has(k)?'✓':'+'}</span>${LABEL[k]}</span>`).join('')+`</div>`;
+  }).join('');
+  document.querySelectorAll('.rchip').forEach(c=>c.onclick=()=>{
+    const k=c.dataset.k;
+    if(selected.has(k)){ if(selected.size>1) selected.delete(k); } else selected.add(k);
+    if(!selected.has(sortKey)) sortKey=[...selected][0];
+    renderChips(); renderTable();
+  });
+}
+const median=key=>{const v=PEERDATA.map(r=>r[key]).sort((a,b)=>a-b),n=v.length;return n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2};
+function shade(r,val){
+  if(!document.getElementById('shadeTog').checked) return 'transparent';
+  const col=PEERDATA.map(x=>x[r.key]),mn=Math.min(...col),mx=Math.max(...col);
+  let t=(val-mn)/((mx-mn)||1); if(!r.hi) t=1-t;
+  return `rgba(26,127,84,${(0.05+t*0.26).toFixed(3)})`;
+}
+function renderTable(){
+  const cols=RATIOS.filter(r=>selected.has(r.key));
+  const rows=[...PEERDATA].sort((a,b)=>(a[sortKey]-b[sortKey])*sortDir);
+  let h='<thead><tr><th data-k="name">Company</th>'+cols.map(r=>`<th data-k="${r.key}" data-tk="${r.key}" class="${sortKey===r.key?'sorted':''}">${r.label}${sortKey===r.key?(sortDir<0?' ↓':' ↑'):''}</th>`).join('')+'</tr></thead><tbody>';
+  rows.forEach(row=>{ h+=`<tr class="${row.me?'me':''}"><td>${row.name}</td>`+cols.map(r=>`<td data-tk="${r.key}"${row.me?' data-tw="1"':''} style="background:${shade(r,row[r.key])}">${r.fmt(row[r.key])}</td>`).join('')+'</tr>'; });
+  h+=`<tr class="med"><td>Median</td>`+cols.map(r=>`<td data-tk="${r.key}">${r.fmt(median(r.key))}</td>`).join('')+'</tr></tbody>';
+  const t=document.getElementById('peertab'); t.innerHTML=h;
+  t.querySelectorAll('th').forEach(th=>th.onclick=()=>{ const k=th.dataset.k; if(k==='name')return; if(sortKey===k) sortDir*=-1; else {sortKey=k; sortDir=-1;} renderTable(); });
+  bindTips();
+}
+document.getElementById('shadeTog').onchange=renderTable;
+renderChips(); renderTable();
+
+// statements
+// Full classified statements — P&L (FY22–FY26) + Ind AS Balance Sheet and Cash
+// Flow (FY25 & FY26), Infosys standalone, as filed. Row types: sec (section
+// header), sub (sub-header), tot (subtotal), gt (grand total), else line item.
+const STMT={
+ pl:{cols:FY.map(d=>d.y),rows:[
+   {l:'Revenue from operations',v:FY.map(d=>d.rev)},
+   {l:'Other income',v:FY.map(d=>d.oi)},
+   {t:'tot',l:'Total income',v:FY.map(d=>d.rev+d.oi)},
+   {l:'Employee benefit expense',v:FY.map(d=>d.emp)},
+   {l:'Other expenses',v:FY.map(d=>d.oexp)},
+   {l:'Depreciation & amortisation',v:FY.map(d=>d.dep)},
+   {l:'Finance costs',v:FY.map(d=>d.fin)},
+   {t:'tot',l:'Total expenses',v:FY.map(d=>d.emp+d.oexp+d.dep+d.fin)},
+   {t:'gt',l:'Profit before tax',v:FY.map(d=>d.pbt)},
+   {l:'Tax expense',v:FY.map(d=>d.tax)},
+   {t:'gt',l:'Net profit for the year',v:FY.map(d=>d.pat)},
+   {l:'EPS — basic (₹)',v:FY.map(d=>d.eps),dec:2},
+ ]},
+ bs:{cols:['FY22','FY23','FY24','FY25','FY26'],rows:[
+   {t:'sec',l:'Assets'},
+   {l:'Fixed assets (net)',v:[14938,15431,14327,13359,13836]},
+   {l:'Capital work-in-progress',v:[411,275,277,778,512]},
+   {l:'Investments',v:[28336,28162,34659,38518,38075]},
+   {l:'Other assets',v:[54861,56690,65687,71784,73278]},
+   {t:'gt',l:'Total assets',v:[98546,100558,114950,124439,125701]},
+   {t:'sec',l:'Equity & liabilities'},
+   {l:'Equity share capital',v:[2103,2074,2075,2076,2027]},
+   {l:'Reserves & surplus',v:[67203,65671,79101,85256,78847]},
+   {l:'Borrowings',v:[3786,4266,3766,3459,3749]},
+   {l:'Other liabilities',v:[25454,28547,30008,33648,41078]},
+   {t:'gt',l:'Total equity & liabilities',v:[98546,100558,114950,124439,125701]},
+ ]},
+ cf:{cols:['FY22','FY23','FY24','FY25','FY26'],rows:[
+   {l:'Cash from operating activities',v:[22096,19169,20787,29409,28164]},
+   {l:'Cash from investing activities',v:[-3163,952,-3305,-1956,4085]},
+   {l:'Cash from financing activities',v:[-24275,-25857,-15825,-21379,-37787]},
+   {t:'gt',l:'Net change in cash',v:[-5342,-5736,1657,6074,-5538]},
+   {l:'Free cash flow <span class="sfn">· CFO − capex</span>',v:[20309,17039,18955,27822,25994]},
+ ]},
+};
+function renderStmt(key){
+  const s=STMT[key],nc=s.cols.length;
+  const fmt=(v,dec)=> v==null?'—':dec?(+v).toFixed(dec):(v<0?'('+cr(-v)+')':cr(v));
+  let h='<thead><tr><th>₹ crore</th>'+s.cols.map(c=>`<th>${c}</th>`).join('')+'</tr></thead><tbody>';
+  s.rows.forEach(r=>{
+    if(r.t==='sec'||r.t==='sub'){h+=`<tr class="${r.t}"><td colspan="${nc+1}">${r.l}</td></tr>`;return;}
+    const cls=r.t==='gt'?'gt':r.t==='tot'?'tot':'';
+    h+=`<tr class="${cls}"><td>${r.l}</td>`+r.v.map(v=>`<td>${fmt(v,r.dec||0)}</td>`).join('')+'</tr>';
+  });
+  h+='</tbody>';document.getElementById('fintab').innerHTML=h;
+}
+renderStmt('pl');
+document.querySelectorAll('.stmt .st').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.stmt .st').forEach(x=>x.classList.remove('on'));b.classList.add('on');renderStmt(b.dataset.s);
+});
+
+// TradingView price chart (BSE embeds in the free widget)
+setTimeout(()=>{
+  const s=document.createElement('script');
+  s.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';s.async=true;
+  s.innerHTML=JSON.stringify({autosize:true,symbol:'BSE:INFY',interval:'D',timezone:'Asia/Kolkata',theme:'light',style:'1',locale:'en',backgroundColor:'#FFFFFF',hide_side_toolbar:true,allow_symbol_change:false,withdateranges:true,details:false,support_host:'https://www.tradingview.com'});
+  document.getElementById('tv').appendChild(s);
+},60);
+</script>
+</body>
+</html>
