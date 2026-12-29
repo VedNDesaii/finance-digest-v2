@@ -49,3 +49,9 @@ __pycache__/
 
 # market pipeline: prior-day index close baseline (runtime state)
 .index_prevclose.json
+
+# scraper: raw XBRL download cache + captured samples (large, re-fetchable)
+scripts/scrape/.cache-nse/
+scripts/scrape/samples/
+scripts/scrape/.progress-nse.json
+scripts/scrape/unmatched.txt

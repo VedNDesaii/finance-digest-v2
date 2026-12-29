@@ -80,6 +80,16 @@ export async function GET(req) {
   const price = await livePrice(priceSym)
   const analysis = analyze(rows, price)
 
+  // Provenance badge should match the basis the analysis actually used, and
+  // prefer a primary-source (BSE) row over a Yahoo fallback when both exist for
+  // that basis — otherwise a lender shown from its BSE standalone statements can
+  // still read "Yahoo" from an unrelated consolidated row.
+  if (rows.length && source !== 'seed' && analysis?.basisUsed) {
+    const used = rows.filter(r => r.basis === analysis.basisUsed)
+    const srcRow = used.find(r => r.source && r.source !== 'Yahoo') || used[0]
+    if (srcRow?.source) source = srcRow.source
+  }
+
   // DB rows arrive unordered — report the most recent period by date, not array position.
   const latestRow = rows.length ? rows.reduce((a, b) => (new Date(b.period_end) > new Date(a.period_end) ? b : a)) : null
 

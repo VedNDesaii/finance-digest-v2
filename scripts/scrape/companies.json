@@ -1,8 +1,3962 @@
 [
-  { "ticker": "INFY",       "name": "Infosys Ltd",            "bse_code": "500209", "nse_symbol": "INFY",       "isin": "INE009A01021", "sector": "IT" },
-  { "ticker": "TCS",        "name": "Tata Consultancy Services Ltd", "bse_code": "532540", "nse_symbol": "TCS", "isin": "INE467B01029", "sector": "IT" },
-  { "ticker": "RELIANCE",   "name": "Reliance Industries Ltd", "bse_code": "500325", "nse_symbol": "RELIANCE",  "isin": "INE002A01018", "sector": "Energy" },
-  { "ticker": "HDFCBANK",   "name": "HDFC Bank Ltd",           "bse_code": "500180", "nse_symbol": "HDFCBANK",  "isin": "INE040A01034", "sector": "Banking" },
-  { "ticker": "ICICIBANK",  "name": "ICICI Bank Ltd",          "bse_code": "532174", "nse_symbol": "ICICIBANK", "isin": "INE090A01021", "sector": "Banking" },
-  { "ticker": "HINDUNILVR", "name": "Hindustan Unilever Ltd",  "bse_code": "500696", "nse_symbol": "HINDUNILVR","isin": "INE030A01027", "sector": "FMCG" }
+  {
+    "ticker": "360ONE",
+    "name": "360 ONE WAM LTD",
+    "bse_code": "542772",
+    "nse_symbol": "360ONE",
+    "isin": "INE466L01038",
+    "sector": ""
+  },
+  {
+    "ticker": "AADHARHFC",
+    "name": "Aadhar Housing Finance Ltd",
+    "bse_code": "544176",
+    "nse_symbol": "AADHARHFC",
+    "isin": "INE883F01010",
+    "sector": ""
+  },
+  {
+    "ticker": "AARTIIND",
+    "name": "Aarti Industries Ltd",
+    "bse_code": "524208",
+    "nse_symbol": "AARTIIND",
+    "isin": "INE769A01020",
+    "sector": ""
+  },
+  {
+    "ticker": "AAVAS",
+    "name": "AAVAS Financiers Ltd",
+    "bse_code": "541988",
+    "nse_symbol": "AAVAS",
+    "isin": "INE216P01012",
+    "sector": ""
+  },
+  {
+    "ticker": "ABB",
+    "name": "ABB India Ltd",
+    "bse_code": "500002",
+    "nse_symbol": "ABB",
+    "isin": "INE117A01022",
+    "sector": ""
+  },
+  {
+    "ticker": "ABBOTINDIA",
+    "name": "Abbott India Ltd",
+    "bse_code": "500488",
+    "nse_symbol": "ABBOTINDIA",
+    "isin": "INE358A01014",
+    "sector": ""
+  },
+  {
+    "ticker": "ABCAPITAL",
+    "name": "Aditya Birla Capital Ltd",
+    "bse_code": "540691",
+    "nse_symbol": "ABCAPITAL",
+    "isin": "INE674K01013",
+    "sector": ""
+  },
+  {
+    "ticker": "ABDL",
+    "name": "Allied Blenders and Distillers Ltd",
+    "bse_code": "544203",
+    "nse_symbol": "ABDL",
+    "isin": "INE552Z01027",
+    "sector": ""
+  },
+  {
+    "ticker": "ABREL",
+    "name": "Aditya Birla Real Estate Ltd",
+    "bse_code": "500040",
+    "nse_symbol": "ABREL",
+    "isin": "INE055A01016",
+    "sector": ""
+  },
+  {
+    "ticker": "ABSLAMC",
+    "name": "Aditya Birla Sun Life AMC Ltd",
+    "bse_code": "543374",
+    "nse_symbol": "ABSLAMC",
+    "isin": "INE404A01024",
+    "sector": ""
+  },
+  {
+    "ticker": "ACC",
+    "name": "ACC Ltd",
+    "bse_code": "500410",
+    "nse_symbol": "ACC",
+    "isin": "INE012A01025",
+    "sector": ""
+  },
+  {
+    "ticker": "ACE",
+    "name": "Action Construction Equipment Ltd",
+    "bse_code": "532762",
+    "nse_symbol": "ACE",
+    "isin": "INE731H01025",
+    "sector": ""
+  },
+  {
+    "ticker": "ACMESOLAR",
+    "name": "ACME Solar Holdings Ltd",
+    "bse_code": "544283",
+    "nse_symbol": "ACMESOLAR",
+    "isin": "INE622W01025",
+    "sector": ""
+  },
+  {
+    "ticker": "ACUTAAS",
+    "name": "Acutaas Chemicals Ltd",
+    "bse_code": "543349",
+    "nse_symbol": "ACUTAAS",
+    "isin": "INE00FF01025",
+    "sector": ""
+  },
+  {
+    "ticker": "ADANIENSOL",
+    "name": "Adani Energy Solutions Ltd",
+    "bse_code": "539254",
+    "nse_symbol": "ADANIENSOL",
+    "isin": "INE931S01010",
+    "sector": ""
+  },
+  {
+    "ticker": "ADANIENT",
+    "name": "Adani Enterprises Ltd",
+    "bse_code": "512599",
+    "nse_symbol": "ADANIENT",
+    "isin": "INE423A01024",
+    "sector": ""
+  },
+  {
+    "ticker": "ADANIGREEN",
+    "name": "Adani Green Energy Ltd",
+    "bse_code": "541450",
+    "nse_symbol": "ADANIGREEN",
+    "isin": "INE364U01010",
+    "sector": ""
+  },
+  {
+    "ticker": "ADANIPORTS",
+    "name": "Adani Ports and Special Economic Zone Ltd",
+    "bse_code": "532921",
+    "nse_symbol": "ADANIPORTS",
+    "isin": "INE742F01042",
+    "sector": ""
+  },
+  {
+    "ticker": "ADANIPOWER",
+    "name": "Adani Power Ltd",
+    "bse_code": "533096",
+    "nse_symbol": "ADANIPOWER",
+    "isin": "INE814H01029",
+    "sector": ""
+  },
+  {
+    "ticker": "AEGISLOG",
+    "name": "Aegis Logistics Ltd",
+    "bse_code": "500003",
+    "nse_symbol": "AEGISLOG",
+    "isin": "INE208C01025",
+    "sector": ""
+  },
+  {
+    "ticker": "AEGISVOPAK",
+    "name": "Aegis Vopak Terminals Ltd",
+    "bse_code": "544407",
+    "nse_symbol": "AEGISVOPAK",
+    "isin": "INE0INX01018",
+    "sector": ""
+  },
+  {
+    "ticker": "AETHER",
+    "name": "Aether Industries Ltd",
+    "bse_code": "543534",
+    "nse_symbol": "AETHER",
+    "isin": "INE0BWX01014",
+    "sector": ""
+  },
+  {
+    "ticker": "AFCONS",
+    "name": "Afcons Infrastructure Ltd",
+    "bse_code": "544280",
+    "nse_symbol": "AFCONS",
+    "isin": "INE101I01011",
+    "sector": ""
+  },
+  {
+    "ticker": "AFFLE",
+    "name": "Affle 3I Ltd",
+    "bse_code": "542752",
+    "nse_symbol": "AFFLE",
+    "isin": "INE00WC01027",
+    "sector": ""
+  },
+  {
+    "ticker": "AIAENG",
+    "name": "AIA Engineering Ltd",
+    "bse_code": "532683",
+    "nse_symbol": "AIAENG",
+    "isin": "INE212H01026",
+    "sector": ""
+  },
+  {
+    "ticker": "AIIL",
+    "name": "Authum Investment & Infrastructure Ltd",
+    "bse_code": "539177",
+    "nse_symbol": "AIIL",
+    "isin": "INE206F01022",
+    "sector": ""
+  },
+  {
+    "ticker": "AJANTPHARM",
+    "name": "Ajanta Pharma Ltd",
+    "bse_code": "532331",
+    "nse_symbol": "AJANTPHARM",
+    "isin": "INE031B01049",
+    "sector": ""
+  },
+  {
+    "ticker": "ALKEM",
+    "name": "Alkem Laboratories Ltd",
+    "bse_code": "539523",
+    "nse_symbol": "ALKEM",
+    "isin": "INE540L01014",
+    "sector": ""
+  },
+  {
+    "ticker": "AMBER",
+    "name": "Amber Enterprises India Ltd",
+    "bse_code": "540902",
+    "nse_symbol": "AMBER",
+    "isin": "INE371P01015",
+    "sector": ""
+  },
+  {
+    "ticker": "AMBUJACEM",
+    "name": "Ambuja Cements Ltd",
+    "bse_code": "500425",
+    "nse_symbol": "AMBUJACEM",
+    "isin": "INE079A01024",
+    "sector": ""
+  },
+  {
+    "ticker": "ANANDRATHI",
+    "name": "Anand Rathi Wealth Ltd",
+    "bse_code": "543415",
+    "nse_symbol": "ANANDRATHI",
+    "isin": "INE463V01026",
+    "sector": ""
+  },
+  {
+    "ticker": "ANANTRAJ",
+    "name": "Anant Raj Ltd",
+    "bse_code": "515055",
+    "nse_symbol": "ANANTRAJ",
+    "isin": "INE242C01024",
+    "sector": ""
+  },
+  {
+    "ticker": "ANGELONE",
+    "name": "Angel One Ltd",
+    "bse_code": "543235",
+    "nse_symbol": "ANGELONE",
+    "isin": "INE732I01021",
+    "sector": ""
+  },
+  {
+    "ticker": "ANTHEM",
+    "name": "Anthem Biosciences Ltd",
+    "bse_code": "544449",
+    "nse_symbol": "ANTHEM",
+    "isin": "INE0CZ201020",
+    "sector": ""
+  },
+  {
+    "ticker": "ANURAS",
+    "name": "Anupam Rasayan India Ltd",
+    "bse_code": "543275",
+    "nse_symbol": "ANURAS",
+    "isin": "INE930P01018",
+    "sector": ""
+  },
+  {
+    "ticker": "APARINDS",
+    "name": "Apar Industries Ltd",
+    "bse_code": "532259",
+    "nse_symbol": "APARINDS",
+    "isin": "INE372A01015",
+    "sector": ""
+  },
+  {
+    "ticker": "APLAPOLLO",
+    "name": "APL Apollo Tubes Ltd",
+    "bse_code": "533758",
+    "nse_symbol": "APLAPOLLO",
+    "isin": "INE702C01027",
+    "sector": ""
+  },
+  {
+    "ticker": "APOLLOHOSP",
+    "name": "Apollo Hospitals Enterprise Ltd",
+    "bse_code": "508869",
+    "nse_symbol": "APOLLOHOSP",
+    "isin": "INE437A01024",
+    "sector": ""
+  },
+  {
+    "ticker": "APOLLOTYRE",
+    "name": "Apollo Tyres Ltd",
+    "bse_code": "500877",
+    "nse_symbol": "APOLLOTYRE",
+    "isin": "INE438A01022",
+    "sector": ""
+  },
+  {
+    "ticker": "APTUS",
+    "name": "Aptus Value Housing Finance India Ltd",
+    "bse_code": "543335",
+    "nse_symbol": "APTUS",
+    "isin": "INE852O01025",
+    "sector": ""
+  },
+  {
+    "ticker": "ARE&M",
+    "name": "Amara Raja Energy & Mobility Ltd",
+    "bse_code": "500008",
+    "nse_symbol": "ARE&M",
+    "isin": "INE885A01032",
+    "sector": ""
+  },
+  {
+    "ticker": "ASAHIINDIA",
+    "name": "Asahi India Glass Ltd",
+    "bse_code": "515030",
+    "nse_symbol": "ASAHIINDIA",
+    "isin": "INE439A01020",
+    "sector": ""
+  },
+  {
+    "ticker": "ASHOKLEY",
+    "name": "Ashok Leyland Ltd",
+    "bse_code": "500477",
+    "nse_symbol": "ASHOKLEY",
+    "isin": "INE208A01029",
+    "sector": ""
+  },
+  {
+    "ticker": "ASIANPAINT",
+    "name": "Asian Paints Ltd",
+    "bse_code": "500820",
+    "nse_symbol": "ASIANPAINT",
+    "isin": "INE021A01026",
+    "sector": ""
+  },
+  {
+    "ticker": "ASTERDM",
+    "name": "Aster DM Quality Care Ltd",
+    "bse_code": "540975",
+    "nse_symbol": "ASTERDM",
+    "isin": "INE914M01019",
+    "sector": ""
+  },
+  {
+    "ticker": "ASTRAL",
+    "name": "Astral Ltd",
+    "bse_code": "532830",
+    "nse_symbol": "ASTRAL",
+    "isin": "INE006I01046",
+    "sector": ""
+  },
+  {
+    "ticker": "ATGL",
+    "name": "Adani Total Gas Ltd",
+    "bse_code": "542066",
+    "nse_symbol": "ATGL",
+    "isin": "INE399L01023",
+    "sector": ""
+  },
+  {
+    "ticker": "ATHERENERG",
+    "name": "Ather Energy Ltd",
+    "bse_code": "544397",
+    "nse_symbol": "ATHERENERG",
+    "isin": "INE0LEZ01016",
+    "sector": ""
+  },
+  {
+    "ticker": "ATUL",
+    "name": "Atul Ltd",
+    "bse_code": "500027",
+    "nse_symbol": "ATUL",
+    "isin": "INE100A01010",
+    "sector": ""
+  },
+  {
+    "ticker": "AUBANK",
+    "name": "AU Small Finance Bank Ltd",
+    "bse_code": "540611",
+    "nse_symbol": "AUBANK",
+    "isin": "INE949L01017",
+    "sector": ""
+  },
+  {
+    "ticker": "AUROPHARMA",
+    "name": "Aurobindo Pharma Ltd",
+    "bse_code": "524804",
+    "nse_symbol": "AUROPHARMA",
+    "isin": "INE406A01037",
+    "sector": ""
+  },
+  {
+    "ticker": "AVANTIFEED",
+    "name": "Avanti Feeds Ltd",
+    "bse_code": "512573",
+    "nse_symbol": "AVANTIFEED",
+    "isin": "INE871C01038",
+    "sector": ""
+  },
+  {
+    "ticker": "AWL",
+    "name": "AWL Agri Business Ltd",
+    "bse_code": "543458",
+    "nse_symbol": "AWL",
+    "isin": "INE699H01024",
+    "sector": ""
+  },
+  {
+    "ticker": "AXISBANK",
+    "name": "AXIS Bank Ltd",
+    "bse_code": "532215",
+    "nse_symbol": "AXISBANK",
+    "isin": "INE238A01034",
+    "sector": ""
+  },
+  {
+    "ticker": "AZAD",
+    "name": "Azad Engineering Ltd",
+    "bse_code": "544061",
+    "nse_symbol": "AZAD",
+    "isin": "INE02IJ01035",
+    "sector": ""
+  },
+  {
+    "ticker": "BAJAJ-AUTO",
+    "name": "Bajaj Auto Ltd",
+    "bse_code": "532977",
+    "nse_symbol": "BAJAJ-AUTO",
+    "isin": "INE917I01010",
+    "sector": ""
+  },
+  {
+    "ticker": "BAJAJFINSV",
+    "name": "Bajaj Finserv Ltd",
+    "bse_code": "532978",
+    "nse_symbol": "BAJAJFINSV",
+    "isin": "INE918I01026",
+    "sector": ""
+  },
+  {
+    "ticker": "BAJAJHFL",
+    "name": "Bajaj Housing Finance Ltd",
+    "bse_code": "544252",
+    "nse_symbol": "BAJAJHFL",
+    "isin": "INE377Y01014",
+    "sector": ""
+  },
+  {
+    "ticker": "BAJAJHLDNG",
+    "name": "Bajaj Holdings & Investment Ltd",
+    "bse_code": "500490",
+    "nse_symbol": "BAJAJHLDNG",
+    "isin": "INE118A01012",
+    "sector": ""
+  },
+  {
+    "ticker": "BAJFINANCE",
+    "name": "Bajaj Finance Ltd",
+    "bse_code": "500034",
+    "nse_symbol": "BAJFINANCE",
+    "isin": "INE296A01032",
+    "sector": ""
+  },
+  {
+    "ticker": "BALKRISIND",
+    "name": "Balkrishna Industries Ltd",
+    "bse_code": "502355",
+    "nse_symbol": "BALKRISIND",
+    "isin": "INE787D01026",
+    "sector": ""
+  },
+  {
+    "ticker": "BALRAMCHIN",
+    "name": "Balrampur Chini Mills Ltd",
+    "bse_code": "500038",
+    "nse_symbol": "BALRAMCHIN",
+    "isin": "INE119A01028",
+    "sector": ""
+  },
+  {
+    "ticker": "BANDHANBNK",
+    "name": "Bandhan Bank Ltd",
+    "bse_code": "541153",
+    "nse_symbol": "BANDHANBNK",
+    "isin": "INE545U01014",
+    "sector": ""
+  },
+  {
+    "ticker": "BANKBARODA",
+    "name": "Bank of Baroda",
+    "bse_code": "532134",
+    "nse_symbol": "BANKBARODA",
+    "isin": "INE028A01039",
+    "sector": ""
+  },
+  {
+    "ticker": "BANKINDIA",
+    "name": "Bank of India",
+    "bse_code": "532149",
+    "nse_symbol": "BANKINDIA",
+    "isin": "INE084A01016",
+    "sector": ""
+  },
+  {
+    "ticker": "BATAINDIA",
+    "name": "Bata India Ltd",
+    "bse_code": "500043",
+    "nse_symbol": "BATAINDIA",
+    "isin": "INE176A01028",
+    "sector": ""
+  },
+  {
+    "ticker": "BBOX",
+    "name": "Black Box Ltd",
+    "bse_code": "500463",
+    "nse_symbol": "BBOX",
+    "isin": "INE676A01027",
+    "sector": ""
+  },
+  {
+    "ticker": "BDL",
+    "name": "Bharat Dynamics Ltd",
+    "bse_code": "541143",
+    "nse_symbol": "BDL",
+    "isin": "INE171Z01026",
+    "sector": ""
+  },
+  {
+    "ticker": "BEL",
+    "name": "Bharat Electronics Ltd",
+    "bse_code": "500049",
+    "nse_symbol": "BEL",
+    "isin": "INE263A01024",
+    "sector": ""
+  },
+  {
+    "ticker": "BELRISE",
+    "name": "Belrise Industries Ltd",
+    "bse_code": "544405",
+    "nse_symbol": "BELRISE",
+    "isin": "INE894V01022",
+    "sector": ""
+  },
+  {
+    "ticker": "BEML",
+    "name": "BEML Ltd",
+    "bse_code": "500048",
+    "nse_symbol": "BEML",
+    "isin": "INE258A01024",
+    "sector": ""
+  },
+  {
+    "ticker": "BERGEPAINT",
+    "name": "Berger Paints India Ltd",
+    "bse_code": "509480",
+    "nse_symbol": "BERGEPAINT",
+    "isin": "INE463A01038",
+    "sector": ""
+  },
+  {
+    "ticker": "BHARATCOAL",
+    "name": "Bharat Coking Coal Ltd",
+    "bse_code": "544678",
+    "nse_symbol": "BHARATCOAL",
+    "isin": "INE05XR01022",
+    "sector": ""
+  },
+  {
+    "ticker": "BHARATFORG",
+    "name": "Bharat Forge Ltd",
+    "bse_code": "500493",
+    "nse_symbol": "BHARATFORG",
+    "isin": "INE465A01025",
+    "sector": ""
+  },
+  {
+    "ticker": "BHARTIARTL",
+    "name": "Bharti Airtel Ltd",
+    "bse_code": "532454",
+    "nse_symbol": "BHARTIARTL",
+    "isin": "INE397D01024",
+    "sector": ""
+  },
+  {
+    "ticker": "BHARTIHEXA",
+    "name": "Bharti Hexacom Ltd",
+    "bse_code": "544162",
+    "nse_symbol": "BHARTIHEXA",
+    "isin": "INE343G01021",
+    "sector": ""
+  },
+  {
+    "ticker": "BHEL",
+    "name": "Bharat Heavy Electricals Ltd",
+    "bse_code": "500103",
+    "nse_symbol": "BHEL",
+    "isin": "INE257A01026",
+    "sector": ""
+  },
+  {
+    "ticker": "BIOCON",
+    "name": "Biocon Ltd",
+    "bse_code": "532523",
+    "nse_symbol": "BIOCON",
+    "isin": "INE376G01013",
+    "sector": ""
+  },
+  {
+    "ticker": "BLS",
+    "name": "BLS International Services Ltd",
+    "bse_code": "540073",
+    "nse_symbol": "BLS",
+    "isin": "INE153T01027",
+    "sector": ""
+  },
+  {
+    "ticker": "BLUESTARCO",
+    "name": "Blue Star Ltd",
+    "bse_code": "500067",
+    "nse_symbol": "BLUESTARCO",
+    "isin": "INE472A01039",
+    "sector": ""
+  },
+  {
+    "ticker": "BOSCHLTD",
+    "name": "Bosch Ltd",
+    "bse_code": "500530",
+    "nse_symbol": "BOSCHLTD",
+    "isin": "INE323A01026",
+    "sector": ""
+  },
+  {
+    "ticker": "BPCL",
+    "name": "Bharat Petroleum Corporation Ltd",
+    "bse_code": "500547",
+    "nse_symbol": "BPCL",
+    "isin": "INE029A01011",
+    "sector": ""
+  },
+  {
+    "ticker": "BRIGADE",
+    "name": "Brigade Enterprises Ltd",
+    "bse_code": "532929",
+    "nse_symbol": "BRIGADE",
+    "isin": "INE791I01019",
+    "sector": ""
+  },
+  {
+    "ticker": "BRITANNIA",
+    "name": "Britannia Industries Ltd",
+    "bse_code": "500825",
+    "nse_symbol": "BRITANNIA",
+    "isin": "INE216A01030",
+    "sector": ""
+  },
+  {
+    "ticker": "BSOFT",
+    "name": "Birlasoft Ltd",
+    "bse_code": "532400",
+    "nse_symbol": "BSOFT",
+    "isin": "INE836A01035",
+    "sector": ""
+  },
+  {
+    "ticker": "CAMS",
+    "name": "Computer Age Management Services Ltd",
+    "bse_code": "543232",
+    "nse_symbol": "CAMS",
+    "isin": "INE596I01020",
+    "sector": ""
+  },
+  {
+    "ticker": "CANBK",
+    "name": "Canara Bank",
+    "bse_code": "532483",
+    "nse_symbol": "CANBK",
+    "isin": "INE476A01022",
+    "sector": ""
+  },
+  {
+    "ticker": "CANFINHOME",
+    "name": "Can Fin Homes Ltd",
+    "bse_code": "511196",
+    "nse_symbol": "CANFINHOME",
+    "isin": "INE477A01020",
+    "sector": ""
+  },
+  {
+    "ticker": "CANHLIFE",
+    "name": "Canara HSBC Life Insurance Company Ltd",
+    "bse_code": "544583",
+    "nse_symbol": "CANHLIFE",
+    "isin": "INE01TY01017",
+    "sector": ""
+  },
+  {
+    "ticker": "CAPLIPOINT",
+    "name": "Caplin Point Laboratories Ltd",
+    "bse_code": "524742",
+    "nse_symbol": "CAPLIPOINT",
+    "isin": "INE475E01026",
+    "sector": ""
+  },
+  {
+    "ticker": "CARBORUNIV",
+    "name": "Carborundum Universal Ltd",
+    "bse_code": "513375",
+    "nse_symbol": "CARBORUNIV",
+    "isin": "INE120A01034",
+    "sector": ""
+  },
+  {
+    "ticker": "CARTRADE",
+    "name": "CarTrade Tech Ltd",
+    "bse_code": "543333",
+    "nse_symbol": "CARTRADE",
+    "isin": "INE290S01011",
+    "sector": ""
+  },
+  {
+    "ticker": "CASTROLIND",
+    "name": "Castrol India Ltd",
+    "bse_code": "500870",
+    "nse_symbol": "CASTROLIND",
+    "isin": "INE172A01027",
+    "sector": ""
+  },
+  {
+    "ticker": "CCL",
+    "name": "CCL Products (India) Ltd",
+    "bse_code": "519600",
+    "nse_symbol": "CCL",
+    "isin": "INE421D01022",
+    "sector": ""
+  },
+  {
+    "ticker": "CEATLTD",
+    "name": "Ceat Ltd",
+    "bse_code": "500878",
+    "nse_symbol": "CEATLTD",
+    "isin": "INE482A01020",
+    "sector": ""
+  },
+  {
+    "ticker": "CEMPRO",
+    "name": "Cemindia Projects Ltd",
+    "bse_code": "509496",
+    "nse_symbol": "CEMPRO",
+    "isin": "INE686A01026",
+    "sector": ""
+  },
+  {
+    "ticker": "CENTRALBK",
+    "name": "Central Bank of India",
+    "bse_code": "532885",
+    "nse_symbol": "CENTRALBK",
+    "isin": "INE483A01010",
+    "sector": ""
+  },
+  {
+    "ticker": "CESC",
+    "name": "CESC Ltd",
+    "bse_code": "500084",
+    "nse_symbol": "CESC",
+    "isin": "INE486A01021",
+    "sector": ""
+  },
+  {
+    "ticker": "CGCL",
+    "name": "Capri Global Capital Ltd",
+    "bse_code": "531595",
+    "nse_symbol": "CGCL",
+    "isin": "INE180C01042",
+    "sector": ""
+  },
+  {
+    "ticker": "CGPOWER",
+    "name": "CG Power and Industrial Solutions Ltd",
+    "bse_code": "500093",
+    "nse_symbol": "CGPOWER",
+    "isin": "INE067A01029",
+    "sector": ""
+  },
+  {
+    "ticker": "CHAMBLFERT",
+    "name": "Chambal Fertilisers & Chemicals Ltd",
+    "bse_code": "500085",
+    "nse_symbol": "CHAMBLFERT",
+    "isin": "INE085A01013",
+    "sector": ""
+  },
+  {
+    "ticker": "CHENNPETRO",
+    "name": "Chennai Petroleum Corporation Ltd",
+    "bse_code": "500110",
+    "nse_symbol": "CHENNPETRO",
+    "isin": "INE178A01016",
+    "sector": ""
+  },
+  {
+    "ticker": "CHOICEIN",
+    "name": "Choice International Ltd",
+    "bse_code": "531358",
+    "nse_symbol": "CHOICEIN",
+    "isin": "INE102B01014",
+    "sector": ""
+  },
+  {
+    "ticker": "CHOLAFIN",
+    "name": "Cholamandalam Investment and Finance Company Ltd",
+    "bse_code": "511243",
+    "nse_symbol": "CHOLAFIN",
+    "isin": "INE121A01024",
+    "sector": ""
+  },
+  {
+    "ticker": "CHOLAHLDNG",
+    "name": "Cholamandalam Financial Holdings Ltd",
+    "bse_code": "504973",
+    "nse_symbol": "CHOLAHLDNG",
+    "isin": "INE149A01033",
+    "sector": ""
+  },
+  {
+    "ticker": "CIEINDIA",
+    "name": "CIE Automotive India Ltd",
+    "bse_code": "532756",
+    "nse_symbol": "CIEINDIA",
+    "isin": "INE536H01010",
+    "sector": ""
+  },
+  {
+    "ticker": "CIPLA",
+    "name": "Cipla Ltd",
+    "bse_code": "500087",
+    "nse_symbol": "CIPLA",
+    "isin": "INE059A01026",
+    "sector": ""
+  },
+  {
+    "ticker": "CLEAN",
+    "name": "Clean Science and Technology Ltd",
+    "bse_code": "543318",
+    "nse_symbol": "CLEAN",
+    "isin": "INE227W01023",
+    "sector": ""
+  },
+  {
+    "ticker": "CLEANMAX",
+    "name": "Clean Max Enviro Energy Solutions Ltd",
+    "bse_code": "544717",
+    "nse_symbol": "CLEANMAX",
+    "isin": "INE647U01026",
+    "sector": ""
+  },
+  {
+    "ticker": "CMPDI",
+    "name": "Central Mine Planning & Design Institute Ltd",
+    "bse_code": "544739",
+    "nse_symbol": "CMPDI",
+    "isin": "INE05HV01027",
+    "sector": ""
+  },
+  {
+    "ticker": "COALINDIA",
+    "name": "Coal India Ltd",
+    "bse_code": "533278",
+    "nse_symbol": "COALINDIA",
+    "isin": "INE522F01014",
+    "sector": ""
+  },
+  {
+    "ticker": "COCHINSHIP",
+    "name": "Cochin Shipyard Ltd",
+    "bse_code": "540678",
+    "nse_symbol": "COCHINSHIP",
+    "isin": "INE704P01025",
+    "sector": ""
+  },
+  {
+    "ticker": "COFORGE",
+    "name": "Coforge Ltd",
+    "bse_code": "532541",
+    "nse_symbol": "COFORGE",
+    "isin": "INE591G01025",
+    "sector": ""
+  },
+  {
+    "ticker": "COHANCE",
+    "name": "Cohance Lifesciences Ltd",
+    "bse_code": "543064",
+    "nse_symbol": "COHANCE",
+    "isin": "INE03QK01018",
+    "sector": ""
+  },
+  {
+    "ticker": "COLPAL",
+    "name": "Colgate Palmolive (India) Ltd",
+    "bse_code": "500830",
+    "nse_symbol": "COLPAL",
+    "isin": "INE259A01022",
+    "sector": ""
+  },
+  {
+    "ticker": "CONCOR",
+    "name": "Container Corporation of India Ltd",
+    "bse_code": "531344",
+    "nse_symbol": "CONCOR",
+    "isin": "INE111A01025",
+    "sector": ""
+  },
+  {
+    "ticker": "CONCORDBIO",
+    "name": "Concord Biotech Ltd",
+    "bse_code": "543960",
+    "nse_symbol": "CONCORDBIO",
+    "isin": "INE338H01029",
+    "sector": ""
+  },
+  {
+    "ticker": "COROMANDEL",
+    "name": "Coromandel International Ltd",
+    "bse_code": "506395",
+    "nse_symbol": "COROMANDEL",
+    "isin": "INE169A01031",
+    "sector": ""
+  },
+  {
+    "ticker": "CPPLUS",
+    "name": "Aditya Infotech Ltd",
+    "bse_code": "544466",
+    "nse_symbol": "CPPLUS",
+    "isin": "INE819V01029",
+    "sector": ""
+  },
+  {
+    "ticker": "CRAFTSMAN",
+    "name": "Craftsman Automation Ltd",
+    "bse_code": "543276",
+    "nse_symbol": "CRAFTSMAN",
+    "isin": "INE00LO01017",
+    "sector": ""
+  },
+  {
+    "ticker": "CREDITACC",
+    "name": "CreditAccess Grameen Ltd",
+    "bse_code": "541770",
+    "nse_symbol": "CREDITACC",
+    "isin": "INE741K01010",
+    "sector": ""
+  },
+  {
+    "ticker": "CRISIL",
+    "name": "Crisil Ltd",
+    "bse_code": "500092",
+    "nse_symbol": "CRISIL",
+    "isin": "INE007A01025",
+    "sector": ""
+  },
+  {
+    "ticker": "CROMPTON",
+    "name": "Crompton Greaves Consumer Electricals Ltd",
+    "bse_code": "539876",
+    "nse_symbol": "CROMPTON",
+    "isin": "INE299U01018",
+    "sector": ""
+  },
+  {
+    "ticker": "CUB",
+    "name": "City Union Bank Ltd",
+    "bse_code": "532210",
+    "nse_symbol": "CUB",
+    "isin": "INE491A01021",
+    "sector": ""
+  },
+  {
+    "ticker": "CUMMINSIND",
+    "name": "Cummins India Ltd",
+    "bse_code": "500480",
+    "nse_symbol": "CUMMINSIND",
+    "isin": "INE298A01020",
+    "sector": ""
+  },
+  {
+    "ticker": "CUPID",
+    "name": "Cupid Ltd",
+    "bse_code": "530843",
+    "nse_symbol": "CUPID",
+    "isin": "INE509F01029",
+    "sector": ""
+  },
+  {
+    "ticker": "CYIENT",
+    "name": "Cyient Ltd",
+    "bse_code": "532175",
+    "nse_symbol": "CYIENT",
+    "isin": "INE136B01020",
+    "sector": ""
+  },
+  {
+    "ticker": "DABUR",
+    "name": "Dabur India Ltd",
+    "bse_code": "500096",
+    "nse_symbol": "DABUR",
+    "isin": "INE016A01026",
+    "sector": ""
+  },
+  {
+    "ticker": "DALBHARAT",
+    "name": "Dalmia Bharat Ltd",
+    "bse_code": "542216",
+    "nse_symbol": "DALBHARAT",
+    "isin": "INE00R701025",
+    "sector": ""
+  },
+  {
+    "ticker": "DATAPATTNS",
+    "name": "Data Patterns (India) Ltd",
+    "bse_code": "543428",
+    "nse_symbol": "DATAPATTNS",
+    "isin": "INE0IX101010",
+    "sector": ""
+  },
+  {
+    "ticker": "DEEPAKFERT",
+    "name": "Deepak Fertilisers & Petrochemicals Corporation Ltd",
+    "bse_code": "500645",
+    "nse_symbol": "DEEPAKFERT",
+    "isin": "INE501A01019",
+    "sector": ""
+  },
+  {
+    "ticker": "DEEPAKNTR",
+    "name": "Deepak Nitrite Ltd",
+    "bse_code": "506401",
+    "nse_symbol": "DEEPAKNTR",
+    "isin": "INE288B01029",
+    "sector": ""
+  },
+  {
+    "ticker": "DELHIVERY",
+    "name": "Delhivery Ltd",
+    "bse_code": "543529",
+    "nse_symbol": "DELHIVERY",
+    "isin": "INE148O01028",
+    "sector": ""
+  },
+  {
+    "ticker": "DEVYANI",
+    "name": "Devyani International Ltd",
+    "bse_code": "543330",
+    "nse_symbol": "DEVYANI",
+    "isin": "INE872J01023",
+    "sector": ""
+  },
+  {
+    "ticker": "DIVISLAB",
+    "name": "Divis Laboratories Ltd",
+    "bse_code": "532488",
+    "nse_symbol": "DIVISLAB",
+    "isin": "INE361B01024",
+    "sector": ""
+  },
+  {
+    "ticker": "DIXON",
+    "name": "Dixon Technologies (India) Ltd",
+    "bse_code": "540699",
+    "nse_symbol": "DIXON",
+    "isin": "INE935N01020",
+    "sector": ""
+  },
+  {
+    "ticker": "DLF",
+    "name": "DLF Ltd",
+    "bse_code": "532868",
+    "nse_symbol": "DLF",
+    "isin": "INE271C01023",
+    "sector": ""
+  },
+  {
+    "ticker": "DMART",
+    "name": "Avenue Supermarts Ltd",
+    "bse_code": "540376",
+    "nse_symbol": "DMART",
+    "isin": "INE192R01011",
+    "sector": ""
+  },
+  {
+    "ticker": "DOMS",
+    "name": "DOMS Industries Ltd",
+    "bse_code": "544045",
+    "nse_symbol": "DOMS",
+    "isin": "INE321T01012",
+    "sector": ""
+  },
+  {
+    "ticker": "DRREDDY",
+    "name": "Dr Reddys Laboratories Ltd",
+    "bse_code": "500124",
+    "nse_symbol": "DRREDDY",
+    "isin": "INE089A01031",
+    "sector": ""
+  },
+  {
+    "ticker": "ECLERX",
+    "name": "eClerx Services Ltd",
+    "bse_code": "532927",
+    "nse_symbol": "ECLERX",
+    "isin": "INE738I01010",
+    "sector": ""
+  },
+  {
+    "ticker": "EICHERMOT",
+    "name": "Eicher Motors Ltd",
+    "bse_code": "505200",
+    "nse_symbol": "EICHERMOT",
+    "isin": "INE066A01021",
+    "sector": ""
+  },
+  {
+    "ticker": "EIDPARRY",
+    "name": "EID Parry India Ltd",
+    "bse_code": "500125",
+    "nse_symbol": "EIDPARRY",
+    "isin": "INE126A01031",
+    "sector": ""
+  },
+  {
+    "ticker": "EIHOTEL",
+    "name": "EIH Ltd",
+    "bse_code": "500840",
+    "nse_symbol": "EIHOTEL",
+    "isin": "INE230A01023",
+    "sector": ""
+  },
+  {
+    "ticker": "ELECON",
+    "name": "Elecon Engineering Company Ltd",
+    "bse_code": "505700",
+    "nse_symbol": "ELECON",
+    "isin": "INE205B01031",
+    "sector": ""
+  },
+  {
+    "ticker": "ELGIEQUIP",
+    "name": "Elgi Equipments Ltd",
+    "bse_code": "522074",
+    "nse_symbol": "ELGIEQUIP",
+    "isin": "INE285A01027",
+    "sector": ""
+  },
+  {
+    "ticker": "EMAMILTD",
+    "name": "Emami Ltd",
+    "bse_code": "531162",
+    "nse_symbol": "EMAMILTD",
+    "isin": "INE548C01032",
+    "sector": ""
+  },
+  {
+    "ticker": "EMCURE",
+    "name": "Emcure Pharmaceuticals Ltd",
+    "bse_code": "544210",
+    "nse_symbol": "EMCURE",
+    "isin": "INE168P01015",
+    "sector": ""
+  },
+  {
+    "ticker": "EMMVEE",
+    "name": "Emmvee Photovoltaic Power Ltd",
+    "bse_code": "544608",
+    "nse_symbol": "EMMVEE",
+    "isin": "INE1C6T01020",
+    "sector": ""
+  },
+  {
+    "ticker": "ENDURANCE",
+    "name": "Endurance Technologies Ltd",
+    "bse_code": "540153",
+    "nse_symbol": "ENDURANCE",
+    "isin": "INE913H01037",
+    "sector": ""
+  },
+  {
+    "ticker": "ENGINERSIN",
+    "name": "Engineers India Ltd",
+    "bse_code": "532178",
+    "nse_symbol": "ENGINERSIN",
+    "isin": "INE510A01028",
+    "sector": ""
+  },
+  {
+    "ticker": "ENRIN",
+    "name": "Siemens Energy India Ltd",
+    "bse_code": "544390",
+    "nse_symbol": "ENRIN",
+    "isin": "INE1NPP01017",
+    "sector": ""
+  },
+  {
+    "ticker": "ESCORTS",
+    "name": "Escorts Kubota Ltd",
+    "bse_code": "500495",
+    "nse_symbol": "ESCORTS",
+    "isin": "INE042A01014",
+    "sector": ""
+  },
+  {
+    "ticker": "ETERNAL",
+    "name": "Eternal Ltd",
+    "bse_code": "543320",
+    "nse_symbol": "ETERNAL",
+    "isin": "INE758T01015",
+    "sector": ""
+  },
+  {
+    "ticker": "EXIDEIND",
+    "name": "Exide Industries Ltd",
+    "bse_code": "500086",
+    "nse_symbol": "EXIDEIND",
+    "isin": "INE302A01020",
+    "sector": ""
+  },
+  {
+    "ticker": "FACT",
+    "name": "Fertilizers and Chemicals Travancore Ltd",
+    "bse_code": "590024",
+    "nse_symbol": "FACT",
+    "isin": "INE188A01015",
+    "sector": ""
+  },
+  {
+    "ticker": "FEDERALBNK",
+    "name": "Federal Bank Ltd",
+    "bse_code": "500469",
+    "nse_symbol": "FEDERALBNK",
+    "isin": "INE171A01029",
+    "sector": ""
+  },
+  {
+    "ticker": "FINCABLES",
+    "name": "Finolex Cables Ltd",
+    "bse_code": "500144",
+    "nse_symbol": "FINCABLES",
+    "isin": "INE235A01022",
+    "sector": ""
+  },
+  {
+    "ticker": "FIRSTCRY",
+    "name": "Brainbees Solutions Ltd",
+    "bse_code": "544226",
+    "nse_symbol": "FIRSTCRY",
+    "isin": "INE02RE01045",
+    "sector": ""
+  },
+  {
+    "ticker": "FIVESTAR",
+    "name": "Five-Star Business Finance Ltd",
+    "bse_code": "543663",
+    "nse_symbol": "FIVESTAR",
+    "isin": "INE128S01021",
+    "sector": ""
+  },
+  {
+    "ticker": "FLUOROCHEM",
+    "name": "Gujarat Fluorochemicals Ltd",
+    "bse_code": "542812",
+    "nse_symbol": "FLUOROCHEM",
+    "isin": "INE09N301011",
+    "sector": ""
+  },
+  {
+    "ticker": "FORCEMOT",
+    "name": "Force Motors Ltd",
+    "bse_code": "500033",
+    "nse_symbol": "FORCEMOT",
+    "isin": "INE451A01017",
+    "sector": ""
+  },
+  {
+    "ticker": "FORTIS",
+    "name": "Fortis Healthcare Ltd",
+    "bse_code": "532843",
+    "nse_symbol": "FORTIS",
+    "isin": "INE061F01013",
+    "sector": ""
+  },
+  {
+    "ticker": "FRACTAL",
+    "name": "Fractal Analytics Ltd",
+    "bse_code": "544700",
+    "nse_symbol": "FRACTAL",
+    "isin": "INE212S01015",
+    "sector": ""
+  },
+  {
+    "ticker": "FSL",
+    "name": "Firstsource Solutions Ltd",
+    "bse_code": "532809",
+    "nse_symbol": "FSL",
+    "isin": "INE684F01012",
+    "sector": ""
+  },
+  {
+    "ticker": "GABRIEL",
+    "name": "Gabriel India Ltd",
+    "bse_code": "505714",
+    "nse_symbol": "GABRIEL",
+    "isin": "INE524A01029",
+    "sector": ""
+  },
+  {
+    "ticker": "GAIL",
+    "name": "Gail (India) Ltd",
+    "bse_code": "532155",
+    "nse_symbol": "GAIL",
+    "isin": "INE129A01019",
+    "sector": ""
+  },
+  {
+    "ticker": "GALLANTT",
+    "name": "Gallantt Ispat Ltd",
+    "bse_code": "532726",
+    "nse_symbol": "GALLANTT",
+    "isin": "INE297H01019",
+    "sector": ""
+  },
+  {
+    "ticker": "GESHIP",
+    "name": "Great Eastern Shipping Company Ltd",
+    "bse_code": "500620",
+    "nse_symbol": "GESHIP",
+    "isin": "INE017A01032",
+    "sector": ""
+  },
+  {
+    "ticker": "GICRE",
+    "name": "General Insurance Corporation of India",
+    "bse_code": "540755",
+    "nse_symbol": "GICRE",
+    "isin": "INE481Y01014",
+    "sector": ""
+  },
+  {
+    "ticker": "GILLETTE",
+    "name": "Gillette India Ltd",
+    "bse_code": "507815",
+    "nse_symbol": "GILLETTE",
+    "isin": "INE322A01010",
+    "sector": ""
+  },
+  {
+    "ticker": "GLAND",
+    "name": "Gland Pharma Ltd",
+    "bse_code": "543245",
+    "nse_symbol": "GLAND",
+    "isin": "INE068V01023",
+    "sector": ""
+  },
+  {
+    "ticker": "GLAXO",
+    "name": "GlaxoSmithKline Pharmaceuticals Ltd",
+    "bse_code": "500660",
+    "nse_symbol": "GLAXO",
+    "isin": "INE159A01016",
+    "sector": ""
+  },
+  {
+    "ticker": "GLENMARK",
+    "name": "Glenmark Pharmaceuticals Ltd",
+    "bse_code": "532296",
+    "nse_symbol": "GLENMARK",
+    "isin": "INE935A01035",
+    "sector": ""
+  },
+  {
+    "ticker": "GMDCLTD",
+    "name": "Gujarat Mineral Development Corporation Ltd",
+    "bse_code": "532181",
+    "nse_symbol": "GMDCLTD",
+    "isin": "INE131A01031",
+    "sector": ""
+  },
+  {
+    "ticker": "GMRAIRPORT",
+    "name": "GMR Airports Ltd",
+    "bse_code": "532754",
+    "nse_symbol": "GMRAIRPORT",
+    "isin": "INE776C01039",
+    "sector": ""
+  },
+  {
+    "ticker": "GODFRYPHLP",
+    "name": "Godfrey Phillips India Ltd",
+    "bse_code": "500163",
+    "nse_symbol": "GODFRYPHLP",
+    "isin": "INE260B01028",
+    "sector": ""
+  },
+  {
+    "ticker": "GODREJCP",
+    "name": "Godrej Consumer Products Ltd",
+    "bse_code": "532424",
+    "nse_symbol": "GODREJCP",
+    "isin": "INE102D01028",
+    "sector": ""
+  },
+  {
+    "ticker": "GODREJIND",
+    "name": "Godrej Industries Ltd",
+    "bse_code": "500164",
+    "nse_symbol": "GODREJIND",
+    "isin": "INE233A01035",
+    "sector": ""
+  },
+  {
+    "ticker": "GODREJPROP",
+    "name": "Godrej Properties Ltd",
+    "bse_code": "533150",
+    "nse_symbol": "GODREJPROP",
+    "isin": "INE484J01027",
+    "sector": ""
+  },
+  {
+    "ticker": "GPIL",
+    "name": "Godawari Power and Ispat Ltd",
+    "bse_code": "532734",
+    "nse_symbol": "GPIL",
+    "isin": "INE177H01039",
+    "sector": ""
+  },
+  {
+    "ticker": "GRANULES",
+    "name": "Granules India Ltd",
+    "bse_code": "532482",
+    "nse_symbol": "GRANULES",
+    "isin": "INE101D01020",
+    "sector": ""
+  },
+  {
+    "ticker": "GRAPHITE",
+    "name": "Graphite India Ltd",
+    "bse_code": "509488",
+    "nse_symbol": "GRAPHITE",
+    "isin": "INE371A01025",
+    "sector": ""
+  },
+  {
+    "ticker": "GRASIM",
+    "name": "Grasim Industries Ltd",
+    "bse_code": "500300",
+    "nse_symbol": "GRASIM",
+    "isin": "INE047A01021",
+    "sector": ""
+  },
+  {
+    "ticker": "GRAVITA",
+    "name": "Gravita India Ltd",
+    "bse_code": "533282",
+    "nse_symbol": "GRAVITA",
+    "isin": "INE024L01027",
+    "sector": ""
+  },
+  {
+    "ticker": "GROWW",
+    "name": "Billionbrains Garage Ventures Ltd",
+    "bse_code": "544603",
+    "nse_symbol": "GROWW",
+    "isin": "INE0HOQ01053",
+    "sector": ""
+  },
+  {
+    "ticker": "GRSE",
+    "name": "Garden Reach Shipbuilders & Engineers Ltd",
+    "bse_code": "542011",
+    "nse_symbol": "GRSE",
+    "isin": "INE382Z01011",
+    "sector": ""
+  },
+  {
+    "ticker": "GVT&D",
+    "name": "GE Vernova T&D India Ltd",
+    "bse_code": "522275",
+    "nse_symbol": "GVT&D",
+    "isin": "INE200A01026",
+    "sector": ""
+  },
+  {
+    "ticker": "HAL",
+    "name": "Hindustan Aeronautics Ltd",
+    "bse_code": "541154",
+    "nse_symbol": "HAL",
+    "isin": "INE066F01020",
+    "sector": ""
+  },
+  {
+    "ticker": "HAVELLS",
+    "name": "Havells India Ltd",
+    "bse_code": "517354",
+    "nse_symbol": "HAVELLS",
+    "isin": "INE176B01034",
+    "sector": ""
+  },
+  {
+    "ticker": "HBLENGINE",
+    "name": "HBL Engineering Ltd",
+    "bse_code": "517271",
+    "nse_symbol": "HBLENGINE",
+    "isin": "INE292B01021",
+    "sector": ""
+  },
+  {
+    "ticker": "HCLTECH",
+    "name": "HCL Technologies Ltd",
+    "bse_code": "532281",
+    "nse_symbol": "HCLTECH",
+    "isin": "INE860A01027",
+    "sector": ""
+  },
+  {
+    "ticker": "HDBFS",
+    "name": "HDB Financial Services Ltd",
+    "bse_code": "544429",
+    "nse_symbol": "HDBFS",
+    "isin": "INE756I01012",
+    "sector": ""
+  },
+  {
+    "ticker": "HDFCAMC",
+    "name": "HDFC Asset Management Company Ltd",
+    "bse_code": "541729",
+    "nse_symbol": "HDFCAMC",
+    "isin": "INE127D01025",
+    "sector": ""
+  },
+  {
+    "ticker": "HDFCBANK",
+    "name": "HDFC Bank Ltd",
+    "bse_code": "500180",
+    "nse_symbol": "HDFCBANK",
+    "isin": "INE040A01034",
+    "sector": "Banking"
+  },
+  {
+    "ticker": "HDFCLIFE",
+    "name": "HDFC Life Insurance Company Ltd",
+    "bse_code": "540777",
+    "nse_symbol": "HDFCLIFE",
+    "isin": "INE795G01014",
+    "sector": ""
+  },
+  {
+    "ticker": "HEGAM",
+    "name": "HEG Advanced Materials Ltd",
+    "bse_code": "509631",
+    "nse_symbol": "HEGAM",
+    "isin": "INE545A01024",
+    "sector": ""
+  },
+  {
+    "ticker": "HEROMOTOCO",
+    "name": "Hero MotoCorp Ltd",
+    "bse_code": "500182",
+    "nse_symbol": "HEROMOTOCO",
+    "isin": "INE158A01026",
+    "sector": ""
+  },
+  {
+    "ticker": "HEXT",
+    "name": "Hexaware Technologies Ltd",
+    "bse_code": "544362",
+    "nse_symbol": "HEXT",
+    "isin": "INE093A01041",
+    "sector": ""
+  },
+  {
+    "ticker": "HFCL",
+    "name": "HFCL Ltd",
+    "bse_code": "500183",
+    "nse_symbol": "HFCL",
+    "isin": "INE548A01028",
+    "sector": ""
+  },
+  {
+    "ticker": "HINDALCO",
+    "name": "Hindalco Industries Ltd",
+    "bse_code": "500440",
+    "nse_symbol": "HINDALCO",
+    "isin": "INE038A01020",
+    "sector": ""
+  },
+  {
+    "ticker": "HINDCOPPER",
+    "name": "Hindustan Copper Ltd",
+    "bse_code": "513599",
+    "nse_symbol": "HINDCOPPER",
+    "isin": "INE531E01026",
+    "sector": ""
+  },
+  {
+    "ticker": "HINDPETRO",
+    "name": "Hindustan Petroleum Corporation Ltd",
+    "bse_code": "500104",
+    "nse_symbol": "HINDPETRO",
+    "isin": "INE094A01015",
+    "sector": ""
+  },
+  {
+    "ticker": "HINDUNILVR",
+    "name": "Hindustan Unilever Ltd",
+    "bse_code": "500696",
+    "nse_symbol": "HINDUNILVR",
+    "isin": "INE030A01027",
+    "sector": "FMCG"
+  },
+  {
+    "ticker": "HINDZINC",
+    "name": "Hindustan Zinc Ltd",
+    "bse_code": "500188",
+    "nse_symbol": "HINDZINC",
+    "isin": "INE267A01025",
+    "sector": ""
+  },
+  {
+    "ticker": "HOMEFIRST",
+    "name": "Home First Finance Company India Ltd",
+    "bse_code": "543259",
+    "nse_symbol": "HOMEFIRST",
+    "isin": "INE481N01025",
+    "sector": ""
+  },
+  {
+    "ticker": "HONASA",
+    "name": "Honasa Consumer Ltd",
+    "bse_code": "544014",
+    "nse_symbol": "HONASA",
+    "isin": "INE0J5401028",
+    "sector": ""
+  },
+  {
+    "ticker": "HONAUT",
+    "name": "Honeywell Automation India Ltd",
+    "bse_code": "517174",
+    "nse_symbol": "HONAUT",
+    "isin": "INE671A01010",
+    "sector": ""
+  },
+  {
+    "ticker": "HSCL",
+    "name": "Himadri Speciality Chemical Ltd",
+    "bse_code": "500184",
+    "nse_symbol": "HSCL",
+    "isin": "INE019C01026",
+    "sector": ""
+  },
+  {
+    "ticker": "HUDCO",
+    "name": "Housing & Urban Development Corporation Ltd",
+    "bse_code": "540530",
+    "nse_symbol": "HUDCO",
+    "isin": "INE031A01017",
+    "sector": ""
+  },
+  {
+    "ticker": "HYUNDAI",
+    "name": "Hyundai Motor India Ltd",
+    "bse_code": "544274",
+    "nse_symbol": "HYUNDAI",
+    "isin": "INE0V6F01027",
+    "sector": ""
+  },
+  {
+    "ticker": "ICICIAMC",
+    "name": "ICICI Prudential Asset Management Company Ltd",
+    "bse_code": "544658",
+    "nse_symbol": "ICICIAMC",
+    "isin": "INE346A01027",
+    "sector": ""
+  },
+  {
+    "ticker": "ICICIBANK",
+    "name": "ICICI Bank Ltd",
+    "bse_code": "532174",
+    "nse_symbol": "ICICIBANK",
+    "isin": "INE090A01021",
+    "sector": "Banking"
+  },
+  {
+    "ticker": "ICICIGI",
+    "name": "ICICI Lombard General Insurance Company Ltd",
+    "bse_code": "540716",
+    "nse_symbol": "ICICIGI",
+    "isin": "INE765G01017",
+    "sector": ""
+  },
+  {
+    "ticker": "ICICILIFE",
+    "name": "ICICI Life Insurance Ltd",
+    "bse_code": "540133",
+    "nse_symbol": "ICICILIFE",
+    "isin": "INE726G01019",
+    "sector": ""
+  },
+  {
+    "ticker": "IDBI",
+    "name": "IDBI Bank Ltd",
+    "bse_code": "500116",
+    "nse_symbol": "IDBI",
+    "isin": "INE008A01015",
+    "sector": ""
+  },
+  {
+    "ticker": "IDEA",
+    "name": "Vodafone Idea Ltd",
+    "bse_code": "532822",
+    "nse_symbol": "IDEA",
+    "isin": "INE669E01016",
+    "sector": ""
+  },
+  {
+    "ticker": "IDFCFIRSTB",
+    "name": "IDFC First Bank Ltd",
+    "bse_code": "539437",
+    "nse_symbol": "IDFCFIRSTB",
+    "isin": "INE092T01019",
+    "sector": ""
+  },
+  {
+    "ticker": "IEX",
+    "name": "Indian Energy Exchange Ltd",
+    "bse_code": "540750",
+    "nse_symbol": "IEX",
+    "isin": "INE022Q01020",
+    "sector": ""
+  },
+  {
+    "ticker": "IFCI",
+    "name": "IFCI Ltd",
+    "bse_code": "500106",
+    "nse_symbol": "IFCI",
+    "isin": "INE039A01010",
+    "sector": ""
+  },
+  {
+    "ticker": "IGIL",
+    "name": "International Gemological Institute Ltd",
+    "bse_code": "544311",
+    "nse_symbol": "IGIL",
+    "isin": "INE0Q9301021",
+    "sector": ""
+  },
+  {
+    "ticker": "IGL",
+    "name": "Indraprastha Gas Ltd",
+    "bse_code": "532514",
+    "nse_symbol": "IGL",
+    "isin": "INE203G01027",
+    "sector": ""
+  },
+  {
+    "ticker": "IIFL",
+    "name": "IIFL Finance Ltd",
+    "bse_code": "532636",
+    "nse_symbol": "IIFL",
+    "isin": "INE530B01024",
+    "sector": ""
+  },
+  {
+    "ticker": "IKS",
+    "name": "Inventurus Knowledge Solutions Ltd",
+    "bse_code": "544309",
+    "nse_symbol": "IKS",
+    "isin": "INE115Q01022",
+    "sector": ""
+  },
+  {
+    "ticker": "INDHOTEL",
+    "name": "Indian Hotels Company Ltd",
+    "bse_code": "500850",
+    "nse_symbol": "INDHOTEL",
+    "isin": "INE053A01029",
+    "sector": ""
+  },
+  {
+    "ticker": "INDIACEM",
+    "name": "India Cements Ltd",
+    "bse_code": "530005",
+    "nse_symbol": "INDIACEM",
+    "isin": "INE383A01012",
+    "sector": ""
+  },
+  {
+    "ticker": "INDIAMART",
+    "name": "IndiaMART InterMESH Ltd",
+    "bse_code": "542726",
+    "nse_symbol": "INDIAMART",
+    "isin": "INE933S01016",
+    "sector": ""
+  },
+  {
+    "ticker": "INDIANB",
+    "name": "Indian Bank",
+    "bse_code": "532814",
+    "nse_symbol": "INDIANB",
+    "isin": "INE562A01011",
+    "sector": ""
+  },
+  {
+    "ticker": "INDIGO",
+    "name": "InterGlobe Aviation Ltd",
+    "bse_code": "539448",
+    "nse_symbol": "INDIGO",
+    "isin": "INE646L01027",
+    "sector": ""
+  },
+  {
+    "ticker": "INDUSINDBK",
+    "name": "Indusind Bank Ltd",
+    "bse_code": "532187",
+    "nse_symbol": "INDUSINDBK",
+    "isin": "INE095A01012",
+    "sector": ""
+  },
+  {
+    "ticker": "INDUSTOWER",
+    "name": "Indus Towers Ltd",
+    "bse_code": "534816",
+    "nse_symbol": "INDUSTOWER",
+    "isin": "INE121J01017",
+    "sector": ""
+  },
+  {
+    "ticker": "INFY",
+    "name": "Infosys Ltd",
+    "bse_code": "500209",
+    "nse_symbol": "INFY",
+    "isin": "INE009A01021",
+    "sector": "IT"
+  },
+  {
+    "ticker": "INOXINDIA",
+    "name": "INOX India Ltd",
+    "bse_code": "544046",
+    "nse_symbol": "INOXINDIA",
+    "isin": "INE616N01034",
+    "sector": ""
+  },
+  {
+    "ticker": "INOXWIND",
+    "name": "Inox Wind Ltd",
+    "bse_code": "539083",
+    "nse_symbol": "INOXWIND",
+    "isin": "INE066P01011",
+    "sector": ""
+  },
+  {
+    "ticker": "INTELLECT",
+    "name": "Intellect Design Arena Ltd",
+    "bse_code": "538835",
+    "nse_symbol": "INTELLECT",
+    "isin": "INE306R01017",
+    "sector": ""
+  },
+  {
+    "ticker": "IOB",
+    "name": "Indian Overseas Bank",
+    "bse_code": "532388",
+    "nse_symbol": "IOB",
+    "isin": "INE565A01014",
+    "sector": ""
+  },
+  {
+    "ticker": "IOC",
+    "name": "Indian Oil Corporation Ltd",
+    "bse_code": "530965",
+    "nse_symbol": "IOC",
+    "isin": "INE242A01010",
+    "sector": ""
+  },
+  {
+    "ticker": "IPCALAB",
+    "name": "Ipca Laboratories Ltd",
+    "bse_code": "524494",
+    "nse_symbol": "IPCALAB",
+    "isin": "INE571A01038",
+    "sector": ""
+  },
+  {
+    "ticker": "IRB",
+    "name": "IRB Infrastructure Developers Ltd",
+    "bse_code": "532947",
+    "nse_symbol": "IRB",
+    "isin": "INE821I01022",
+    "sector": ""
+  },
+  {
+    "ticker": "IRCON",
+    "name": "IRCON International Ltd",
+    "bse_code": "541956",
+    "nse_symbol": "IRCON",
+    "isin": "INE962Y01021",
+    "sector": ""
+  },
+  {
+    "ticker": "IRCTC",
+    "name": "Indian Railway Catering and Tourism Corporation Ltd",
+    "bse_code": "542830",
+    "nse_symbol": "IRCTC",
+    "isin": "INE335Y01020",
+    "sector": ""
+  },
+  {
+    "ticker": "IREDA",
+    "name": "Indian Renewable Energy Development Agency Ltd",
+    "bse_code": "544026",
+    "nse_symbol": "IREDA",
+    "isin": "INE202E01016",
+    "sector": ""
+  },
+  {
+    "ticker": "IRFC",
+    "name": "Indian Railway Finance Corporation Ltd",
+    "bse_code": "543257",
+    "nse_symbol": "IRFC",
+    "isin": "INE053F01010",
+    "sector": ""
+  },
+  {
+    "ticker": "ITC",
+    "name": "ITC Ltd",
+    "bse_code": "500875",
+    "nse_symbol": "ITC",
+    "isin": "INE154A01025",
+    "sector": ""
+  },
+  {
+    "ticker": "ITCHOTELS",
+    "name": "ITC Hotels Ltd",
+    "bse_code": "544325",
+    "nse_symbol": "ITCHOTELS",
+    "isin": "INE379A01028",
+    "sector": ""
+  },
+  {
+    "ticker": "ITI",
+    "name": "ITI Ltd",
+    "bse_code": "523610",
+    "nse_symbol": "ITI",
+    "isin": "INE248A01017",
+    "sector": ""
+  },
+  {
+    "ticker": "J&KBANK",
+    "name": "Jammu & Kashmir Bank Ltd",
+    "bse_code": "532209",
+    "nse_symbol": "J&KBANK",
+    "isin": "INE168A01041",
+    "sector": ""
+  },
+  {
+    "ticker": "JAINREC",
+    "name": "Jain Resource Recycling Ltd",
+    "bse_code": "544537",
+    "nse_symbol": "JAINREC",
+    "isin": "INE0YD401026",
+    "sector": ""
+  },
+  {
+    "ticker": "JBMA",
+    "name": "JBM Auto Ltd",
+    "bse_code": "532605",
+    "nse_symbol": "JBMA",
+    "isin": "INE927D01051",
+    "sector": ""
+  },
+  {
+    "ticker": "JINDALSAW",
+    "name": "Jindal Saw Ltd",
+    "bse_code": "500378",
+    "nse_symbol": "JINDALSAW",
+    "isin": "INE324A01032",
+    "sector": ""
+  },
+  {
+    "ticker": "JINDALSTEL",
+    "name": "Jindal Steel Ltd",
+    "bse_code": "532286",
+    "nse_symbol": "JINDALSTEL",
+    "isin": "INE749A01030",
+    "sector": ""
+  },
+  {
+    "ticker": "JIOFIN",
+    "name": "Jio Financial Services Ltd",
+    "bse_code": "543940",
+    "nse_symbol": "JIOFIN",
+    "isin": "INE758E01017",
+    "sector": ""
+  },
+  {
+    "ticker": "JKCEMENT",
+    "name": "JK Cement Ltd",
+    "bse_code": "532644",
+    "nse_symbol": "JKCEMENT",
+    "isin": "INE823G01014",
+    "sector": ""
+  },
+  {
+    "ticker": "JKTYRE",
+    "name": "JK Tyre & Industries Ltd",
+    "bse_code": "530007",
+    "nse_symbol": "JKTYRE",
+    "isin": "INE573A01042",
+    "sector": ""
+  },
+  {
+    "ticker": "JMFINANCIL",
+    "name": "JM Financial Ltd",
+    "bse_code": "523405",
+    "nse_symbol": "JMFINANCIL",
+    "isin": "INE780C01023",
+    "sector": ""
+  },
+  {
+    "ticker": "JPPOWER",
+    "name": "Jaiprakash Power Ventures Ltd",
+    "bse_code": "532627",
+    "nse_symbol": "JPPOWER",
+    "isin": "INE351F01018",
+    "sector": ""
+  },
+  {
+    "ticker": "JSL",
+    "name": "Jindal Stainless Ltd",
+    "bse_code": "532508",
+    "nse_symbol": "JSL",
+    "isin": "INE220G01021",
+    "sector": ""
+  },
+  {
+    "ticker": "JSWCEMENT",
+    "name": "JSW Cement Ltd",
+    "bse_code": "544480",
+    "nse_symbol": "JSWCEMENT",
+    "isin": "INE718I01012",
+    "sector": ""
+  },
+  {
+    "ticker": "JSWENERGY",
+    "name": "JSW Energy Ltd",
+    "bse_code": "533148",
+    "nse_symbol": "JSWENERGY",
+    "isin": "INE121E01018",
+    "sector": ""
+  },
+  {
+    "ticker": "JSWINFRA",
+    "name": "JSW Infrastructure Ltd",
+    "bse_code": "543994",
+    "nse_symbol": "JSWINFRA",
+    "isin": "INE880J01026",
+    "sector": ""
+  },
+  {
+    "ticker": "JSWSTEEL",
+    "name": "JSW Steel Ltd",
+    "bse_code": "500228",
+    "nse_symbol": "JSWSTEEL",
+    "isin": "INE019A01038",
+    "sector": ""
+  },
+  {
+    "ticker": "JUBLFOOD",
+    "name": "Jubilant FoodWorks Ltd",
+    "bse_code": "533155",
+    "nse_symbol": "JUBLFOOD",
+    "isin": "INE797F01020",
+    "sector": ""
+  },
+  {
+    "ticker": "JUBLINGREA",
+    "name": "Jubilant Ingrevia Ltd",
+    "bse_code": "543271",
+    "nse_symbol": "JUBLINGREA",
+    "isin": "INE0BY001018",
+    "sector": ""
+  },
+  {
+    "ticker": "JWL",
+    "name": "Jupiter Wagons Ltd",
+    "bse_code": "533272",
+    "nse_symbol": "JWL",
+    "isin": "INE209L01016",
+    "sector": ""
+  },
+  {
+    "ticker": "JYOTICNC",
+    "name": "Jyoti CNC Automation Ltd",
+    "bse_code": "544081",
+    "nse_symbol": "JYOTICNC",
+    "isin": "INE980O01024",
+    "sector": ""
+  },
+  {
+    "ticker": "KAJARIACER",
+    "name": "Kajaria Ceramics Ltd",
+    "bse_code": "500233",
+    "nse_symbol": "KAJARIACER",
+    "isin": "INE217B01036",
+    "sector": ""
+  },
+  {
+    "ticker": "KALYANKJIL",
+    "name": "Kalyan Jewellers India Ltd",
+    "bse_code": "543278",
+    "nse_symbol": "KALYANKJIL",
+    "isin": "INE303R01014",
+    "sector": ""
+  },
+  {
+    "ticker": "KARURVYSYA",
+    "name": "Karur Vysya Bank Ltd",
+    "bse_code": "590003",
+    "nse_symbol": "KARURVYSYA",
+    "isin": "INE036D01028",
+    "sector": ""
+  },
+  {
+    "ticker": "KAYNES",
+    "name": "Kaynes Technology India Ltd",
+    "bse_code": "543664",
+    "nse_symbol": "KAYNES",
+    "isin": "INE918Z01012",
+    "sector": ""
+  },
+  {
+    "ticker": "KEC",
+    "name": "KEC International Ltd",
+    "bse_code": "532714",
+    "nse_symbol": "KEC",
+    "isin": "INE389H01022",
+    "sector": ""
+  },
+  {
+    "ticker": "KEI",
+    "name": "KEI Industries Ltd",
+    "bse_code": "517569",
+    "nse_symbol": "KEI",
+    "isin": "INE878B01027",
+    "sector": ""
+  },
+  {
+    "ticker": "KFINTECH",
+    "name": "KFin Technologies Ltd",
+    "bse_code": "543720",
+    "nse_symbol": "KFINTECH",
+    "isin": "INE138Y01010",
+    "sector": ""
+  },
+  {
+    "ticker": "KIMS",
+    "name": "Krishna Institute of Medical Sciences Ltd",
+    "bse_code": "543308",
+    "nse_symbol": "KIMS",
+    "isin": "INE967H01025",
+    "sector": ""
+  },
+  {
+    "ticker": "KIRLOSBROS",
+    "name": "Kirloskar Brothers Ltd",
+    "bse_code": "500241",
+    "nse_symbol": "KIRLOSBROS",
+    "isin": "INE732A01036",
+    "sector": ""
+  },
+  {
+    "ticker": "KIRLOSENG",
+    "name": "Kirloskar Oil Engines Ltd",
+    "bse_code": "533293",
+    "nse_symbol": "KIRLOSENG",
+    "isin": "INE146L01010",
+    "sector": ""
+  },
+  {
+    "ticker": "KOTAKBANK",
+    "name": "Kotak Mahindra Bank Ltd",
+    "bse_code": "500247",
+    "nse_symbol": "KOTAKBANK",
+    "isin": "INE237A01036",
+    "sector": ""
+  },
+  {
+    "ticker": "KPIL",
+    "name": "Kalpataru Projects International Ltd",
+    "bse_code": "522287",
+    "nse_symbol": "KPIL",
+    "isin": "INE220B01022",
+    "sector": ""
+  },
+  {
+    "ticker": "KPITTECH",
+    "name": "KPIT Technologies Ltd",
+    "bse_code": "542651",
+    "nse_symbol": "KPITTECH",
+    "isin": "INE04I401011",
+    "sector": ""
+  },
+  {
+    "ticker": "KPRMILL",
+    "name": "K.P.R. Mill Limited",
+    "bse_code": "532889",
+    "nse_symbol": "KPRMILL",
+    "isin": "INE930H01031",
+    "sector": ""
+  },
+  {
+    "ticker": "KSB",
+    "name": "KSB Ltd",
+    "bse_code": "500249",
+    "nse_symbol": "KSB",
+    "isin": "INE999A01023",
+    "sector": ""
+  },
+  {
+    "ticker": "LALPATHLAB",
+    "name": "Dr. Lal PathLabs Ltd",
+    "bse_code": "539524",
+    "nse_symbol": "LALPATHLAB",
+    "isin": "INE600L01024",
+    "sector": ""
+  },
+  {
+    "ticker": "LAURUSLABS",
+    "name": "Laurus Labs Ltd",
+    "bse_code": "540222",
+    "nse_symbol": "LAURUSLABS",
+    "isin": "INE947Q01028",
+    "sector": ""
+  },
+  {
+    "ticker": "LEMONTREE",
+    "name": "Lemon Tree Hotels Ltd",
+    "bse_code": "541233",
+    "nse_symbol": "LEMONTREE",
+    "isin": "INE970X01018",
+    "sector": ""
+  },
+  {
+    "ticker": "LENSKART",
+    "name": "Lenskart Solutions Ltd",
+    "bse_code": "544600",
+    "nse_symbol": "LENSKART",
+    "isin": "INE956O01016",
+    "sector": ""
+  },
+  {
+    "ticker": "LGEINDIA",
+    "name": "LG Electronics India Ltd",
+    "bse_code": "544576",
+    "nse_symbol": "LGEINDIA",
+    "isin": "INE324D01010",
+    "sector": ""
+  },
+  {
+    "ticker": "LICHSGFIN",
+    "name": "LIC Housing Finance Ltd",
+    "bse_code": "500253",
+    "nse_symbol": "LICHSGFIN",
+    "isin": "INE115A01026",
+    "sector": ""
+  },
+  {
+    "ticker": "LICI",
+    "name": "Life Insurance Corporation of India",
+    "bse_code": "543526",
+    "nse_symbol": "LICI",
+    "isin": "INE0J1Y01017",
+    "sector": ""
+  },
+  {
+    "ticker": "LINDEINDIA",
+    "name": "Linde India Ltd",
+    "bse_code": "523457",
+    "nse_symbol": "LINDEINDIA",
+    "isin": "INE473A01011",
+    "sector": ""
+  },
+  {
+    "ticker": "LLOYDSME",
+    "name": "Lloyds Metals and Energy Ltd",
+    "bse_code": "512455",
+    "nse_symbol": "LLOYDSME",
+    "isin": "INE281B01032",
+    "sector": ""
+  },
+  {
+    "ticker": "LODHA",
+    "name": "Lodha Developers Ltd",
+    "bse_code": "543287",
+    "nse_symbol": "LODHA",
+    "isin": "INE670K01029",
+    "sector": ""
+  },
+  {
+    "ticker": "LT",
+    "name": "Larsen & Toubro Ltd",
+    "bse_code": "500510",
+    "nse_symbol": "LT",
+    "isin": "INE018A01030",
+    "sector": ""
+  },
+  {
+    "ticker": "LTF",
+    "name": "L&T Finance Ltd",
+    "bse_code": "533519",
+    "nse_symbol": "LTF",
+    "isin": "INE498L01015",
+    "sector": ""
+  },
+  {
+    "ticker": "LTFOODS",
+    "name": "LT Foods Ltd",
+    "bse_code": "532783",
+    "nse_symbol": "LTFOODS",
+    "isin": "INE818H01020",
+    "sector": ""
+  },
+  {
+    "ticker": "LTM",
+    "name": "LTM Ltd",
+    "bse_code": "540005",
+    "nse_symbol": "LTM",
+    "isin": "INE214T01019",
+    "sector": ""
+  },
+  {
+    "ticker": "LTTS",
+    "name": "L&T Technology Services Ltd",
+    "bse_code": "540115",
+    "nse_symbol": "LTTS",
+    "isin": "INE010V01017",
+    "sector": ""
+  },
+  {
+    "ticker": "LUPIN",
+    "name": "Lupin Ltd",
+    "bse_code": "500257",
+    "nse_symbol": "LUPIN",
+    "isin": "INE326A01037",
+    "sector": ""
+  },
+  {
+    "ticker": "M&M",
+    "name": "Mahindra & Mahindra Ltd",
+    "bse_code": "500520",
+    "nse_symbol": "M&M",
+    "isin": "INE101A01026",
+    "sector": ""
+  },
+  {
+    "ticker": "M&MFIN",
+    "name": "Mahindra & Mahindra Financial Services Ltd",
+    "bse_code": "532720",
+    "nse_symbol": "M&MFIN",
+    "isin": "INE774D01024",
+    "sector": ""
+  },
+  {
+    "ticker": "MAHABANK",
+    "name": "Bank of Maharashtra",
+    "bse_code": "532525",
+    "nse_symbol": "MAHABANK",
+    "isin": "INE457A01014",
+    "sector": ""
+  },
+  {
+    "ticker": "MANAPPURAM",
+    "name": "Manappuram Finance Ltd",
+    "bse_code": "531213",
+    "nse_symbol": "MANAPPURAM",
+    "isin": "INE522D01027",
+    "sector": ""
+  },
+  {
+    "ticker": "MANKIND",
+    "name": "Mankind Pharma Ltd",
+    "bse_code": "543904",
+    "nse_symbol": "MANKIND",
+    "isin": "INE634S01028",
+    "sector": ""
+  },
+  {
+    "ticker": "MARICO",
+    "name": "Marico Ltd",
+    "bse_code": "531642",
+    "nse_symbol": "MARICO",
+    "isin": "INE196A01026",
+    "sector": ""
+  },
+  {
+    "ticker": "MARUTI",
+    "name": "Maruti Suzuki India Ltd",
+    "bse_code": "532500",
+    "nse_symbol": "MARUTI",
+    "isin": "INE585B01010",
+    "sector": ""
+  },
+  {
+    "ticker": "MAXHEALTH",
+    "name": "Max Healthcare Institute Ltd",
+    "bse_code": "543220",
+    "nse_symbol": "MAXHEALTH",
+    "isin": "INE027H01010",
+    "sector": ""
+  },
+  {
+    "ticker": "MAZDOCK",
+    "name": "Mazagon Dock Shipbuilders Ltd",
+    "bse_code": "543237",
+    "nse_symbol": "MAZDOCK",
+    "isin": "INE249Z01020",
+    "sector": ""
+  },
+  {
+    "ticker": "MCX",
+    "name": "Multi Commodity Exchange of India Ltd",
+    "bse_code": "534091",
+    "nse_symbol": "MCX",
+    "isin": "INE745G01043",
+    "sector": ""
+  },
+  {
+    "ticker": "MEDANTA",
+    "name": "Global Health Ltd",
+    "bse_code": "543654",
+    "nse_symbol": "MEDANTA",
+    "isin": "INE474Q01031",
+    "sector": ""
+  },
+  {
+    "ticker": "MEESHO",
+    "name": "Meesho Ltd",
+    "bse_code": "544632",
+    "nse_symbol": "MEESHO",
+    "isin": "INE0VDM01015",
+    "sector": ""
+  },
+  {
+    "ticker": "MFSL",
+    "name": "Max Financial Services Ltd",
+    "bse_code": "500271",
+    "nse_symbol": "MFSL",
+    "isin": "INE180A01020",
+    "sector": ""
+  },
+  {
+    "ticker": "MGL",
+    "name": "Mahanagar Gas Ltd",
+    "bse_code": "539957",
+    "nse_symbol": "MGL",
+    "isin": "INE002S01010",
+    "sector": ""
+  },
+  {
+    "ticker": "MINDACORP",
+    "name": "Minda Corporation Ltd",
+    "bse_code": "538962",
+    "nse_symbol": "MINDACORP",
+    "isin": "INE842C01021",
+    "sector": ""
+  },
+  {
+    "ticker": "MMTC",
+    "name": "MMTC Ltd",
+    "bse_code": "513377",
+    "nse_symbol": "MMTC",
+    "isin": "INE123F01029",
+    "sector": ""
+  },
+  {
+    "ticker": "MOTHERSON",
+    "name": "Samvardhana Motherson International Ltd",
+    "bse_code": "517334",
+    "nse_symbol": "MOTHERSON",
+    "isin": "INE775A01035",
+    "sector": ""
+  },
+  {
+    "ticker": "MOTILALOFS",
+    "name": "Motilal Oswal Financial Services Ltd",
+    "bse_code": "532892",
+    "nse_symbol": "MOTILALOFS",
+    "isin": "INE338I01027",
+    "sector": ""
+  },
+  {
+    "ticker": "MPHASIS",
+    "name": "Mphasis Ltd",
+    "bse_code": "526299",
+    "nse_symbol": "MPHASIS",
+    "isin": "INE356A01018",
+    "sector": ""
+  },
+  {
+    "ticker": "MRF",
+    "name": "MRF Ltd",
+    "bse_code": "500290",
+    "nse_symbol": "MRF",
+    "isin": "INE883A01011",
+    "sector": ""
+  },
+  {
+    "ticker": "MRPL",
+    "name": "Mangalore Refinery and Petrochemicals Ltd",
+    "bse_code": "500109",
+    "nse_symbol": "MRPL",
+    "isin": "INE103A01014",
+    "sector": ""
+  },
+  {
+    "ticker": "MSUMI",
+    "name": "Motherson Sumi Wiring India Ltd",
+    "bse_code": "543498",
+    "nse_symbol": "MSUMI",
+    "isin": "INE0FS801015",
+    "sector": ""
+  },
+  {
+    "ticker": "MTARTECH",
+    "name": "MTAR Technologies Ltd",
+    "bse_code": "543270",
+    "nse_symbol": "MTARTECH",
+    "isin": "INE864I01014",
+    "sector": ""
+  },
+  {
+    "ticker": "MUTHOOTFIN",
+    "name": "Muthoot Finance Ltd",
+    "bse_code": "533398",
+    "nse_symbol": "MUTHOOTFIN",
+    "isin": "INE414G01012",
+    "sector": ""
+  },
+  {
+    "ticker": "NAM-INDIA",
+    "name": "Nippon Life India Asset Management Ltd",
+    "bse_code": "540767",
+    "nse_symbol": "NAM-INDIA",
+    "isin": "INE298J01013",
+    "sector": ""
+  },
+  {
+    "ticker": "NATCOPHARM",
+    "name": "Natco Pharma Ltd",
+    "bse_code": "524816",
+    "nse_symbol": "NATCOPHARM",
+    "isin": "INE987B01026",
+    "sector": ""
+  },
+  {
+    "ticker": "NATIONALUM",
+    "name": "National Aluminium Company Ltd",
+    "bse_code": "532234",
+    "nse_symbol": "NATIONALUM",
+    "isin": "INE139A01034",
+    "sector": ""
+  },
+  {
+    "ticker": "NAUKRI",
+    "name": "Info Edge (India) Ltd",
+    "bse_code": "532777",
+    "nse_symbol": "NAUKRI",
+    "isin": "INE663F01032",
+    "sector": ""
+  },
+  {
+    "ticker": "NAVA",
+    "name": "Nava Ltd",
+    "bse_code": "513023",
+    "nse_symbol": "NAVA",
+    "isin": "INE725A01030",
+    "sector": ""
+  },
+  {
+    "ticker": "NAVINFLUOR",
+    "name": "Navin Fluorine International Ltd",
+    "bse_code": "532504",
+    "nse_symbol": "NAVINFLUOR",
+    "isin": "INE048G01026",
+    "sector": ""
+  },
+  {
+    "ticker": "NBCC",
+    "name": "NBCC (India) Ltd",
+    "bse_code": "534309",
+    "nse_symbol": "NBCC",
+    "isin": "INE095N01031",
+    "sector": ""
+  },
+  {
+    "ticker": "NCC",
+    "name": "NCC Ltd",
+    "bse_code": "500294",
+    "nse_symbol": "NCC",
+    "isin": "INE868B01028",
+    "sector": ""
+  },
+  {
+    "ticker": "NESTLEIND",
+    "name": "Nestle India Ltd",
+    "bse_code": "500790",
+    "nse_symbol": "NESTLEIND",
+    "isin": "INE239A01024",
+    "sector": ""
+  },
+  {
+    "ticker": "NETWEB",
+    "name": "Netweb Technologies India Ltd",
+    "bse_code": "543945",
+    "nse_symbol": "NETWEB",
+    "isin": "INE0NT901020",
+    "sector": ""
+  },
+  {
+    "ticker": "NEULANDLAB",
+    "name": "Neuland Laboratories Ltd",
+    "bse_code": "524558",
+    "nse_symbol": "NEULANDLAB",
+    "isin": "INE794A01010",
+    "sector": ""
+  },
+  {
+    "ticker": "NH",
+    "name": "Narayana Hrudayalaya Ltd",
+    "bse_code": "539551",
+    "nse_symbol": "NH",
+    "isin": "INE410P01011",
+    "sector": ""
+  },
+  {
+    "ticker": "NHPC",
+    "name": "NHPC Ltd",
+    "bse_code": "533098",
+    "nse_symbol": "NHPC",
+    "isin": "INE848E01016",
+    "sector": ""
+  },
+  {
+    "ticker": "NIACL",
+    "name": "The New India Assurance Company Ltd",
+    "bse_code": "540769",
+    "nse_symbol": "NIACL",
+    "isin": "INE470Y01017",
+    "sector": ""
+  },
+  {
+    "ticker": "NLCINDIA",
+    "name": "NLC India Ltd",
+    "bse_code": "513683",
+    "nse_symbol": "NLCINDIA",
+    "isin": "INE589A01014",
+    "sector": ""
+  },
+  {
+    "ticker": "NMDC",
+    "name": "NMDC Ltd",
+    "bse_code": "526371",
+    "nse_symbol": "NMDC",
+    "isin": "INE584A01023",
+    "sector": ""
+  },
+  {
+    "ticker": "NSLNISP",
+    "name": "NMDC Steel Ltd",
+    "bse_code": "543768",
+    "nse_symbol": "NSLNISP",
+    "isin": "INE0NNS01018",
+    "sector": ""
+  },
+  {
+    "ticker": "NTPC",
+    "name": "NTPC Ltd",
+    "bse_code": "532555",
+    "nse_symbol": "NTPC",
+    "isin": "INE733E01010",
+    "sector": ""
+  },
+  {
+    "ticker": "NTPCGREEN",
+    "name": "NTPC Green Energy Ltd",
+    "bse_code": "544289",
+    "nse_symbol": "NTPCGREEN",
+    "isin": "INE0ONG01011",
+    "sector": ""
+  },
+  {
+    "ticker": "NUVAMA",
+    "name": "Nuvama Wealth Management Ltd",
+    "bse_code": "543988",
+    "nse_symbol": "NUVAMA",
+    "isin": "INE531F01023",
+    "sector": ""
+  },
+  {
+    "ticker": "NUVOCO",
+    "name": "Nuvoco Vistas Corporation Ltd",
+    "bse_code": "543334",
+    "nse_symbol": "NUVOCO",
+    "isin": "INE118D01016",
+    "sector": ""
+  },
+  {
+    "ticker": "NYKAA",
+    "name": "FSN E-Commerce Ventures Ltd",
+    "bse_code": "543384",
+    "nse_symbol": "NYKAA",
+    "isin": "INE388Y01029",
+    "sector": ""
+  },
+  {
+    "ticker": "OBEROIRLTY",
+    "name": "Oberoi Realty Ltd",
+    "bse_code": "533273",
+    "nse_symbol": "OBEROIRLTY",
+    "isin": "INE093I01010",
+    "sector": ""
+  },
+  {
+    "ticker": "OFSS",
+    "name": "Oracle Financial Services Software Ltd",
+    "bse_code": "532466",
+    "nse_symbol": "OFSS",
+    "isin": "INE881D01027",
+    "sector": ""
+  },
+  {
+    "ticker": "OIL",
+    "name": "Oil India Ltd",
+    "bse_code": "533106",
+    "nse_symbol": "OIL",
+    "isin": "INE274J01014",
+    "sector": ""
+  },
+  {
+    "ticker": "OLAELEC",
+    "name": "Ola Electric Mobility Ltd",
+    "bse_code": "544225",
+    "nse_symbol": "OLAELEC",
+    "isin": "INE0LXG01040",
+    "sector": ""
+  },
+  {
+    "ticker": "OLECTRA",
+    "name": "Olectra Greentech Ltd",
+    "bse_code": "532439",
+    "nse_symbol": "OLECTRA",
+    "isin": "INE260D01016",
+    "sector": ""
+  },
+  {
+    "ticker": "ONESOURCE",
+    "name": "Onesource Specialty Pharma Ltd",
+    "bse_code": "544292",
+    "nse_symbol": "ONESOURCE",
+    "isin": "INE013P01021",
+    "sector": ""
+  },
+  {
+    "ticker": "ONGC",
+    "name": "Oil and Natural Gas Corporation Ltd",
+    "bse_code": "500312",
+    "nse_symbol": "ONGC",
+    "isin": "INE213A01029",
+    "sector": ""
+  },
+  {
+    "ticker": "PAGEIND",
+    "name": "Page Industries Ltd",
+    "bse_code": "532827",
+    "nse_symbol": "PAGEIND",
+    "isin": "INE761H01022",
+    "sector": ""
+  },
+  {
+    "ticker": "PARADEEP",
+    "name": "Paradeep Phosphates Ltd",
+    "bse_code": "543530",
+    "nse_symbol": "PARADEEP",
+    "isin": "INE088F01024",
+    "sector": ""
+  },
+  {
+    "ticker": "PATANJALI",
+    "name": "Patanjali Foods Ltd",
+    "bse_code": "500368",
+    "nse_symbol": "PATANJALI",
+    "isin": "INE619A01035",
+    "sector": ""
+  },
+  {
+    "ticker": "PAYTM",
+    "name": "One 97 Communications Ltd",
+    "bse_code": "543396",
+    "nse_symbol": "PAYTM",
+    "isin": "INE982J01020",
+    "sector": ""
+  },
+  {
+    "ticker": "PCBL",
+    "name": "PCBL Chemical Ltd",
+    "bse_code": "506590",
+    "nse_symbol": "PCBL",
+    "isin": "INE602A01031",
+    "sector": ""
+  },
+  {
+    "ticker": "PERSISTENT",
+    "name": "Persistent Systems Ltd",
+    "bse_code": "533179",
+    "nse_symbol": "PERSISTENT",
+    "isin": "INE262H01021",
+    "sector": ""
+  },
+  {
+    "ticker": "PETRONET",
+    "name": "Petronet LNG Ltd",
+    "bse_code": "532522",
+    "nse_symbol": "PETRONET",
+    "isin": "INE347G01014",
+    "sector": ""
+  },
+  {
+    "ticker": "PFC",
+    "name": "Power Finance Corporation Ltd",
+    "bse_code": "532810",
+    "nse_symbol": "PFC",
+    "isin": "INE134E01011",
+    "sector": ""
+  },
+  {
+    "ticker": "PFOCUS",
+    "name": "Prime Focus Ltd",
+    "bse_code": "532748",
+    "nse_symbol": "PFOCUS",
+    "isin": "INE367G01038",
+    "sector": ""
+  },
+  {
+    "ticker": "PGEL",
+    "name": "PG Electroplast Ltd",
+    "bse_code": "533581",
+    "nse_symbol": "PGEL",
+    "isin": "INE457L01029",
+    "sector": ""
+  },
+  {
+    "ticker": "PHOENIXLTD",
+    "name": "The Phoenix Mills Ltd",
+    "bse_code": "503100",
+    "nse_symbol": "PHOENIXLTD",
+    "isin": "INE211B01039",
+    "sector": ""
+  },
+  {
+    "ticker": "PIDILITIND",
+    "name": "Pidilite Industries Ltd",
+    "bse_code": "500331",
+    "nse_symbol": "PIDILITIND",
+    "isin": "INE318A01026",
+    "sector": ""
+  },
+  {
+    "ticker": "PIIND",
+    "name": "PI Industries Ltd",
+    "bse_code": "523642",
+    "nse_symbol": "PIIND",
+    "isin": "INE603J01030",
+    "sector": ""
+  },
+  {
+    "ticker": "PINELABS",
+    "name": "Pine Labs Ltd",
+    "bse_code": "544606",
+    "nse_symbol": "PINELABS",
+    "isin": "INE15B701018",
+    "sector": ""
+  },
+  {
+    "ticker": "PIRAMALFIN",
+    "name": "Piramal Finance Ltd",
+    "bse_code": "544597",
+    "nse_symbol": "PIRAMALFIN",
+    "isin": "INE202B01038",
+    "sector": ""
+  },
+  {
+    "ticker": "PNB",
+    "name": "Punjab National Bank",
+    "bse_code": "532461",
+    "nse_symbol": "PNB",
+    "isin": "INE160A01022",
+    "sector": ""
+  },
+  {
+    "ticker": "PNBHOUSING",
+    "name": "PNB Housing Finance Ltd",
+    "bse_code": "540173",
+    "nse_symbol": "PNBHOUSING",
+    "isin": "INE572E01012",
+    "sector": ""
+  },
+  {
+    "ticker": "POLICYBZR",
+    "name": "PB Fintech Ltd",
+    "bse_code": "543390",
+    "nse_symbol": "POLICYBZR",
+    "isin": "INE417T01026",
+    "sector": ""
+  },
+  {
+    "ticker": "POLYCAB",
+    "name": "Polycab India Ltd",
+    "bse_code": "542652",
+    "nse_symbol": "POLYCAB",
+    "isin": "INE455K01017",
+    "sector": ""
+  },
+  {
+    "ticker": "POLYMED",
+    "name": "Poly Medicure Ltd",
+    "bse_code": "531768",
+    "nse_symbol": "POLYMED",
+    "isin": "INE205C01021",
+    "sector": ""
+  },
+  {
+    "ticker": "POONAWALLA",
+    "name": "Poonawalla Fincorp Ltd",
+    "bse_code": "524000",
+    "nse_symbol": "POONAWALLA",
+    "isin": "INE511C01022",
+    "sector": ""
+  },
+  {
+    "ticker": "POWERGRID",
+    "name": "Power Grid Corporation of India Ltd",
+    "bse_code": "532898",
+    "nse_symbol": "POWERGRID",
+    "isin": "INE752E01010",
+    "sector": ""
+  },
+  {
+    "ticker": "POWERINDIA",
+    "name": "Hitachi Energy India Ltd",
+    "bse_code": "543187",
+    "nse_symbol": "POWERINDIA",
+    "isin": "INE07Y701011",
+    "sector": ""
+  },
+  {
+    "ticker": "PPLPHARMA",
+    "name": "Piramal Pharma Ltd",
+    "bse_code": "543635",
+    "nse_symbol": "PPLPHARMA",
+    "isin": "INE0DK501011",
+    "sector": ""
+  },
+  {
+    "ticker": "PREMIERENE",
+    "name": "Premier Energies Ltd",
+    "bse_code": "544238",
+    "nse_symbol": "PREMIERENE",
+    "isin": "INE0BS701011",
+    "sector": ""
+  },
+  {
+    "ticker": "PRESTIGE",
+    "name": "Prestige Estates Projects Ltd",
+    "bse_code": "533274",
+    "nse_symbol": "PRESTIGE",
+    "isin": "INE811K01011",
+    "sector": ""
+  },
+  {
+    "ticker": "PRIVISCL",
+    "name": "Privi Speciality Chemicals Ltd",
+    "bse_code": "530117",
+    "nse_symbol": "PRIVISCL",
+    "isin": "INE959A01019",
+    "sector": ""
+  },
+  {
+    "ticker": "PTCIL",
+    "name": "PTC Industries Ltd",
+    "bse_code": "539006",
+    "nse_symbol": "PTCIL",
+    "isin": "INE596F01018",
+    "sector": ""
+  },
+  {
+    "ticker": "PVRINOX",
+    "name": "PVR Inox Ltd",
+    "bse_code": "532689",
+    "nse_symbol": "PVRINOX",
+    "isin": "INE191H01014",
+    "sector": ""
+  },
+  {
+    "ticker": "PWL",
+    "name": "Physicswallah Ltd",
+    "bse_code": "544609",
+    "nse_symbol": "PWL",
+    "isin": "INE0LP301011",
+    "sector": ""
+  },
+  {
+    "ticker": "RADICO",
+    "name": "Radico Khaitan Ltd",
+    "bse_code": "532497",
+    "nse_symbol": "RADICO",
+    "isin": "INE944F01028",
+    "sector": ""
+  },
+  {
+    "ticker": "RAILTEL",
+    "name": "RailTel Corporation of India Ltd",
+    "bse_code": "543265",
+    "nse_symbol": "RAILTEL",
+    "isin": "INE0DD101019",
+    "sector": ""
+  },
+  {
+    "ticker": "RAINBOW",
+    "name": "Rainbow Children's Medicare Ltd",
+    "bse_code": "543524",
+    "nse_symbol": "RAINBOW",
+    "isin": "INE961O01016",
+    "sector": ""
+  },
+  {
+    "ticker": "RAMCOCEM",
+    "name": "The Ramco Cements Ltd",
+    "bse_code": "500260",
+    "nse_symbol": "RAMCOCEM",
+    "isin": "INE331A01037",
+    "sector": ""
+  },
+  {
+    "ticker": "RBLBANK",
+    "name": "RBL Bank Ltd",
+    "bse_code": "540065",
+    "nse_symbol": "RBLBANK",
+    "isin": "INE976G01028",
+    "sector": ""
+  },
+  {
+    "ticker": "RECLTD",
+    "name": "REC Ltd",
+    "bse_code": "532955",
+    "nse_symbol": "RECLTD",
+    "isin": "INE020B01018",
+    "sector": ""
+  },
+  {
+    "ticker": "REDINGTON",
+    "name": "Redington Ltd",
+    "bse_code": "532805",
+    "nse_symbol": "REDINGTON",
+    "isin": "INE891D01026",
+    "sector": ""
+  },
+  {
+    "ticker": "RELIANCE",
+    "name": "Reliance Industries Ltd",
+    "bse_code": "500325",
+    "nse_symbol": "RELIANCE",
+    "isin": "INE002A01018",
+    "sector": "Energy"
+  },
+  {
+    "ticker": "RHIM",
+    "name": "Rhi Magnesita India Ltd",
+    "bse_code": "534076",
+    "nse_symbol": "RHIM",
+    "isin": "INE743M01012",
+    "sector": ""
+  },
+  {
+    "ticker": "RITES",
+    "name": "RITES Ltd",
+    "bse_code": "541556",
+    "nse_symbol": "RITES",
+    "isin": "INE320J01015",
+    "sector": ""
+  },
+  {
+    "ticker": "RKFORGE",
+    "name": "Ramkrishna Forgings Ltd",
+    "bse_code": "532527",
+    "nse_symbol": "RKFORGE",
+    "isin": "INE399G01023",
+    "sector": ""
+  },
+  {
+    "ticker": "RPOWER",
+    "name": "Reliance Power Ltd",
+    "bse_code": "532939",
+    "nse_symbol": "RPOWER",
+    "isin": "INE614G01033",
+    "sector": ""
+  },
+  {
+    "ticker": "RRKABEL",
+    "name": "R R Kabel Ltd",
+    "bse_code": "543981",
+    "nse_symbol": "RRKABEL",
+    "isin": "INE777K01022",
+    "sector": ""
+  },
+  {
+    "ticker": "RUBICON",
+    "name": "Rubicon Research Ltd",
+    "bse_code": "544578",
+    "nse_symbol": "RUBICON",
+    "isin": "INE506V01022",
+    "sector": ""
+  },
+  {
+    "ticker": "RVNL",
+    "name": "Rail Vikas Nigam Ltd",
+    "bse_code": "542649",
+    "nse_symbol": "RVNL",
+    "isin": "INE415G01027",
+    "sector": ""
+  },
+  {
+    "ticker": "SAGILITY",
+    "name": "Sagility Ltd",
+    "bse_code": "544282",
+    "nse_symbol": "SAGILITY",
+    "isin": "INE0W2G01015",
+    "sector": ""
+  },
+  {
+    "ticker": "SAIL",
+    "name": "Steel Authority of India Ltd",
+    "bse_code": "500113",
+    "nse_symbol": "SAIL",
+    "isin": "INE114A01011",
+    "sector": ""
+  },
+  {
+    "ticker": "SAILIFE",
+    "name": "Sai Life Sciences Ltd",
+    "bse_code": "544306",
+    "nse_symbol": "SAILIFE",
+    "isin": "INE570L01029",
+    "sector": ""
+  },
+  {
+    "ticker": "SAMMAANCAP",
+    "name": "Sammaan Capital Ltd",
+    "bse_code": "535789",
+    "nse_symbol": "SAMMAANCAP",
+    "isin": "INE148I01020",
+    "sector": ""
+  },
+  {
+    "ticker": "SANSERA",
+    "name": "Sansera Engineering Ltd",
+    "bse_code": "543358",
+    "nse_symbol": "SANSERA",
+    "isin": "INE953O01021",
+    "sector": ""
+  },
+  {
+    "ticker": "SARDAEN",
+    "name": "Sarda Energy & Minerals Ltd",
+    "bse_code": "504614",
+    "nse_symbol": "SARDAEN",
+    "isin": "INE385C01021",
+    "sector": ""
+  },
+  {
+    "ticker": "SBICARD",
+    "name": "SBI Cards and Payment Services Ltd",
+    "bse_code": "543066",
+    "nse_symbol": "SBICARD",
+    "isin": "INE018E01016",
+    "sector": ""
+  },
+  {
+    "ticker": "SBILIFE",
+    "name": "SBI Life Insurance Company Ltd",
+    "bse_code": "540719",
+    "nse_symbol": "SBILIFE",
+    "isin": "INE123W01016",
+    "sector": ""
+  },
+  {
+    "ticker": "SBIN",
+    "name": "State Bank of India",
+    "bse_code": "500112",
+    "nse_symbol": "SBIN",
+    "isin": "INE062A01020",
+    "sector": ""
+  },
+  {
+    "ticker": "SCHAEFFLER",
+    "name": "Schaeffler India Ltd",
+    "bse_code": "505790",
+    "nse_symbol": "SCHAEFFLER",
+    "isin": "INE513A01022",
+    "sector": ""
+  },
+  {
+    "ticker": "SCHNEIDER",
+    "name": "Schneider Electric Infrastructure Ltd",
+    "bse_code": "534139",
+    "nse_symbol": "SCHNEIDER",
+    "isin": "INE839M01018",
+    "sector": ""
+  },
+  {
+    "ticker": "SCI",
+    "name": "Shipping Corporation of India Ltd",
+    "bse_code": "523598",
+    "nse_symbol": "SCI",
+    "isin": "INE109A01011",
+    "sector": ""
+  },
+  {
+    "ticker": "SHREECEM",
+    "name": "Shree Cement Ltd",
+    "bse_code": "500387",
+    "nse_symbol": "SHREECEM",
+    "isin": "INE070A01015",
+    "sector": ""
+  },
+  {
+    "ticker": "SHRIPISTON",
+    "name": "SPR Auto Technologies Ltd",
+    "bse_code": "544344",
+    "nse_symbol": "SHRIPISTON",
+    "isin": "INE526E01018",
+    "sector": ""
+  },
+  {
+    "ticker": "SHRIRAMFIN",
+    "name": "Shriram Finance Ltd",
+    "bse_code": "511218",
+    "nse_symbol": "SHRIRAMFIN",
+    "isin": "INE721A01047",
+    "sector": ""
+  },
+  {
+    "ticker": "SHYAMMETL",
+    "name": "Shyam Metalics and Energy Ltd",
+    "bse_code": "543299",
+    "nse_symbol": "SHYAMMETL",
+    "isin": "INE810G01011",
+    "sector": ""
+  },
+  {
+    "ticker": "SIEMENS",
+    "name": "Siemens Ltd",
+    "bse_code": "500550",
+    "nse_symbol": "SIEMENS",
+    "isin": "INE003A01024",
+    "sector": ""
+  },
+  {
+    "ticker": "SIGNATURE",
+    "name": "Signatureglobal (India) Ltd",
+    "bse_code": "543990",
+    "nse_symbol": "SIGNATURE",
+    "isin": "INE903U01023",
+    "sector": ""
+  },
+  {
+    "ticker": "SJVN",
+    "name": "SJVN Ltd",
+    "bse_code": "533206",
+    "nse_symbol": "SJVN",
+    "isin": "INE002L01015",
+    "sector": ""
+  },
+  {
+    "ticker": "SOBHA",
+    "name": "Sobha Ltd",
+    "bse_code": "532784",
+    "nse_symbol": "SOBHA",
+    "isin": "INE671H01015",
+    "sector": ""
+  },
+  {
+    "ticker": "SOLARINDS",
+    "name": "Solar Industries India Ltd",
+    "bse_code": "532725",
+    "nse_symbol": "SOLARINDS",
+    "isin": "INE343H01029",
+    "sector": ""
+  },
+  {
+    "ticker": "SONACOMS",
+    "name": "Sona BLW Precision Forgings Ltd",
+    "bse_code": "543300",
+    "nse_symbol": "SONACOMS",
+    "isin": "INE073K01018",
+    "sector": ""
+  },
+  {
+    "ticker": "SRF",
+    "name": "SRF Ltd",
+    "bse_code": "503806",
+    "nse_symbol": "SRF",
+    "isin": "INE647A01010",
+    "sector": ""
+  },
+  {
+    "ticker": "STARHEALTH",
+    "name": "Star Health and Allied Insurance Company Ltd",
+    "bse_code": "543412",
+    "nse_symbol": "STARHEALTH",
+    "isin": "INE575P01011",
+    "sector": ""
+  },
+  {
+    "ticker": "STLTECH",
+    "name": "Sterlite Technologies Ltd",
+    "bse_code": "532374",
+    "nse_symbol": "STLTECH",
+    "isin": "INE089C01029",
+    "sector": ""
+  },
+  {
+    "ticker": "SUMICHEM",
+    "name": "Sumitomo Chemical India Ltd",
+    "bse_code": "542920",
+    "nse_symbol": "SUMICHEM",
+    "isin": "INE258G01013",
+    "sector": ""
+  },
+  {
+    "ticker": "SUNDARMFIN",
+    "name": "Sundaram Finance Ltd",
+    "bse_code": "590071",
+    "nse_symbol": "SUNDARMFIN",
+    "isin": "INE660A01013",
+    "sector": ""
+  },
+  {
+    "ticker": "SUNPHARMA",
+    "name": "Sun Pharmaceutical Industries Ltd",
+    "bse_code": "524715",
+    "nse_symbol": "SUNPHARMA",
+    "isin": "INE044A01036",
+    "sector": ""
+  },
+  {
+    "ticker": "SUNTV",
+    "name": "Sun TV Network Ltd",
+    "bse_code": "532733",
+    "nse_symbol": "SUNTV",
+    "isin": "INE424H01027",
+    "sector": ""
+  },
+  {
+    "ticker": "SUPREMEIND",
+    "name": "Supreme Industries Ltd",
+    "bse_code": "509930",
+    "nse_symbol": "SUPREMEIND",
+    "isin": "INE195A01028",
+    "sector": ""
+  },
+  {
+    "ticker": "SUZLON",
+    "name": "Suzlon Energy Ltd",
+    "bse_code": "532667",
+    "nse_symbol": "SUZLON",
+    "isin": "INE040H01021",
+    "sector": ""
+  },
+  {
+    "ticker": "SWANCORP",
+    "name": "Swan Corp Ltd",
+    "bse_code": "503310",
+    "nse_symbol": "SWANCORP",
+    "isin": "INE665A01038",
+    "sector": ""
+  },
+  {
+    "ticker": "SWIGGY",
+    "name": "Swiggy Ltd",
+    "bse_code": "544285",
+    "nse_symbol": "SWIGGY",
+    "isin": "INE00H001014",
+    "sector": ""
+  },
+  {
+    "ticker": "SYNGENE",
+    "name": "Syngene International Ltd",
+    "bse_code": "539268",
+    "nse_symbol": "SYNGENE",
+    "isin": "INE398R01022",
+    "sector": ""
+  },
+  {
+    "ticker": "SYRMA",
+    "name": "Syrma SGS Technology Ltd",
+    "bse_code": "543573",
+    "nse_symbol": "SYRMA",
+    "isin": "INE0DYJ01015",
+    "sector": ""
+  },
+  {
+    "ticker": "TARIL",
+    "name": "Transformers and Rectifiers (India) Ltd",
+    "bse_code": "532928",
+    "nse_symbol": "TARIL",
+    "isin": "INE763I01026",
+    "sector": ""
+  },
+  {
+    "ticker": "TATACAP",
+    "name": "Tata Capital Ltd",
+    "bse_code": "544574",
+    "nse_symbol": "TATACAP",
+    "isin": "INE976I01016",
+    "sector": ""
+  },
+  {
+    "ticker": "TATACHEM",
+    "name": "Tata Chemicals Ltd",
+    "bse_code": "500770",
+    "nse_symbol": "TATACHEM",
+    "isin": "INE092A01019",
+    "sector": ""
+  },
+  {
+    "ticker": "TATACOMM",
+    "name": "Tata Communications Ltd",
+    "bse_code": "500483",
+    "nse_symbol": "TATACOMM",
+    "isin": "INE151A01013",
+    "sector": ""
+  },
+  {
+    "ticker": "TATACONSUM",
+    "name": "Tata Consumer Products Ltd",
+    "bse_code": "500800",
+    "nse_symbol": "TATACONSUM",
+    "isin": "INE192A01025",
+    "sector": ""
+  },
+  {
+    "ticker": "TATAELXSI",
+    "name": "Tata Elxsi Ltd",
+    "bse_code": "500408",
+    "nse_symbol": "TATAELXSI",
+    "isin": "INE670A01012",
+    "sector": ""
+  },
+  {
+    "ticker": "TATAINVEST",
+    "name": "Tata Investment Corporation Ltd",
+    "bse_code": "501301",
+    "nse_symbol": "TATAINVEST",
+    "isin": "INE672A01026",
+    "sector": ""
+  },
+  {
+    "ticker": "TATAPOWER",
+    "name": "Tata Power Company Ltd",
+    "bse_code": "500400",
+    "nse_symbol": "TATAPOWER",
+    "isin": "INE245A01021",
+    "sector": ""
+  },
+  {
+    "ticker": "TATASTEEL",
+    "name": "Tata Steel Ltd",
+    "bse_code": "500470",
+    "nse_symbol": "TATASTEEL",
+    "isin": "INE081A01020",
+    "sector": ""
+  },
+  {
+    "ticker": "TATATECH",
+    "name": "Tata Technologies Ltd",
+    "bse_code": "544028",
+    "nse_symbol": "TATATECH",
+    "isin": "INE142M01025",
+    "sector": ""
+  },
+  {
+    "ticker": "TBOTEK",
+    "name": "TBO TEK Ltd",
+    "bse_code": "544174",
+    "nse_symbol": "TBOTEK",
+    "isin": "INE673O01025",
+    "sector": ""
+  },
+  {
+    "ticker": "TCS",
+    "name": "Tata Consultancy Services Ltd",
+    "bse_code": "532540",
+    "nse_symbol": "TCS",
+    "isin": "INE467B01029",
+    "sector": "IT"
+  },
+  {
+    "ticker": "TDPOWERSYS",
+    "name": "TD Power Systems Ltd",
+    "bse_code": "533553",
+    "nse_symbol": "TDPOWERSYS",
+    "isin": "INE419M01035",
+    "sector": ""
+  },
+  {
+    "ticker": "TECHM",
+    "name": "Tech Mahindra Ltd",
+    "bse_code": "532755",
+    "nse_symbol": "TECHM",
+    "isin": "INE669C01036",
+    "sector": ""
+  },
+  {
+    "ticker": "TECHNOE",
+    "name": "Techno Electric & Engineering Company Ltd",
+    "bse_code": "542141",
+    "nse_symbol": "TECHNOE",
+    "isin": "INE285K01026",
+    "sector": ""
+  },
+  {
+    "ticker": "TEGA",
+    "name": "Tega Industries Ltd",
+    "bse_code": "543413",
+    "nse_symbol": "TEGA",
+    "isin": "INE011K01018",
+    "sector": ""
+  },
+  {
+    "ticker": "TEJASNET",
+    "name": "Tejas Networks Ltd",
+    "bse_code": "540595",
+    "nse_symbol": "TEJASNET",
+    "isin": "INE010J01012",
+    "sector": ""
+  },
+  {
+    "ticker": "TENNIND",
+    "name": "Tenneco Clean Air India Ltd",
+    "bse_code": "544612",
+    "nse_symbol": "TENNIND",
+    "isin": "INE19RI01016",
+    "sector": ""
+  },
+  {
+    "ticker": "THANGAMAYL",
+    "name": "Thangamayil Jewellery Ltd",
+    "bse_code": "533158",
+    "nse_symbol": "THANGAMAYL",
+    "isin": "INE085J01014",
+    "sector": ""
+  },
+  {
+    "ticker": "THERMAX",
+    "name": "Thermax Ltd",
+    "bse_code": "500411",
+    "nse_symbol": "THERMAX",
+    "isin": "INE152A01029",
+    "sector": ""
+  },
+  {
+    "ticker": "TIINDIA",
+    "name": "Tube Investments of India Ltd",
+    "bse_code": "540762",
+    "nse_symbol": "TIINDIA",
+    "isin": "INE974X01010",
+    "sector": ""
+  },
+  {
+    "ticker": "TIMKEN",
+    "name": "Timken India Ltd",
+    "bse_code": "522113",
+    "nse_symbol": "TIMKEN",
+    "isin": "INE325A01013",
+    "sector": ""
+  },
+  {
+    "ticker": "TITAGARH",
+    "name": "Titagarh Rail Systems Ltd",
+    "bse_code": "532966",
+    "nse_symbol": "TITAGARH",
+    "isin": "INE615H01020",
+    "sector": ""
+  },
+  {
+    "ticker": "TITAN",
+    "name": "Titan Company Ltd",
+    "bse_code": "500114",
+    "nse_symbol": "TITAN",
+    "isin": "INE280A01028",
+    "sector": ""
+  },
+  {
+    "ticker": "TMCV",
+    "name": "Tata Motors Ltd",
+    "bse_code": "544569",
+    "nse_symbol": "TMCV",
+    "isin": "INE1TAE01010",
+    "sector": ""
+  },
+  {
+    "ticker": "TMPV",
+    "name": "Tata Motors Passenger Vehicles Ltd",
+    "bse_code": "500570",
+    "nse_symbol": "TMPV",
+    "isin": "INE155A01022",
+    "sector": ""
+  },
+  {
+    "ticker": "TORNTPHARM",
+    "name": "Torrent Pharmaceuticals Ltd",
+    "bse_code": "500420",
+    "nse_symbol": "TORNTPHARM",
+    "isin": "INE685A01028",
+    "sector": ""
+  },
+  {
+    "ticker": "TORNTPOWER",
+    "name": "Torrent Power Ltd",
+    "bse_code": "532779",
+    "nse_symbol": "TORNTPOWER",
+    "isin": "INE813H01021",
+    "sector": ""
+  },
+  {
+    "ticker": "TRENT",
+    "name": "Trent Ltd",
+    "bse_code": "500251",
+    "nse_symbol": "TRENT",
+    "isin": "INE849A01020",
+    "sector": ""
+  },
+  {
+    "ticker": "TRIDENT",
+    "name": "Trident Ltd",
+    "bse_code": "521064",
+    "nse_symbol": "TRIDENT",
+    "isin": "INE064C01022",
+    "sector": ""
+  },
+  {
+    "ticker": "TRITURBINE",
+    "name": "Triveni Turbine Ltd",
+    "bse_code": "533655",
+    "nse_symbol": "TRITURBINE",
+    "isin": "INE152M01016",
+    "sector": ""
+  },
+  {
+    "ticker": "TTML",
+    "name": "Tata Teleservices (Maharashtra) Ltd",
+    "bse_code": "532371",
+    "nse_symbol": "TTML",
+    "isin": "INE517B01013",
+    "sector": ""
+  },
+  {
+    "ticker": "TVSMOTOR",
+    "name": "TVS Motor Company Ltd",
+    "bse_code": "532343",
+    "nse_symbol": "TVSMOTOR",
+    "isin": "INE494B01023",
+    "sector": ""
+  },
+  {
+    "ticker": "UBL",
+    "name": "United Breweries Ltd",
+    "bse_code": "532478",
+    "nse_symbol": "UBL",
+    "isin": "INE686F01025",
+    "sector": ""
+  },
+  {
+    "ticker": "UCOBANK",
+    "name": "UCO Bank",
+    "bse_code": "532505",
+    "nse_symbol": "UCOBANK",
+    "isin": "INE691A01018",
+    "sector": ""
+  },
+  {
+    "ticker": "ULTRACEMCO",
+    "name": "UltraTech Cement Ltd",
+    "bse_code": "532538",
+    "nse_symbol": "ULTRACEMCO",
+    "isin": "INE481G01011",
+    "sector": ""
+  },
+  {
+    "ticker": "UNIONBANK",
+    "name": "Union Bank of India",
+    "bse_code": "532477",
+    "nse_symbol": "UNIONBANK",
+    "isin": "INE692A01016",
+    "sector": ""
+  },
+  {
+    "ticker": "UNITDSPR",
+    "name": "United Spirits Ltd",
+    "bse_code": "532432",
+    "nse_symbol": "UNITDSPR",
+    "isin": "INE854D01024",
+    "sector": ""
+  },
+  {
+    "ticker": "UNOMINDA",
+    "name": "UNO Minda Ltd",
+    "bse_code": "532539",
+    "nse_symbol": "UNOMINDA",
+    "isin": "INE405E01023",
+    "sector": ""
+  },
+  {
+    "ticker": "UPL",
+    "name": "UPL Ltd",
+    "bse_code": "512070",
+    "nse_symbol": "UPL",
+    "isin": "INE628A01036",
+    "sector": ""
+  },
+  {
+    "ticker": "URBANCO",
+    "name": "Urban Company Ltd",
+    "bse_code": "544515",
+    "nse_symbol": "URBANCO",
+    "isin": "INE0CAZ01013",
+    "sector": ""
+  },
+  {
+    "ticker": "USHAMART",
+    "name": "Usha Martin Ltd",
+    "bse_code": "517146",
+    "nse_symbol": "USHAMART",
+    "isin": "INE228A01035",
+    "sector": ""
+  },
+  {
+    "ticker": "UTIAMC",
+    "name": "UTI Asset Management Company Ltd",
+    "bse_code": "543238",
+    "nse_symbol": "UTIAMC",
+    "isin": "INE094J01016",
+    "sector": ""
+  },
+  {
+    "ticker": "VAML",
+    "name": "Vedanta Aluminium Metal Ltd",
+    "bse_code": "544780",
+    "nse_symbol": "VAML",
+    "isin": "INE1CDF01017",
+    "sector": ""
+  },
+  {
+    "ticker": "VBL",
+    "name": "Varun Beverages Ltd",
+    "bse_code": "540180",
+    "nse_symbol": "VBL",
+    "isin": "INE200M01039",
+    "sector": ""
+  },
+  {
+    "ticker": "VEDL",
+    "name": "Vedanta Ltd",
+    "bse_code": "500295",
+    "nse_symbol": "VEDL",
+    "isin": "INE205A01025",
+    "sector": ""
+  },
+  {
+    "ticker": "VEDPOWER",
+    "name": "Vedanta Power Ltd",
+    "bse_code": "544781",
+    "nse_symbol": "VEDPOWER",
+    "isin": "INE694L01019",
+    "sector": ""
+  },
+  {
+    "ticker": "VIJAYA",
+    "name": "Vijaya Diagnostic Centre Ltd",
+    "bse_code": "543350",
+    "nse_symbol": "VIJAYA",
+    "isin": "INE043W01024",
+    "sector": ""
+  },
+  {
+    "ticker": "VISL",
+    "name": "Vedanta Iron And Steel Ltd",
+    "bse_code": "544784",
+    "nse_symbol": "VISL",
+    "isin": "INE1CLE01013",
+    "sector": ""
+  },
+  {
+    "ticker": "VMM",
+    "name": "Vishal Mega Mart Ltd",
+    "bse_code": "544307",
+    "nse_symbol": "VMM",
+    "isin": "INE01EA01019",
+    "sector": ""
+  },
+  {
+    "ticker": "VOGL",
+    "name": "Vedanta Oil and Gas Ltd",
+    "bse_code": "544782",
+    "nse_symbol": "VOGL",
+    "isin": "INE704J01044",
+    "sector": ""
+  },
+  {
+    "ticker": "VOLTAS",
+    "name": "Voltas Ltd",
+    "bse_code": "500575",
+    "nse_symbol": "VOLTAS",
+    "isin": "INE226A01021",
+    "sector": ""
+  },
+  {
+    "ticker": "VTL",
+    "name": "Vardhman Textiles Ltd",
+    "bse_code": "502986",
+    "nse_symbol": "VTL",
+    "isin": "INE825A01020",
+    "sector": ""
+  },
+  {
+    "ticker": "WAAREEENER",
+    "name": "Waaree Energies Ltd",
+    "bse_code": "544277",
+    "nse_symbol": "WAAREEENER",
+    "isin": "INE377N01017",
+    "sector": ""
+  },
+  {
+    "ticker": "WELCORP",
+    "name": "Welspun Corp Ltd",
+    "bse_code": "532144",
+    "nse_symbol": "WELCORP",
+    "isin": "INE191B01025",
+    "sector": ""
+  },
+  {
+    "ticker": "WELSPUNLIV",
+    "name": "Welspun Living Ltd",
+    "bse_code": "514162",
+    "nse_symbol": "WELSPUNLIV",
+    "isin": "INE192B01031",
+    "sector": ""
+  },
+  {
+    "ticker": "WHIRLPOOL",
+    "name": "Whirlpool of India Ltd",
+    "bse_code": "500238",
+    "nse_symbol": "WHIRLPOOL",
+    "isin": "INE716A01013",
+    "sector": ""
+  },
+  {
+    "ticker": "WIPRO",
+    "name": "Wipro Ltd",
+    "bse_code": "507685",
+    "nse_symbol": "WIPRO",
+    "isin": "INE075A01022",
+    "sector": ""
+  },
+  {
+    "ticker": "WOCKPHARMA",
+    "name": "Wockhardt Ltd",
+    "bse_code": "532300",
+    "nse_symbol": "WOCKPHARMA",
+    "isin": "INE049B01025",
+    "sector": ""
+  },
+  {
+    "ticker": "YESBANK",
+    "name": "Yes Bank Ltd",
+    "bse_code": "532648",
+    "nse_symbol": "YESBANK",
+    "isin": "INE528G01035",
+    "sector": ""
+  },
+  {
+    "ticker": "ZEEL",
+    "name": "Zee Entertainment Enterprises Ltd",
+    "bse_code": "505537",
+    "nse_symbol": "ZEEL",
+    "isin": "INE256A01028",
+    "sector": ""
+  },
+  {
+    "ticker": "ZENSARTECH",
+    "name": "Zensar Technologies Ltd",
+    "bse_code": "504067",
+    "nse_symbol": "ZENSARTECH",
+    "isin": "INE520A01027",
+    "sector": ""
+  },
+  {
+    "ticker": "ZENTEC",
+    "name": "ZEN Technologies Ltd",
+    "bse_code": "533339",
+    "nse_symbol": "ZENTEC",
+    "isin": "INE251B01027",
+    "sector": ""
+  },
+  {
+    "ticker": "ZFCVINDIA",
+    "name": "ZF Commercial Vehicle Control Systems India Ltd",
+    "bse_code": "533023",
+    "nse_symbol": "ZFCVINDIA",
+    "isin": "INE342J01019",
+    "sector": ""
+  },
+  {
+    "ticker": "ZYDUSLIFE",
+    "name": "Zydus Lifesciences Ltd",
+    "bse_code": "532321",
+    "nse_symbol": "ZYDUSLIFE",
+    "isin": "INE010B01027",
+    "sector": ""
+  },
+  {
+    "ticker": "ZYDUSWELL",
+    "name": "Zydus Wellness Ltd",
+    "bse_code": "531335",
+    "nse_symbol": "ZYDUSWELL",
+    "isin": "INE768C01028",
+    "sector": ""
+  }
 ]
