@@ -584,6 +584,25 @@ def save_prevclose(new_pc: dict):
         print(f"  ⚠️  prev-close: local cache write skipped ({e})")
 
 
+def _latest_level(symbol: str):
+    """(level, session_date) from whichever of daily / 1-min data is newer."""
+    points = []
+    for period, interval in (("7d", "1d"), ("5d", "1m")):
+        try:
+            c = yf.Ticker(symbol).history(period=period, interval=interval)["Close"].dropna()
+            if not c.empty:
+                points.append((c.index[-1].date(), float(c.iloc[-1])))
+        except Exception as e:
+            print(f"  ⚠️  level fetch failed for {symbol} ({interval}): {e}")
+    if not points:
+        return None, None
+    # Same date: use 1-min during market hours, the daily close otherwise
+    if _dt.time(9, 15) <= _dt.datetime.now().time() < _dt.time(15, 45):
+        points.reverse()
+    day, level = max(points, key=lambda p: p[0])
+    return level, day
+
+
 def generate_indian_summary(light: bool = False) -> dict:
     print("  Fetching live Indian prices...")
     prices   = fetch_prices({"Sensex": "^BSESN", "Nifty 50": "^NSEI", "Bank Nifty": "^NSEBANK"})
@@ -616,20 +635,10 @@ def generate_indian_summary(light: bool = False) -> dict:
         if sym:
             idx["spark"] = fetch_intraday(sym)
 
-    # ── Reliable Indian index % via prior-day-close carry-forward ────────────
-    # Yahoo's Indian daily *closes* are unreliable (phantom prev-closes → wrong %s
-    # like Bank Nifty -6.47% / Sensex -1.26% vs the real -1.09%), but its latest
-    # *level* matches TradingView. So we never trust Yahoo's prev-close: we compute
-    # the day change against the PRIOR TRADING DAY's close, which we persist
-    # ourselves in .index_prevclose.json (chaining each day's reliable level).
-    # Net: level + % that match TradingView. If no clean baseline exists we publish
-    # the level with NO % (the site shows level + direction) rather than a Yahoo-
-    # derived number we can't stand behind.
-    # The baseline file is seeded with the verified 15–16 Dec closes; going forward
-    # it rolls automatically. To get exchange-exact %s even on the first run of a
-    # new source, this can later be swapped for NSE allIndices / BSE (reliable from
-    # a residential IP) — the carry-forward then just becomes the fallback.
-    import datetime as _dt
+    # ── Indian index % via prior-day-close carry-forward ─────────────────────
+    # We compute the day change against the prior trading day's close, which we
+    # persist ourselves. Only a level saved after the close counts as a baseline.
+    # If there is no clean baseline we publish the level with no %.
     _UP, _DN = "▲", "▼"
     def _num(v):
         try: return float(str(v).replace(",", "").strip())
@@ -647,32 +656,35 @@ def generate_indian_summary(light: bool = False) -> dict:
             if cur.weekday() < 5: n += 1
             cur += _dt.timedelta(days=1)
         return n
-    today_str  = _dt.datetime.now().strftime("%Y-%m-%d")  # pipeline runs in IST
-    today_date = _dt.datetime.now().date()
+
+    # Replace each level with the newest one, and remember which session it is from
+    sessions = {}
+    for i in indices:
+        level, day = _latest_level(spark_syms[i["label"]])
+        if level is not None:
+            i["value"], sessions[i["label"]] = f"{level:,.0f}", day
+    now = _dt.datetime.now()                                  # pipeline runs in IST
+    today_date = max(sessions.values(), default=now.date())   # the session the data is from
+    today_str  = today_date.strftime("%Y-%m-%d")
+    stale = {i["label"] for i in indices if sessions.get(i["label"]) != today_date}
+    if stale:
+        print(f"  ⚠️  stale or missing level for: {', '.join(stale)}")
+    final = today_date < now.date() or now.time() >= _dt.time(15, 45)
+
     try:
         _pc = load_prevclose()                                # Supabase-first, file fallback
-        curr_levels = {i["label"]: _num(i.get("value")) for i in indices if _num(i.get("value"))}
+        curr_levels = {i["label"]: _num(i.get("value")) for i in indices
+                       if i["label"] not in stale and _num(i.get("value"))}
         c = _pc.get("curr") or {}
-        if c.get("date") == today_str:                       # same day: baseline = prior day's close
-            baseline      = (_pc.get("prev") or {}).get("levels") or {}
-            baseline_date = (_pc.get("prev") or {}).get("date")
-            new_pc = {"prev": _pc.get("prev") or {}, "curr": {"date": today_str, "levels": curr_levels or c.get("levels", {})}}
-        elif c.get("levels"):                                # new day: yesterday's close becomes the baseline
-            baseline      = c.get("levels") or {}
-            baseline_date = c.get("date")
-            new_pc = {"prev": {"date": c.get("date"), "levels": c.get("levels")}, "curr": {"date": today_str, "levels": curr_levels}}
-        else:                                                # first run / no history
-            baseline, baseline_date = {}, None
-            new_pc = {"prev": _pc.get("prev") or {}, "curr": {"date": today_str, "levels": curr_levels}}
-        # ── Freshness guard (the "compared to two sessions ago" fix) ─────────────
-        # The baseline is a valid "yesterday's close" ONLY if it is the most recent
-        # prior trading session. If a run was missed (Mac off / a scraper day / a
-        # skipped morning), the stored close can be 2+ sessions old and a % off it is
-        # exactly the wrong multi-session number. When that's detected, publish level
-        # + direction only (never a wrong %); the chain self-heals on the next run
-        # (today's close becomes tomorrow's baseline). A missing/future date is also
-        # untrusted. Rare long exchange holidays (≥2 sessions) suppress the % for one
-        # day — a safe, correct trade for never showing a bogus %.
+        if c.get("date") == today_str:                        # same session: keep its baseline
+            prev = _pc.get("prev") or {}
+        else:                                                 # only trust a level saved after the close
+            prev = {"date": c.get("date"), "levels": c.get("levels")} if c.get("final") else {}
+        baseline, baseline_date = prev.get("levels") or {}, prev.get("date")
+        new_pc = {"prev": prev, "curr": {"date": today_str, "levels": curr_levels, "final": final}}
+
+        # ── Freshness guard ──────────────────────────────────────────────────
+        # The baseline is valid only if it is the most recent prior session.
         _bd = _pdate(baseline_date)
         if baseline and (_bd is None or _bd >= today_date or _weekday_gap(_bd, today_date) >= 2):
             print(f"  ⚠️  prev-close baseline looks stale (dated {baseline_date}, today {today_str}): "
@@ -681,7 +693,7 @@ def generate_indian_summary(light: bool = False) -> dict:
             baseline = {}
         for i in indices:
             curr = _num(i.get("value")); pc = baseline.get(i["label"]) if baseline else None
-            if curr is not None and pc and pc > 0:
+            if i["label"] not in stale and curr is not None and pc and pc > 0:
                 chg = curr - pc; pctv = chg / pc * 100.0
                 i["change"] = f"{_UP if chg >= 0 else _DN} {abs(chg):,.0f}"
                 i["pct"]    = f"{'+' if chg >= 0 else ''}{pctv:.2f}%"
